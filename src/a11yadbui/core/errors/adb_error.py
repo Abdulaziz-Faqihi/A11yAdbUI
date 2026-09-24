@@ -19,3 +19,11 @@ class AdbExecutionError(A11yAdbError):
         self.command = command
         self.exit_code = exit_code
         self.stderr = stderr
+
+
+class InvalidOperationStateError(A11yAdbError):
+    """Raised when an operation attempts an invalid lifecycle state transition."""
+
+
+class OperationAlreadyRunningError(A11yAdbError):
+    """Raised when an operation is started while another operation is already running."""

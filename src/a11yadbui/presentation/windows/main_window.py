@@ -4,7 +4,15 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QMainWindow, QStatusBar, QTabWidget, QWidget
 
 from a11yadbui.application.managers.device_manager import DeviceManager
-from a11yadbui.core.events.event import CurrentDeviceChangedEvent
+from a11yadbui.application.managers.operation_manager import OperationManager
+from a11yadbui.core.events.event import (
+    CurrentDeviceChangedEvent,
+    OperationCancelledEvent,
+    OperationCompletedEvent,
+    OperationFailedEvent,
+    OperationProgressEvent,
+    OperationStartedEvent,
+)
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.presentation.tabs.apps_tab import AppsTab
@@ -19,6 +27,11 @@ class MainWindowSignalBridge(QObject):
     """Bridge for cross-thread events targeted at MainWindow."""
 
     current_device_changed = Signal(object)
+    operation_started = Signal(str, str)
+    operation_progress = Signal(str, object, str)
+    operation_completed = Signal(str)
+    operation_failed = Signal(str, str)
+    operation_cancelled = Signal(str)
 
 
 class MainWindow(QMainWindow):
@@ -27,11 +40,13 @@ class MainWindow(QMainWindow):
     def __init__(
         self,
         device_manager: DeviceManager | None = None,
+        operation_manager: OperationManager | None = None,
         event_bus: EventBus | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.device_manager = device_manager
+        self.operation_manager = operation_manager
         self.event_bus = event_bus
 
         self.setWindowTitle("A11yAdbUI")
@@ -43,6 +58,11 @@ class MainWindow(QMainWindow):
 
         self._signal_bridge = MainWindowSignalBridge()
         self._signal_bridge.current_device_changed.connect(self._on_current_device_changed)
+        self._signal_bridge.operation_started.connect(self._on_operation_started)
+        self._signal_bridge.operation_progress.connect(self._on_operation_progress)
+        self._signal_bridge.operation_completed.connect(self._on_operation_completed)
+        self._signal_bridge.operation_failed.connect(self._on_operation_failed)
+        self._signal_bridge.operation_cancelled.connect(self._on_operation_cancelled)
 
         # Tab navigation container
         self.tabs = QTabWidget(self)
@@ -88,12 +108,58 @@ class MainWindow(QMainWindow):
         def handle_current_device(event: CurrentDeviceChangedEvent) -> None:
             self._signal_bridge.current_device_changed.emit(event.device)
 
+        def handle_op_started(event: OperationStartedEvent) -> None:
+            self._signal_bridge.operation_started.emit(
+                event.operation.type, event.operation.message
+            )
+
+        def handle_op_progress(event: OperationProgressEvent) -> None:
+            self._signal_bridge.operation_progress.emit(
+                event.operation_id, event.progress, event.message
+            )
+
+        def handle_op_completed(event: OperationCompletedEvent) -> None:
+            self._signal_bridge.operation_completed.emit(event.operation_id)
+
+        def handle_op_failed(event: OperationFailedEvent) -> None:
+            self._signal_bridge.operation_failed.emit(event.operation_id, event.error)
+
+        def handle_op_cancelled(event: OperationCancelledEvent) -> None:
+            self._signal_bridge.operation_cancelled.emit(event.operation_id)
+
         self.event_bus.subscribe(CurrentDeviceChangedEvent, handle_current_device)
+        self.event_bus.subscribe(OperationStartedEvent, handle_op_started)
+        self.event_bus.subscribe(OperationProgressEvent, handle_op_progress)
+        self.event_bus.subscribe(OperationCompletedEvent, handle_op_completed)
+        self.event_bus.subscribe(OperationFailedEvent, handle_op_failed)
+        self.event_bus.subscribe(OperationCancelledEvent, handle_op_cancelled)
 
     def _on_current_device_changed(self, device: Device | None) -> None:
         if device is None:
             self.status_bar.showMessage("Ready - No active device")
         else:
-            self.status_bar.showMessage(
-                f"Active Device: {device.serial} [{device.state.name}]"
-            )
+            self.status_bar.showMessage(f"Active Device: {device.serial} [{device.state.name}]")
+
+    def _on_operation_started(self, op_type: str, message: str) -> None:
+        self.status_bar.showMessage(message or f"Operation in progress: {op_type}...")
+
+    def _on_operation_progress(
+        self,
+        op_id: str,
+        progress: int | None,
+        message: str,
+    ) -> None:
+        if progress is not None:
+            msg = f"{message} {progress}%" if message else f"Progress: {progress}%"
+            self.status_bar.showMessage(msg)
+        elif message:
+            self.status_bar.showMessage(message)
+
+    def _on_operation_completed(self, op_id: str) -> None:
+        self.status_bar.showMessage("Operation completed successfully.")
+
+    def _on_operation_failed(self, op_id: str, error: str) -> None:
+        self.status_bar.showMessage(f"Operation failed: {error}")
+
+    def _on_operation_cancelled(self, op_id: str) -> None:
+        self.status_bar.showMessage("Operation cancelled.")

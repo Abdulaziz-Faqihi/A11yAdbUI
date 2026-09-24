@@ -7,6 +7,7 @@ from typing import Sequence
 from PySide6.QtWidgets import QApplication
 
 from a11yadbui.application.managers.device_manager import DeviceManager
+from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.services.device_monitor import DeviceMonitor
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.interfaces.adb import AdbClient
@@ -26,6 +27,7 @@ class AppContext:
     event_bus: EventBus
     device_manager: DeviceManager
     device_monitor: DeviceMonitor
+    operation_manager: OperationManager
     adb_client: AdbClient
     main_window: MainWindow
     qapp: QApplication
@@ -54,6 +56,10 @@ def create_app(
         state=state,
     )
     device_monitor = DeviceMonitor(device_manager=device_manager)
+    operation_manager = OperationManager(
+        event_bus=event_bus,
+        state=state,
+    )
 
     # 4. Initialize Qt Application
     app = QApplication.instance()
@@ -68,6 +74,7 @@ def create_app(
     # 5. Initialize Presentation
     main_window = MainWindow(
         device_manager=device_manager,
+        operation_manager=operation_manager,
         event_bus=event_bus,
     )
 
@@ -76,6 +83,7 @@ def create_app(
         event_bus=event_bus,
         device_manager=device_manager,
         device_monitor=device_monitor,
+        operation_manager=operation_manager,
         adb_client=adb_client,
         main_window=main_window,
         qapp=qapp,

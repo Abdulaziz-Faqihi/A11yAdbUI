@@ -3,6 +3,7 @@
 from a11yadbui.core.commands.adb_command import AdbCommand
 from a11yadbui.core.interfaces.adb import AdbResult, AdbTransport, ProcessRunner
 from a11yadbui.core.interfaces.adb_resolver import AdbResolver
+from a11yadbui.core.operations.cancellation import CancellationToken
 
 
 class SubprocessAdbTransport(AdbTransport):
@@ -17,6 +18,7 @@ class SubprocessAdbTransport(AdbTransport):
         command: AdbCommand,
         target_device: str | None = None,
         timeout: float | None = None,
+        cancellation_token: CancellationToken | None = None,
     ) -> AdbResult:
         """Translate structured command into adb arguments and execute."""
         adb_path = self.adb_resolver.resolve_adb_path()
@@ -39,6 +41,7 @@ class SubprocessAdbTransport(AdbTransport):
             executable=adb_path,
             args=args,
             timeout=timeout,
+            cancellation_token=cancellation_token,
         )
 
         return AdbResult(

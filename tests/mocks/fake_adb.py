@@ -15,6 +15,7 @@ from a11yadbui.core.interfaces.adb import (
 from a11yadbui.core.interfaces.adb_resolver import AdbResolver
 from a11yadbui.core.models.adb_version import AdbVersion
 from a11yadbui.core.models.device import Device
+from a11yadbui.core.operations.cancellation import CancellationToken
 
 
 class FakeProcessRunner(ProcessRunner):
@@ -31,6 +32,7 @@ class FakeProcessRunner(ProcessRunner):
         args: list[str],
         cwd: Path | None = None,
         timeout: float | None = None,
+        cancellation_token: CancellationToken | None = None,
     ) -> ProcessResult:
         self.recorded_calls.append(
             {
@@ -38,6 +40,7 @@ class FakeProcessRunner(ProcessRunner):
                 "args": list(args),
                 "cwd": cwd,
                 "timeout": timeout,
+                "cancellation_token": cancellation_token,
             }
         )
         return ProcessResult(
@@ -61,6 +64,7 @@ class FakeAdbTransport(AdbTransport):
         command: AdbCommand,
         target_device: str | None = None,
         timeout: float | None = None,
+        cancellation_token: CancellationToken | None = None,
     ) -> AdbResult:
         self.executed_commands.append((command, target_device))
         return self.default_result

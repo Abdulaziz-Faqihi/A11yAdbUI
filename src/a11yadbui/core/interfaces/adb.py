@@ -7,6 +7,7 @@ from typing import Protocol
 from a11yadbui.core.commands.adb_command import AdbCommand
 from a11yadbui.core.models.adb_version import AdbVersion
 from a11yadbui.core.models.device import Device
+from a11yadbui.core.operations.cancellation import CancellationToken
 
 
 @dataclass(frozen=True)
@@ -46,6 +47,7 @@ class ProcessRunner(Protocol):
         args: list[str],
         cwd: Path | None = None,
         timeout: float | None = None,
+        cancellation_token: CancellationToken | None = None,
     ) -> ProcessResult:
         """Execute a process and return its result."""
         ...
@@ -59,6 +61,7 @@ class AdbTransport(Protocol):
         command: AdbCommand,
         target_device: str | None = None,
         timeout: float | None = None,
+        cancellation_token: CancellationToken | None = None,
     ) -> AdbResult:
         """Execute a structured ADB command across the transport."""
         ...

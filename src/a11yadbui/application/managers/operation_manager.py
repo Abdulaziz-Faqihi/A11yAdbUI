@@ -1,0 +1,178 @@
+"""OperationManager coordinating lifecycle, execution state, and single-operation policy."""
+
+import threading
+import uuid
+from typing import Any
+
+from a11yadbui.core.enums.operation_status import OperationStatus
+from a11yadbui.core.errors.adb_error import OperationAlreadyRunningError
+from a11yadbui.core.events.event import (
+    OperationCancelledEvent,
+    OperationCompletedEvent,
+    OperationFailedEvent,
+    OperationProgressEvent,
+    OperationStartedEvent,
+)
+from a11yadbui.core.events.event_bus import EventBus
+from a11yadbui.core.operations.cancellation import CancellationToken
+from a11yadbui.core.operations.operation import Operation
+from a11yadbui.core.operations.operation_result import OperationError
+from a11yadbui.core.state.application_state import ApplicationState
+
+
+class OperationManager:
+    """Coordinates lifecycle of asynchronous operations and enforces single active operation."""
+
+    def __init__(self, event_bus: EventBus, state: ApplicationState) -> None:
+        self.event_bus = event_bus
+        self.state = state
+        self._lock = threading.RLock()
+        self._operations: dict[str, Operation] = {}
+        self._tokens: dict[str, CancellationToken] = {}
+
+    def create_operation(
+        self,
+        type: str,
+        cancellable: bool = False,
+        message: str = "",
+    ) -> Operation:
+        """Create and track a new pending operation."""
+        op_id = uuid.uuid4().hex[:8]
+        operation = Operation(
+            id=op_id,
+            type=type,
+            status=OperationStatus.PENDING,
+            cancellable=cancellable,
+            message=message,
+        )
+        with self._lock:
+            self._operations[op_id] = operation
+            if cancellable:
+                self._tokens[op_id] = CancellationToken()
+        return operation
+
+    def get_operation(self, operation_id: str) -> Operation | None:
+        """Look up an operation by ID."""
+        with self._lock:
+            return self._operations.get(operation_id)
+
+    def get_cancellation_token(self, operation_id: str) -> CancellationToken | None:
+        """Get the cancellation token associated with an operation."""
+        with self._lock:
+            return self._tokens.get(operation_id)
+
+    def has_active_operation(self) -> bool:
+        """Check whether any operation is currently RUNNING or CANCELLING."""
+        with self._lock:
+            return any(
+                op.status in {OperationStatus.RUNNING, OperationStatus.CANCELLING}
+                for op in self.state.active_operations
+            )
+
+    def get_active_operation(self) -> Operation | None:
+        """Get the currently active running operation, if any."""
+        with self._lock:
+            for op in self.state.active_operations:
+                if op.status in {OperationStatus.RUNNING, OperationStatus.CANCELLING}:
+                    return op
+            return None
+
+    def start_operation(self, operation: Operation) -> None:
+        """Start an operation, enforcing single-operation concurrency."""
+        with self._lock:
+            if self.has_active_operation():
+                active = self.get_active_operation()
+                active_id = active.id if active else "unknown"
+                raise OperationAlreadyRunningError(
+                    f"Cannot start operation '{operation.id}': "
+                    f"operation '{active_id}' is already running."
+                )
+
+            operation.transition_to(OperationStatus.RUNNING)
+            self._operations[operation.id] = operation
+            self.state.active_operations = [operation]
+
+        self.event_bus.publish(OperationStartedEvent(operation=operation))
+
+    def update_progress(
+        self,
+        operation_id: str,
+        progress: int | None,
+        message: str = "",
+    ) -> None:
+        """Update progress on a running operation and publish progress event."""
+        with self._lock:
+            operation = self._operations.get(operation_id)
+            if not operation:
+                return
+            operation.set_progress(progress, message)
+            msg = message or operation.message
+
+        self.event_bus.publish(
+            OperationProgressEvent(
+                operation_id=operation_id,
+                progress=progress,
+                message=msg,
+            )
+        )
+
+    def complete_operation(self, operation_id: str, result: Any = None) -> None:
+        """Mark an operation as completed and remove from active list."""
+        with self._lock:
+            operation = self._operations.get(operation_id)
+            if not operation:
+                return
+            operation.result = result
+            operation.transition_to(OperationStatus.COMPLETED)
+            if operation in self.state.active_operations:
+                self.state.active_operations.remove(operation)
+
+        self.event_bus.publish(OperationCompletedEvent(operation_id=operation_id, result=result))
+
+    def fail_operation(
+        self,
+        operation_id: str,
+        error: str,
+        error_details: OperationError | None = None,
+    ) -> None:
+        """Mark an operation as failed and remove from active list."""
+        with self._lock:
+            operation = self._operations.get(operation_id)
+            if not operation:
+                return
+            operation.error = error
+            operation.transition_to(OperationStatus.FAILED)
+            if operation in self.state.active_operations:
+                self.state.active_operations.remove(operation)
+
+        self.event_bus.publish(OperationFailedEvent(operation_id=operation_id, error=error))
+
+    def request_cancellation(self, operation_id: str) -> bool:
+        """Request cancellation on an operation and invoke its cancellation token."""
+        token_to_cancel: CancellationToken | None = None
+        with self._lock:
+            operation = self._operations.get(operation_id)
+            if not operation:
+                return False
+
+            accepted = operation.request_cancellation()
+            if accepted:
+                token_to_cancel = self._tokens.get(operation_id)
+
+        if token_to_cancel is not None:
+            token_to_cancel.cancel()
+
+        return accepted
+
+    def cancel_operation(self, operation_id: str) -> None:
+        """Confirm operation cancellation and publish event."""
+        with self._lock:
+            operation = self._operations.get(operation_id)
+            if not operation:
+                return
+            if operation.status != OperationStatus.CANCELLED:
+                operation.transition_to(OperationStatus.CANCELLED)
+            if operation in self.state.active_operations:
+                self.state.active_operations.remove(operation)
+
+        self.event_bus.publish(OperationCancelledEvent(operation_id=operation_id))

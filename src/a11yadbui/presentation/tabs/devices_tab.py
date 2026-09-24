@@ -189,9 +189,7 @@ class DevicesTab(QWidget):
                 f"{count} device(s) detected. Active: {current_device.serial} ({state_desc})"
             )
         else:
-            self.status_label.setText(
-                f"{count} device(s) detected. No active device selected."
-            )
+            self.status_label.setText(f"{count} device(s) detected. No active device selected.")
 
     @staticmethod
     def _format_state(state: DeviceState) -> str:
