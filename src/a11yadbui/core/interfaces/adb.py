@@ -17,6 +17,7 @@ class ProcessResult:
     exit_code: int
     stdout: str
     stderr: str
+    stdout_bytes: bytes = b""
 
     @property
     def success(self) -> bool:
@@ -31,6 +32,7 @@ class AdbResult:
     exit_code: int
     stdout: str
     stderr: str
+    stdout_bytes: bytes = b""
 
     @property
     def success(self) -> bool:
@@ -48,6 +50,7 @@ class ProcessRunner(Protocol):
         cwd: Path | None = None,
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
+        binary: bool = False,
     ) -> ProcessResult:
         """Execute a process and return its result."""
         ...
@@ -62,6 +65,7 @@ class AdbTransport(Protocol):
         target_device: str | None = None,
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
+        binary: bool = False,
     ) -> AdbResult:
         """Execute a structured ADB command across the transport."""
         ...
@@ -84,6 +88,7 @@ class AdbClient(Protocol):
         target_device: str | None = None,
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
+        binary: bool = False,
     ) -> AdbResult:
         """Execute an ADB command against the target device."""
         ...

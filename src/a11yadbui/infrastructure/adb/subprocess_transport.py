@@ -19,6 +19,7 @@ class SubprocessAdbTransport(AdbTransport):
         target_device: str | None = None,
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
+        binary: bool = False,
     ) -> AdbResult:
         """Translate structured command into adb arguments and execute."""
         adb_path = self.adb_resolver.resolve_adb_path()
@@ -27,6 +28,7 @@ class SubprocessAdbTransport(AdbTransport):
                 exit_code=-1,
                 stdout="",
                 stderr="ADB executable could not be found. Please check bundled tools or PATH.",
+                stdout_bytes=b"",
             )
 
         args: list[str] = []
@@ -42,10 +44,12 @@ class SubprocessAdbTransport(AdbTransport):
             args=args,
             timeout=timeout,
             cancellation_token=cancellation_token,
+            binary=binary,
         )
 
         return AdbResult(
             exit_code=proc_result.exit_code,
             stdout=proc_result.stdout,
             stderr=proc_result.stderr,
+            stdout_bytes=proc_result.stdout_bytes,
         )

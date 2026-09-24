@@ -22,6 +22,7 @@ class StandardAdbClient(AdbClient):
         target_device: str | None = None,
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
+        binary: bool = False,
     ) -> AdbResult:
         """Execute a raw ADB command through transport."""
         return self.transport.execute(
@@ -29,6 +30,7 @@ class StandardAdbClient(AdbClient):
             target_device=target_device,
             timeout=timeout,
             cancellation_token=cancellation_token,
+            binary=binary,
         )
 
     def get_version(self) -> AdbVersion:

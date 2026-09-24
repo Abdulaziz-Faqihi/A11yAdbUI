@@ -21,9 +21,15 @@ from a11yadbui.core.operations.cancellation import CancellationToken
 class FakeProcessRunner(ProcessRunner):
     """Fake process runner returning pre-configured or default results."""
 
-    def __init__(self, default_stdout: str = "", default_exit_code: int = 0) -> None:
+    def __init__(
+        self,
+        default_stdout: str = "",
+        default_exit_code: int = 0,
+        default_stdout_bytes: bytes = b"",
+    ) -> None:
         self.default_stdout = default_stdout
         self.default_exit_code = default_exit_code
+        self.default_stdout_bytes = default_stdout_bytes
         self.recorded_calls: list[dict[str, Any]] = []
 
     def run(
@@ -33,6 +39,7 @@ class FakeProcessRunner(ProcessRunner):
         cwd: Path | None = None,
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
+        binary: bool = False,
     ) -> ProcessResult:
         self.recorded_calls.append(
             {
@@ -41,12 +48,14 @@ class FakeProcessRunner(ProcessRunner):
                 "cwd": cwd,
                 "timeout": timeout,
                 "cancellation_token": cancellation_token,
+                "binary": binary,
             }
         )
         return ProcessResult(
             exit_code=self.default_exit_code,
-            stdout=self.default_stdout,
+            stdout="" if binary else self.default_stdout,
             stderr="",
+            stdout_bytes=self.default_stdout_bytes if binary else b"",
         )
 
 
@@ -65,6 +74,7 @@ class FakeAdbTransport(AdbTransport):
         target_device: str | None = None,
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
+        binary: bool = False,
     ) -> AdbResult:
         self.executed_commands.append((command, target_device))
         return self.default_result
@@ -112,6 +122,7 @@ class FakeAdbClient(AdbClient):
         target_device: str | None = None,
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
+        binary: bool = False,
     ) -> AdbResult:
         self.executed_commands.append(command)
         # Check custom response mappings by command string or argument substring
