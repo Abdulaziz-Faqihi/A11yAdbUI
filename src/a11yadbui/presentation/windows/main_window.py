@@ -3,6 +3,7 @@
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QMainWindow, QStatusBar, QTabWidget, QWidget
 
+from a11yadbui.application.managers.command_manager import CommandManager
 from a11yadbui.application.managers.device_manager import DeviceManager
 from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.package_manager import PackageManager
@@ -45,6 +46,7 @@ class MainWindow(QMainWindow):
         operation_manager: OperationManager | None = None,
         package_manager: PackageManager | None = None,
         screen_manager: ScreenManager | None = None,
+        command_manager: CommandManager | None = None,
         event_bus: EventBus | None = None,
         parent: QWidget | None = None,
     ) -> None:
@@ -53,6 +55,7 @@ class MainWindow(QMainWindow):
         self.operation_manager = operation_manager
         self.package_manager = package_manager
         self.screen_manager = screen_manager
+        self.command_manager = command_manager
         self.event_bus = event_bus
 
         self.setWindowTitle("A11yAdbUI")
@@ -91,8 +94,15 @@ class MainWindow(QMainWindow):
             event_bus=self.event_bus,
             parent=self,
         )
-        self.shell_tab = ShellTab(self)
+        self.shell_tab = ShellTab(
+            command_manager=self.command_manager,
+            device_manager=self.device_manager,
+            operation_manager=self.operation_manager,
+            event_bus=self.event_bus,
+            parent=self,
+        )
         self.logcat_tab = LogcatTab(self)
+
         self.screen_tab = ScreenTab(
             screen_manager=self.screen_manager,
             device_manager=self.device_manager,
