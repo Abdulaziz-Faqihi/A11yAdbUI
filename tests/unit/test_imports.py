@@ -1,0 +1,50 @@
+"""Test that all packages and modules import successfully without side effects."""
+
+import importlib
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    "module_path",
+    [
+        "a11yadbui",
+        "a11yadbui.bootstrap",
+        "a11yadbui.core",
+        "a11yadbui.core.enums",
+        "a11yadbui.core.enums.device_state",
+        "a11yadbui.core.enums.operation_status",
+        "a11yadbui.core.models",
+        "a11yadbui.core.models.device",
+        "a11yadbui.core.operations",
+        "a11yadbui.core.operations.operation",
+        "a11yadbui.core.events",
+        "a11yadbui.core.events.event",
+        "a11yadbui.core.events.event_bus",
+        "a11yadbui.core.state",
+        "a11yadbui.core.state.application_state",
+        "a11yadbui.core.commands",
+        "a11yadbui.core.commands.adb_command",
+        "a11yadbui.core.errors",
+        "a11yadbui.core.errors.adb_error",
+        "a11yadbui.core.interfaces",
+        "a11yadbui.core.interfaces.adb",
+        "a11yadbui.application",
+        "a11yadbui.infrastructure",
+        "a11yadbui.presentation",
+        "a11yadbui.presentation.tabs",
+        "a11yadbui.presentation.tabs.devices_tab",
+        "a11yadbui.presentation.tabs.apps_tab",
+        "a11yadbui.presentation.tabs.shell_tab",
+        "a11yadbui.presentation.tabs.logcat_tab",
+        "a11yadbui.presentation.tabs.screen_tab",
+        "a11yadbui.presentation.tabs.settings_tab",
+        "a11yadbui.presentation.windows",
+        "a11yadbui.presentation.windows.main_window",
+        "a11yadbui.localization",
+    ],
+)
+def test_module_imports(module_path: str) -> None:
+    """Verify that each project module can be imported cleanly."""
+    module = importlib.import_module(module_path)
+    assert module is not None
