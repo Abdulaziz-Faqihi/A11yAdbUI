@@ -1,6 +1,7 @@
 """Standard implementation of AdbClient using AdbTransport."""
 
 import re
+from collections.abc import Iterator
 
 from a11yadbui.core.commands.adb_command import AdbCommand
 from a11yadbui.core.enums.device_state import DeviceState
@@ -31,6 +32,19 @@ class StandardAdbClient(AdbClient):
             timeout=timeout,
             cancellation_token=cancellation_token,
             binary=binary,
+        )
+
+    def stream_command(
+        self,
+        command: AdbCommand,
+        target_device: str | None = None,
+        cancellation_token: CancellationToken | None = None,
+    ) -> Iterator[str]:
+        """Stream output lines of an ADB command through transport."""
+        return self.transport.stream(
+            command,
+            target_device=target_device,
+            cancellation_token=cancellation_token,
         )
 
     def get_version(self) -> AdbVersion:

@@ -36,6 +36,7 @@ class Operation:
     error: str | None = None
     started_at: datetime | None = None
     finished_at: datetime | None = None
+    exclusive: bool = True
 
     def transition_to(self, new_status: OperationStatus) -> None:
         """Transition operation to a new lifecycle state.

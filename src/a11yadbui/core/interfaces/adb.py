@@ -1,5 +1,6 @@
 """Core interfaces and protocols for process execution and ADB operations."""
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -55,6 +56,16 @@ class ProcessRunner(Protocol):
         """Execute a process and return its result."""
         ...
 
+    def stream(
+        self,
+        executable: str | Path,
+        args: list[str],
+        cwd: Path | None = None,
+        cancellation_token: CancellationToken | None = None,
+    ) -> Iterator[str]:
+        """Execute a process and stream stdout lines incrementally."""
+        ...
+
 
 class AdbTransport(Protocol):
     """Protocol for low-level ADB command execution transport."""
@@ -68,6 +79,15 @@ class AdbTransport(Protocol):
         binary: bool = False,
     ) -> AdbResult:
         """Execute a structured ADB command across the transport."""
+        ...
+
+    def stream(
+        self,
+        command: AdbCommand,
+        target_device: str | None = None,
+        cancellation_token: CancellationToken | None = None,
+    ) -> Iterator[str]:
+        """Stream output lines of an ADB command across the transport."""
         ...
 
 
@@ -91,4 +111,13 @@ class AdbClient(Protocol):
         binary: bool = False,
     ) -> AdbResult:
         """Execute an ADB command against the target device."""
+        ...
+
+    def stream_command(
+        self,
+        command: AdbCommand,
+        target_device: str | None = None,
+        cancellation_token: CancellationToken | None = None,
+    ) -> Iterator[str]:
+        """Stream an ADB command's output lines against the target device."""
         ...

@@ -1,5 +1,6 @@
 """Fake implementations of ADB protocols for testing without hardware."""
 
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -26,10 +27,12 @@ class FakeProcessRunner(ProcessRunner):
         default_stdout: str = "",
         default_exit_code: int = 0,
         default_stdout_bytes: bytes = b"",
+        stream_lines: list[str] | None = None,
     ) -> None:
         self.default_stdout = default_stdout
         self.default_exit_code = default_exit_code
         self.default_stdout_bytes = default_stdout_bytes
+        self.stream_lines = stream_lines or []
         self.recorded_calls: list[dict[str, Any]] = []
 
     def run(
@@ -58,14 +61,40 @@ class FakeProcessRunner(ProcessRunner):
             stdout_bytes=self.default_stdout_bytes if binary else b"",
         )
 
+    def stream(
+        self,
+        executable: str | Path,
+        args: list[str],
+        cwd: Path | None = None,
+        cancellation_token: CancellationToken | None = None,
+    ) -> Iterator[str]:
+        self.recorded_calls.append(
+            {
+                "executable": str(executable),
+                "args": list(args),
+                "cwd": cwd,
+                "cancellation_token": cancellation_token,
+                "stream": True,
+            }
+        )
+        for line in self.stream_lines:
+            if cancellation_token and cancellation_token.is_cancelled:
+                break
+            yield line
+
 
 class FakeAdbTransport(AdbTransport):
     """Fake ADB transport recording commands and returning stubbed results."""
 
-    def __init__(self, default_result: AdbResult | None = None) -> None:
+    def __init__(
+        self,
+        default_result: AdbResult | None = None,
+        stream_lines: list[str] | None = None,
+    ) -> None:
         self.default_result = default_result or AdbResult(
             exit_code=0, stdout="fake output", stderr=""
         )
+        self.stream_lines = stream_lines or []
         self.executed_commands: list[tuple[AdbCommand, str | None]] = []
 
     def execute(
@@ -79,6 +108,18 @@ class FakeAdbTransport(AdbTransport):
         self.executed_commands.append((command, target_device))
         return self.default_result
 
+    def stream(
+        self,
+        command: AdbCommand,
+        target_device: str | None = None,
+        cancellation_token: CancellationToken | None = None,
+    ) -> Iterator[str]:
+        self.executed_commands.append((command, target_device))
+        for line in self.stream_lines:
+            if cancellation_token and cancellation_token.is_cancelled:
+                break
+            yield line
+
 
 class FakeAdbClient(AdbClient):
     """Fake ADB client providing simulated device list and command execution."""
@@ -87,6 +128,7 @@ class FakeAdbClient(AdbClient):
         self,
         devices: list[Device] | None = None,
         responses: dict[str, AdbResult] | None = None,
+        stream_lines: list[str] | None = None,
     ) -> None:
         self.devices: list[Device] = (
             devices
@@ -104,6 +146,7 @@ class FakeAdbClient(AdbClient):
             ]
         )
         self.responses = responses or {}
+        self.stream_lines = stream_lines or []
         self.executed_commands: list[AdbCommand] = []
 
     def get_version(self) -> AdbVersion:
@@ -131,6 +174,18 @@ class FakeAdbClient(AdbClient):
             if key in cmd_str:
                 return res
         return AdbResult(exit_code=0, stdout="success", stderr="")
+
+    def stream_command(
+        self,
+        command: AdbCommand,
+        target_device: str | None = None,
+        cancellation_token: CancellationToken | None = None,
+    ) -> Iterator[str]:
+        self.executed_commands.append(command)
+        for line in self.stream_lines:
+            if cancellation_token and cancellation_token.is_cancelled:
+                break
+            yield line
 
 
 class FakeAdbResolver(AdbResolver):

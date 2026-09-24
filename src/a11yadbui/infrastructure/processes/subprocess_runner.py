@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -137,3 +138,59 @@ class SubprocessProcessRunner(ProcessRunner):
                 stdout=str(t_stdout or ""),
                 stderr=f"Process timed out after {timeout} seconds. {t_stderr_str}".strip(),
             )
+
+    def stream(
+        self,
+        executable: str | Path,
+        args: list[str],
+        cwd: Path | None = None,
+        cancellation_token: CancellationToken | None = None,
+    ) -> Iterator[str]:
+        """Run process and yield stdout lines incrementally."""
+        if cancellation_token and cancellation_token.is_cancelled:
+            return
+
+        cmd = [str(executable), *args]
+        creationflags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+
+        process: subprocess.Popen[Any]
+        try:
+            process = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                bufsize=1,
+                cwd=str(cwd) if cwd is not None else None,
+                creationflags=creationflags,
+            )
+        except OSError:
+            return
+
+        if cancellation_token:
+
+            def _kill_on_cancel() -> None:
+                try:
+                    process.kill()
+                except Exception:
+                    pass
+
+            cancellation_token.add_callback(_kill_on_cancel)
+
+        try:
+            if process.stdout:
+                for line in iter(process.stdout.readline, ""):
+                    if cancellation_token and cancellation_token.is_cancelled:
+                        break
+                    yield line
+        finally:
+            try:
+                process.kill()
+            except Exception:
+                pass
+            try:
+                process.wait(timeout=1.0)
+            except Exception:
+                pass

@@ -35,6 +35,7 @@ class OperationManager:
         type: str,
         cancellable: bool = False,
         message: str = "",
+        exclusive: bool = True,
     ) -> Operation:
         """Create and track a new pending operation."""
         op_id = uuid.uuid4().hex[:8]
@@ -44,6 +45,7 @@ class OperationManager:
             status=OperationStatus.PENDING,
             cancellable=cancellable,
             message=message,
+            exclusive=exclusive,
         )
         with self._lock:
             self._operations[op_id] = operation
@@ -61,36 +63,49 @@ class OperationManager:
         with self._lock:
             return self._tokens.get(operation_id)
 
-    def has_active_operation(self) -> bool:
+    def has_active_operation(self, exclusive_only: bool = True) -> bool:
         """Check whether any operation is currently RUNNING or CANCELLING."""
         with self._lock:
             return any(
                 op.status in {OperationStatus.RUNNING, OperationStatus.CANCELLING}
+                and (not exclusive_only or op.exclusive)
                 for op in self.state.active_operations
             )
 
-    def get_active_operation(self) -> Operation | None:
+    def get_active_operation(self, exclusive_only: bool = True) -> Operation | None:
         """Get the currently active running operation, if any."""
         with self._lock:
             for op in self.state.active_operations:
-                if op.status in {OperationStatus.RUNNING, OperationStatus.CANCELLING}:
+                if op.status in {OperationStatus.RUNNING, OperationStatus.CANCELLING} and (
+                    not exclusive_only or op.exclusive
+                ):
                     return op
             return None
 
     def start_operation(self, operation: Operation) -> None:
-        """Start an operation, enforcing single-operation concurrency."""
+        """Start an operation, enforcing concurrency rules."""
         with self._lock:
-            if self.has_active_operation():
-                active = self.get_active_operation()
+            if operation.exclusive and self.has_active_operation(exclusive_only=True):
+                active = self.get_active_operation(exclusive_only=True)
                 active_id = active.id if active else "unknown"
                 raise OperationAlreadyRunningError(
                     f"Cannot start operation '{operation.id}': "
                     f"operation '{active_id}' is already running."
                 )
+            if not operation.exclusive and any(
+                op.type == operation.type
+                and op.status in {OperationStatus.RUNNING, OperationStatus.CANCELLING}
+                for op in self.state.active_operations
+            ):
+                raise OperationAlreadyRunningError(
+                    f"Cannot start operation '{operation.id}': "
+                    f"an operation of type '{operation.type}' is already running."
+                )
 
             operation.transition_to(OperationStatus.RUNNING)
             self._operations[operation.id] = operation
-            self.state.active_operations = [operation]
+            if operation not in self.state.active_operations:
+                self.state.active_operations.append(operation)
 
         self.event_bus.publish(OperationStartedEvent(operation=operation))
 
