@@ -6,8 +6,15 @@ from typing import Sequence
 
 from PySide6.QtWidgets import QApplication
 
+from a11yadbui.application.managers.device_manager import DeviceManager
+from a11yadbui.application.services.device_monitor import DeviceMonitor
 from a11yadbui.core.events.event_bus import EventBus
+from a11yadbui.core.interfaces.adb import AdbClient
 from a11yadbui.core.state.application_state import ApplicationState
+from a11yadbui.infrastructure.adb.adb_client import StandardAdbClient
+from a11yadbui.infrastructure.adb.adb_resolver import DefaultAdbResolver
+from a11yadbui.infrastructure.adb.subprocess_transport import SubprocessAdbTransport
+from a11yadbui.infrastructure.processes.subprocess_runner import SubprocessProcessRunner
 from a11yadbui.presentation.windows.main_window import MainWindow
 
 
@@ -17,17 +24,38 @@ class AppContext:
 
     state: ApplicationState
     event_bus: EventBus
+    device_manager: DeviceManager
+    device_monitor: DeviceMonitor
+    adb_client: AdbClient
     main_window: MainWindow
     qapp: QApplication
 
 
-def create_app(args: Sequence[str] | None = None) -> AppContext:
+def create_app(
+    args: Sequence[str] | None = None,
+    adb_client: AdbClient | None = None,
+) -> AppContext:
     """Create and assemble the application components (Composition Root)."""
     # 1. Initialize Core
     state = ApplicationState()
     event_bus = EventBus()
 
-    # 2. Initialize Qt Application
+    # 2. Initialize Infrastructure
+    if adb_client is None:
+        process_runner = SubprocessProcessRunner()
+        adb_resolver = DefaultAdbResolver()
+        transport = SubprocessAdbTransport(process_runner, adb_resolver)
+        adb_client = StandardAdbClient(transport)
+
+    # 3. Initialize Application Managers & Services
+    device_manager = DeviceManager(
+        adb_client=adb_client,
+        event_bus=event_bus,
+        state=state,
+    )
+    device_monitor = DeviceMonitor(device_manager=device_manager)
+
+    # 4. Initialize Qt Application
     app = QApplication.instance()
     if app is None:
         qapp = QApplication(list(args) if args is not None else sys.argv)
@@ -37,12 +65,18 @@ def create_app(args: Sequence[str] | None = None) -> AppContext:
         raise RuntimeError("Incompatible QCoreApplication instance is already running.")
     qapp.setApplicationName("A11yAdbUI")
 
-    # 3. Initialize Presentation
-    main_window = MainWindow()
+    # 5. Initialize Presentation
+    main_window = MainWindow(
+        device_manager=device_manager,
+        event_bus=event_bus,
+    )
 
     return AppContext(
         state=state,
         event_bus=event_bus,
+        device_manager=device_manager,
+        device_monitor=device_monitor,
+        adb_client=adb_client,
         main_window=main_window,
         qapp=qapp,
     )
@@ -51,5 +85,7 @@ def create_app(args: Sequence[str] | None = None) -> AppContext:
 def bootstrap(args: Sequence[str] | None = None) -> int:
     """Bootstrap and start the graphical application."""
     context = create_app(args)
+    context.device_monitor.start()
+    context.qapp.aboutToQuit.connect(context.device_monitor.stop)
     context.main_window.show()
     return int(context.qapp.exec())

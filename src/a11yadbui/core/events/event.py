@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
+from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.operations.operation import Operation
 
@@ -30,6 +31,22 @@ class DeviceDisconnectedEvent(Event):
     """Fired when an Android device is disconnected."""
 
     serial: str
+
+
+@dataclass(frozen=True)
+class DeviceStateChangedEvent(Event):
+    """Fired when a device's authorization or connectivity state transitions."""
+
+    device: Device
+    previous_state: DeviceState
+    new_state: DeviceState
+
+
+@dataclass(frozen=True)
+class DeviceListChangedEvent(Event):
+    """Fired when the list of connected devices changes."""
+
+    devices: list[Device]
 
 
 @dataclass(frozen=True)

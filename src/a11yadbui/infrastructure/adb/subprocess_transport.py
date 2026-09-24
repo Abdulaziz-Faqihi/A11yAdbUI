@@ -1,0 +1,48 @@
+"""ADB transport implementation using ProcessRunner."""
+
+from a11yadbui.core.commands.adb_command import AdbCommand
+from a11yadbui.core.interfaces.adb import AdbResult, AdbTransport, ProcessRunner
+from a11yadbui.core.interfaces.adb_resolver import AdbResolver
+
+
+class SubprocessAdbTransport(AdbTransport):
+    """Executes ADB commands by translating structured commands to process invocations."""
+
+    def __init__(self, process_runner: ProcessRunner, adb_resolver: AdbResolver) -> None:
+        self.process_runner = process_runner
+        self.adb_resolver = adb_resolver
+
+    def execute(
+        self,
+        command: AdbCommand,
+        target_device: str | None = None,
+        timeout: float | None = None,
+    ) -> AdbResult:
+        """Translate structured command into adb arguments and execute."""
+        adb_path = self.adb_resolver.resolve_adb_path()
+        if not adb_path:
+            return AdbResult(
+                exit_code=-1,
+                stdout="",
+                stderr="ADB executable could not be found. Please check bundled tools or PATH.",
+            )
+
+        args: list[str] = []
+        target = target_device or command.target_device
+        if target:
+            args.extend(["-s", target])
+
+        args.append(command.command)
+        args.extend(command.arguments)
+
+        proc_result = self.process_runner.run(
+            executable=adb_path,
+            args=args,
+            timeout=timeout,
+        )
+
+        return AdbResult(
+            exit_code=proc_result.exit_code,
+            stdout=proc_result.stdout,
+            stderr=proc_result.stderr,
+        )

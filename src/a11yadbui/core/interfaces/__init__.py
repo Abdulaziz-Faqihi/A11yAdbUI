@@ -7,6 +7,7 @@ from a11yadbui.core.interfaces.adb import (
     ProcessResult,
     ProcessRunner,
 )
+from a11yadbui.core.interfaces.adb_resolver import AdbResolver
 
 __all__ = [
     "ProcessRunner",
@@ -14,4 +15,5 @@ __all__ = [
     "AdbTransport",
     "AdbResult",
     "AdbClient",
+    "AdbResolver",
 ]

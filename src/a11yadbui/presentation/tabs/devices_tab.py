@@ -1,20 +1,206 @@
-"""Devices tab placeholder."""
+"""Devices tab displaying connected devices with accessible table navigation."""
 
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PySide6.QtCore import QObject, Signal
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+from a11yadbui.application.managers.device_manager import DeviceManager
+from a11yadbui.core.enums.device_state import DeviceState
+from a11yadbui.core.events.event import CurrentDeviceChangedEvent, DeviceListChangedEvent
+from a11yadbui.core.events.event_bus import EventBus
+from a11yadbui.core.models.device import Device
+
+
+class DeviceSignalBridge(QObject):
+    """Bridges Core EventBus events to Qt Signals for thread-safe UI updates."""
+
+    devices_updated = Signal(list)
+    current_device_updated = Signal(object)
 
 
 class DevicesTab(QWidget):
-    """Tab displaying connected Android devices and device details."""
+    """Tab displaying connected Android devices with selection and refresh capabilities."""
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        device_manager: DeviceManager | None = None,
+        event_bus: EventBus | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
-        self.setAccessibleName("Devices Tab")
-        self.setAccessibleDescription("Manage and view connected Android devices.")
+        self.device_manager = device_manager
+        self.event_bus = event_bus
 
-        layout = QVBoxLayout(self)
-        self.placeholder_label = QLabel(
-            "Devices view placeholder. Connect a device to begin.", self
+        self.setAccessibleName("Devices Tab")
+        self.setAccessibleDescription(
+            "View connected Android devices, refresh connections, and select active device."
         )
-        self.placeholder_label.setAccessibleName("Devices placeholder message")
-        layout.addWidget(self.placeholder_label)
-        layout.addStretch()
+
+        self._signal_bridge = DeviceSignalBridge()
+        self._signal_bridge.devices_updated.connect(self._on_devices_updated_ui)
+        self._signal_bridge.current_device_updated.connect(self._on_current_device_updated_ui)
+
+        self._init_ui()
+        self._subscribe_events()
+
+        if self.device_manager is not None:
+            self._update_table(self.device_manager.get_devices())
+            self._update_status(self.device_manager.get_current_device())
+
+    def _init_ui(self) -> None:
+        layout = QVBoxLayout(self)
+
+        # Header controls
+        header_layout = QHBoxLayout()
+        self.status_label = QLabel("No devices detected.", self)
+        self.status_label.setAccessibleName("Device status summary")
+        header_layout.addWidget(self.status_label)
+
+        header_layout.addStretch()
+
+        self.refresh_btn = QPushButton("&Refresh Devices", self)
+        self.refresh_btn.setAccessibleName("Refresh Devices")
+        self.refresh_btn.setAccessibleDescription(
+            "Scan for connected Android devices. Keyboard shortcut: Alt+R."
+        )
+        self.refresh_btn.clicked.connect(self.on_refresh_clicked)
+        header_layout.addWidget(self.refresh_btn)
+
+        layout.addLayout(header_layout)
+
+        # Devices table
+        self.table = QTableWidget(self)
+        self.table.setColumnCount(4)
+        self.table.setHorizontalHeaderLabels(["Serial", "State", "Model", "Connection"])
+        self.table.setAccessibleName("Connected Android Devices")
+        self.table.setAccessibleDescription(
+            "Table of detected Android devices. Use Up and Down arrow keys to navigate and select."
+        )
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.table.itemSelectionChanged.connect(self._on_selection_changed)
+
+        layout.addWidget(self.table)
+
+    def _subscribe_events(self) -> None:
+        if self.event_bus is None:
+            return
+
+        def handle_device_list(event: DeviceListChangedEvent) -> None:
+            self._signal_bridge.devices_updated.emit(event.devices)
+
+        def handle_current_device(event: CurrentDeviceChangedEvent) -> None:
+            self._signal_bridge.current_device_updated.emit(event.device)
+
+        self.event_bus.subscribe(DeviceListChangedEvent, handle_device_list)
+        self.event_bus.subscribe(CurrentDeviceChangedEvent, handle_current_device)
+
+    def on_refresh_clicked(self) -> None:
+        """Trigger device discovery via DeviceManager."""
+        if self.device_manager is None:
+            return
+        devices = self.device_manager.refresh_devices()
+        self._update_table(devices)
+        self._update_status(self.device_manager.get_current_device())
+
+    def _on_selection_changed(self) -> None:
+        selected_rows = self.table.selectionModel().selectedRows()
+        if not selected_rows or self.device_manager is None:
+            return
+        row = selected_rows[0].row()
+        serial_item = self.table.item(row, 0)
+        if serial_item:
+            serial = serial_item.text().replace(" (Active)", "").strip()
+            self.device_manager.select_device(serial)
+
+    def _on_devices_updated_ui(self, devices: list[Device]) -> None:
+        self._update_table(devices)
+        if self.device_manager is not None:
+            self._update_status(self.device_manager.get_current_device())
+
+    def _on_current_device_updated_ui(self, device: Device | None) -> None:
+        self._update_status(device)
+        self._highlight_current_device(device)
+
+    def _update_table(self, devices: list[Device]) -> None:
+        self.table.blockSignals(True)
+        self.table.setRowCount(len(devices))
+
+        current_dev = self.device_manager.get_current_device() if self.device_manager else None
+        current_serial = current_dev.serial if current_dev else None
+
+        active_row = -1
+        for row, dev in enumerate(devices):
+            is_active = dev.serial == current_serial
+            serial_text = f"{dev.serial} (Active)" if is_active else dev.serial
+
+            state_text = self._format_state(dev.state)
+            model_text = dev.model or "Unknown Model"
+            conn_text = dev.connection_type.capitalize() if dev.connection_type else "Unknown"
+
+            item_serial = QTableWidgetItem(serial_text)
+            item_state = QTableWidgetItem(state_text)
+            item_model = QTableWidgetItem(model_text)
+            item_conn = QTableWidgetItem(conn_text)
+
+            self.table.setItem(row, 0, item_serial)
+            self.table.setItem(row, 1, item_state)
+            self.table.setItem(row, 2, item_model)
+            self.table.setItem(row, 3, item_conn)
+
+            if is_active:
+                active_row = row
+
+        self.table.blockSignals(False)
+
+        if active_row >= 0:
+            self.table.selectRow(active_row)
+
+    def _highlight_current_device(self, device: Device | None) -> None:
+        if self.device_manager is None:
+            return
+        devices = self.device_manager.get_devices()
+        self._update_table(devices)
+
+    def _update_status(self, current_device: Device | None) -> None:
+        if self.device_manager is None:
+            self.status_label.setText("Device manager unavailable.")
+            return
+
+        devices = self.device_manager.get_devices()
+        count = len(devices)
+
+        if count == 0:
+            self.status_label.setText("No Android devices connected.")
+        elif current_device is not None:
+            state_desc = self._format_state(current_device.state)
+            self.status_label.setText(
+                f"{count} device(s) detected. Active: {current_device.serial} ({state_desc})"
+            )
+        else:
+            self.status_label.setText(
+                f"{count} device(s) detected. No active device selected."
+            )
+
+    @staticmethod
+    def _format_state(state: DeviceState) -> str:
+        mapping = {
+            DeviceState.CONNECTED: "Connected / Authorized",
+            DeviceState.UNAUTHORIZED: "Unauthorized (Accept prompt on device)",
+            DeviceState.OFFLINE: "Device Offline",
+            DeviceState.CONNECTING: "Connecting...",
+            DeviceState.DISCONNECTED: "Disconnected",
+            DeviceState.UNKNOWN: "Unknown State",
+        }
+        return mapping.get(state, "Unknown")

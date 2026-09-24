@@ -12,6 +12,8 @@ from a11yadbui.core.interfaces.adb import (
     ProcessResult,
     ProcessRunner,
 )
+from a11yadbui.core.interfaces.adb_resolver import AdbResolver
+from a11yadbui.core.models.adb_version import AdbVersion
 from a11yadbui.core.models.device import Device
 
 
@@ -85,6 +87,13 @@ class FakeAdbClient(AdbClient):
         )
         self.executed_commands: list[AdbCommand] = []
 
+    def get_version(self) -> AdbVersion:
+        return AdbVersion(
+            raw="Android Debug Bridge version 1.0.41",
+            version_string="1.0.41",
+            installed_path="/fake/path/adb",
+        )
+
     def get_devices(self) -> list[Device]:
         return list(self.devices)
 
@@ -95,3 +104,13 @@ class FakeAdbClient(AdbClient):
     ) -> AdbResult:
         self.executed_commands.append(command)
         return AdbResult(exit_code=0, stdout="success", stderr="")
+
+
+class FakeAdbResolver(AdbResolver):
+    """Fake resolver providing a predetermined or mock ADB executable path."""
+
+    def __init__(self, fake_path: Path | None = None) -> None:
+        self.fake_path = fake_path or Path("/fake/bin/adb")
+
+    def resolve_adb_path(self) -> Path | None:
+        return self.fake_path

@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Protocol
 
 from a11yadbui.core.commands.adb_command import AdbCommand
+from a11yadbui.core.models.adb_version import AdbVersion
 from a11yadbui.core.models.device import Device
 
 
@@ -65,6 +66,10 @@ class AdbTransport(Protocol):
 
 class AdbClient(Protocol):
     """High-level client interface for ADB interactions."""
+
+    def get_version(self) -> AdbVersion:
+        """Fetch and parse ADB version information."""
+        ...
 
     def get_devices(self) -> list[Device]:
         """Fetch the list of connected Android devices."""
