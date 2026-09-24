@@ -20,7 +20,12 @@ class OperationError:
 class OperationResult:
     """Outcome of an executed operation."""
 
-    operation_id: str
-    success: bool
+    operation_id: str = ""
+    success: bool = True
     data: Any = None
     error: OperationError | None = None
+
+    @property
+    def error_message(self) -> str:
+        """Helper to obtain human-readable error string."""
+        return self.error.message if self.error else ""

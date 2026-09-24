@@ -73,7 +73,11 @@ class FakeAdbTransport(AdbTransport):
 class FakeAdbClient(AdbClient):
     """Fake ADB client providing simulated device list and command execution."""
 
-    def __init__(self, devices: list[Device] | None = None) -> None:
+    def __init__(
+        self,
+        devices: list[Device] | None = None,
+        responses: dict[str, AdbResult] | None = None,
+    ) -> None:
         self.devices: list[Device] = (
             devices
             if devices is not None
@@ -89,6 +93,7 @@ class FakeAdbClient(AdbClient):
                 )
             ]
         )
+        self.responses = responses or {}
         self.executed_commands: list[AdbCommand] = []
 
     def get_version(self) -> AdbVersion:
@@ -104,9 +109,16 @@ class FakeAdbClient(AdbClient):
     def execute_command(
         self,
         command: AdbCommand,
+        target_device: str | None = None,
         timeout: float | None = None,
+        cancellation_token: CancellationToken | None = None,
     ) -> AdbResult:
         self.executed_commands.append(command)
+        # Check custom response mappings by command string or argument substring
+        cmd_str = f"{command.command} {' '.join(command.arguments)}"
+        for key, res in self.responses.items():
+            if key in cmd_str:
+                return res
         return AdbResult(exit_code=0, stdout="success", stderr="")
 
 

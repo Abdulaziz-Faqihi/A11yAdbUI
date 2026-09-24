@@ -81,7 +81,9 @@ class AdbClient(Protocol):
     def execute_command(
         self,
         command: AdbCommand,
+        target_device: str | None = None,
         timeout: float | None = None,
+        cancellation_token: CancellationToken | None = None,
     ) -> AdbResult:
         """Execute an ADB command against the target device."""
         ...

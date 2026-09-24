@@ -7,6 +7,7 @@ from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.interfaces.adb import AdbClient, AdbResult, AdbTransport
 from a11yadbui.core.models.adb_version import AdbVersion
 from a11yadbui.core.models.device import Device
+from a11yadbui.core.operations.cancellation import CancellationToken
 
 
 class StandardAdbClient(AdbClient):
@@ -18,10 +19,17 @@ class StandardAdbClient(AdbClient):
     def execute_command(
         self,
         command: AdbCommand,
+        target_device: str | None = None,
         timeout: float | None = None,
+        cancellation_token: CancellationToken | None = None,
     ) -> AdbResult:
         """Execute a raw ADB command through transport."""
-        return self.transport.execute(command, timeout=timeout)
+        return self.transport.execute(
+            command,
+            target_device=target_device,
+            timeout=timeout,
+            cancellation_token=cancellation_token,
+        )
 
     def get_version(self) -> AdbVersion:
         """Query and parse 'adb version' output."""

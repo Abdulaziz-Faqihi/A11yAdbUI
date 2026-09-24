@@ -5,6 +5,10 @@ from a11yadbui.core.errors.adb_error import (
     AdbExecutionError,
     InvalidOperationStateError,
     OperationAlreadyRunningError,
+    PackageError,
+    PackageInstallError,
+    PackageNotFoundError,
+    explain_adb_install_error,
 )
 
 __all__ = [
@@ -12,4 +16,8 @@ __all__ = [
     "AdbExecutionError",
     "InvalidOperationStateError",
     "OperationAlreadyRunningError",
+    "PackageError",
+    "PackageInstallError",
+    "PackageNotFoundError",
+    "explain_adb_install_error",
 ]
