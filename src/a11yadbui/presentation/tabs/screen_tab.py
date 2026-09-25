@@ -52,6 +52,7 @@ class ScreenTab(QWidget):
         screen_manager: ScreenManager | None = None,
         device_manager: DeviceManager | None = None,
         operation_manager: OperationManager | None = None,
+        settings_manager: Any | None = None,
         event_bus: EventBus | None = None,
         parent: QWidget | None = None,
     ) -> None:
@@ -59,6 +60,7 @@ class ScreenTab(QWidget):
         self.screen_manager = screen_manager
         self.device_manager = device_manager
         self.operation_manager = operation_manager
+        self.settings_manager = settings_manager
         self.event_bus = event_bus
 
         self.setAccessibleName("Screen Tab")
@@ -362,7 +364,11 @@ class ScreenTab(QWidget):
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         default_name = f"screenshot_{timestamp}.png"
-        default_dir = Path.home() / "Pictures"
+        if self.settings_manager is not None:
+            default_dir = self.settings_manager.get_settings().get_effective_screenshot_directory()
+        else:
+            pictures = Path.home() / "Pictures"
+            default_dir = pictures if pictures.exists() else Path.home()
         if not default_dir.exists():
             default_dir = Path.home()
         default_path = default_dir / default_name
@@ -394,7 +400,11 @@ class ScreenTab(QWidget):
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         default_name = f"recording_{timestamp}.mp4"
-        default_dir = Path.home() / "Videos"
+        if self.settings_manager is not None:
+            default_dir = self.settings_manager.get_settings().get_effective_recording_directory()
+        else:
+            videos = Path.home() / "Videos"
+            default_dir = videos if videos.exists() else Path.home()
         if not default_dir.exists():
             default_dir = Path.home()
         default_path = default_dir / default_name

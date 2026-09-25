@@ -164,18 +164,56 @@ class SettingsTab(QWidget):
         theme_layout.addStretch()
         prefs_layout.addLayout(theme_layout)
 
-        # Default save directory row
+        # Screenshot save directory row
+        screenshot_dir_layout = QHBoxLayout()
+        self.screenshot_dir_label = QLabel("Screenshot &Folder:", prefs_group)
+        self.screenshot_dir_edit = QLineEdit(prefs_group)
+        self.screenshot_dir_edit.setAccessibleName("Screenshot Save Folder")
+        self.screenshot_dir_edit.setPlaceholderText("Default: Pictures")
+        self.screenshot_dir_label.setBuddy(self.screenshot_dir_edit)
+
+        self.browse_screenshot_btn = QPushButton("Browse Screensh&ots...", prefs_group)
+        self.browse_screenshot_btn.setAccessibleName("Browse Screenshot Save Folder")
+        self.browse_screenshot_btn.setAccessibleDescription("Select folder for saved screenshots.")
+        self.browse_screenshot_btn.clicked.connect(self._on_browse_screenshot_dir)
+
+        screenshot_dir_layout.addWidget(self.screenshot_dir_label)
+        screenshot_dir_layout.addWidget(self.screenshot_dir_edit)
+        screenshot_dir_layout.addWidget(self.browse_screenshot_btn)
+        prefs_layout.addLayout(screenshot_dir_layout)
+
+        # Recording save directory row
+        recording_dir_layout = QHBoxLayout()
+        self.recording_dir_label = QLabel("Recordin&g Folder:", prefs_group)
+        self.recording_dir_edit = QLineEdit(prefs_group)
+        self.recording_dir_edit.setAccessibleName("Recording Save Folder")
+        self.recording_dir_edit.setPlaceholderText("Default: Videos")
+        self.recording_dir_label.setBuddy(self.recording_dir_edit)
+
+        self.browse_recording_btn = QPushButton("Browse R&ecordings...", prefs_group)
+        self.browse_recording_btn.setAccessibleName("Browse Recording Save Folder")
+        self.browse_recording_btn.setAccessibleDescription(
+            "Select folder for saved screen recordings."
+        )
+        self.browse_recording_btn.clicked.connect(self._on_browse_recording_dir)
+
+        recording_dir_layout.addWidget(self.recording_dir_label)
+        recording_dir_layout.addWidget(self.recording_dir_edit)
+        recording_dir_layout.addWidget(self.browse_recording_btn)
+        prefs_layout.addLayout(recording_dir_layout)
+
+        # Default save directory row (General fallback)
         save_dir_layout = QHBoxLayout()
-        self.save_dir_label = QLabel("Default Sa&ve Directory:", prefs_group)
+        self.save_dir_label = QLabel("General Sa&ve Directory:", prefs_group)
         self.save_dir_edit = QLineEdit(prefs_group)
-        self.save_dir_edit.setAccessibleName("Default Save Directory")
+        self.save_dir_edit.setAccessibleName("General Save Directory")
         self.save_dir_edit.setPlaceholderText("Default: Documents/A11yAdbUI")
         self.save_dir_label.setBuddy(self.save_dir_edit)
 
         self.browse_save_dir_btn = QPushButton("Bro&wse Folder...", prefs_group)
-        self.browse_save_dir_btn.setAccessibleName("Browse Default Save Directory")
+        self.browse_save_dir_btn.setAccessibleName("Browse General Save Directory")
         self.browse_save_dir_btn.setAccessibleDescription(
-            "Select default folder for captured screenshots and recordings."
+            "Select default general folder for application files."
         )
         self.browse_save_dir_btn.clicked.connect(self._on_browse_save_dir)
 
@@ -283,7 +321,9 @@ class SettingsTab(QWidget):
         if theme_idx >= 0:
             self.theme_combo.setCurrentIndex(theme_idx)
 
-        # Save directory
+        # Save directories
+        self.screenshot_dir_edit.setText(settings.screenshot_save_folder or "")
+        self.recording_dir_edit.setText(settings.recording_save_folder or "")
         self.save_dir_edit.setText(settings.default_save_folder or "")
 
         # Checkboxes and spinboxes
@@ -309,6 +349,30 @@ class SettingsTab(QWidget):
         )
         if chosen:
             self.custom_path_edit.setText(chosen)
+
+    def _on_browse_screenshot_dir(self) -> None:
+        """Open directory dialog to pick screenshot save folder."""
+        current = self.screenshot_dir_edit.text().strip()
+        start_dir = current if current and Path(current).exists() else ""
+        chosen = QFileDialog.getExistingDirectory(
+            self,
+            "Select Screenshot Save Folder",
+            dir=start_dir,
+        )
+        if chosen:
+            self.screenshot_dir_edit.setText(chosen)
+
+    def _on_browse_recording_dir(self) -> None:
+        """Open directory dialog to pick screen recording save folder."""
+        current = self.recording_dir_edit.text().strip()
+        start_dir = current if current and Path(current).exists() else ""
+        chosen = QFileDialog.getExistingDirectory(
+            self,
+            "Select Recording Save Folder",
+            dir=start_dir,
+        )
+        if chosen:
+            self.recording_dir_edit.setText(chosen)
 
     def _on_browse_save_dir(self) -> None:
         """Open directory dialog to pick default save folder."""
@@ -371,6 +435,8 @@ class SettingsTab(QWidget):
         except ValueError:
             theme = ThemeMode.SYSTEM
 
+        screenshot_folder = self.screenshot_dir_edit.text().strip()
+        recording_folder = self.recording_dir_edit.text().strip()
         save_folder = self.save_dir_edit.text().strip()
         confirm_destructive = self.confirm_destructive_check.isChecked()
         buffer_size = self.logcat_buffer_spin.value()
@@ -381,6 +447,8 @@ class SettingsTab(QWidget):
             language=lang,
             theme=theme,
             default_save_directory=save_folder,
+            screenshot_save_directory=screenshot_folder,
+            recording_save_directory=recording_folder,
             confirm_destructive_actions=confirm_destructive,
             logcat_buffer_capacity=buffer_size,
         )

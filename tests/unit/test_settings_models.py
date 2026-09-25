@@ -16,6 +16,10 @@ def test_app_settings_defaults() -> None:
     assert settings.theme == ThemeMode.SYSTEM
     assert settings.default_save_folder == ""
     assert settings.default_save_directory == ""
+    assert settings.screenshot_save_folder == ""
+    assert settings.screenshot_save_directory == ""
+    assert settings.recording_save_folder == ""
+    assert settings.recording_save_directory == ""
     assert settings.confirm_destructive_actions is True
     assert settings.logcat_buffer_size == 10000
     assert settings.logcat_buffer_capacity == 10000
@@ -29,6 +33,8 @@ def test_app_settings_to_from_dict_round_trip() -> None:
         language="ar",
         theme=ThemeMode.DARK,
         default_save_folder="D:\\A11yCaptures",
+        screenshot_save_folder="D:\\A11yCaptures\\Screenshots",
+        recording_save_folder="D:\\A11yCaptures\\Recordings",
         confirm_destructive_actions=False,
         logcat_buffer_size=50000,
     )
@@ -39,6 +45,10 @@ def test_app_settings_to_from_dict_round_trip() -> None:
     assert raw["theme"] == "dark"
     assert raw["default_save_folder"] == "D:\\A11yCaptures"
     assert raw["default_save_directory"] == "D:\\A11yCaptures"
+    assert raw["screenshot_save_folder"] == "D:\\A11yCaptures\\Screenshots"
+    assert raw["screenshot_save_directory"] == "D:\\A11yCaptures\\Screenshots"
+    assert raw["recording_save_folder"] == "D:\\A11yCaptures\\Recordings"
+    assert raw["recording_save_directory"] == "D:\\A11yCaptures\\Recordings"
     assert raw["confirm_destructive_actions"] is False
     assert raw["logcat_buffer_size"] == 50000
     assert raw["logcat_buffer_capacity"] == 50000
@@ -62,21 +72,42 @@ def test_app_settings_from_dict_with_invalid_values() -> None:
     assert settings.custom_adb_path == ""
     assert settings.language == "en"
     assert settings.theme == ThemeMode.SYSTEM
+    assert settings.screenshot_save_folder == ""
+    assert settings.recording_save_folder == ""
     assert settings.confirm_destructive_actions is True
     assert settings.logcat_buffer_size == 10000
 
 
-def test_get_effective_save_directory(tmp_path: Path) -> None:
-    """Verify effective save directory fallback."""
-    # When empty, points to ~/Documents/A11yAdbUI
-    settings = AppSettings(default_save_folder="")
-    effective = settings.get_effective_save_directory()
-    assert effective == Path.home() / "Documents" / "A11yAdbUI"
+def test_get_effective_save_directories(tmp_path: Path) -> None:
+    """Verify effective save directory fallbacks for screenshot, recording, and general."""
+    # When all empty, defaults to Pictures / Videos / Documents
+    settings = AppSettings()
+    assert settings.get_effective_save_directory() == Path.home() / "Documents" / "A11yAdbUI"
+    assert settings.get_effective_screenshot_directory() in (
+        Path.home() / "Pictures",
+        Path.home(),
+    )
+    assert settings.get_effective_recording_directory() in (
+        Path.home() / "Videos",
+        Path.home(),
+    )
 
-    # When set to custom folder
-    custom_dir = str(tmp_path / "custom_output")
-    custom_settings = AppSettings(default_save_folder=custom_dir)
-    assert custom_settings.get_effective_save_directory() == Path(custom_dir)
+    # When general default is set, screenshot and recording fall back to it
+    general_dir = str(tmp_path / "general_dir")
+    settings_with_general = AppSettings(default_save_folder=general_dir)
+    assert settings_with_general.get_effective_screenshot_directory() == Path(general_dir)
+    assert settings_with_general.get_effective_recording_directory() == Path(general_dir)
+
+    # When dedicated screenshot and recording directories are set
+    sc_dir = str(tmp_path / "sc_dir")
+    rec_dir = str(tmp_path / "rec_dir")
+    settings_dedicated = AppSettings(
+        default_save_folder=general_dir,
+        screenshot_save_folder=sc_dir,
+        recording_save_folder=rec_dir,
+    )
+    assert settings_dedicated.get_effective_screenshot_directory() == Path(sc_dir)
+    assert settings_dedicated.get_effective_recording_directory() == Path(rec_dir)
 
 
 def test_reboot_mode_enum() -> None:

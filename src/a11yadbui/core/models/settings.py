@@ -18,6 +18,8 @@ class AppSettings:
     default_save_directory: str = ""
     confirm_destructive_actions: bool = True
     logcat_buffer_capacity: int = 10000
+    screenshot_save_directory: str = ""
+    recording_save_directory: str = ""
 
     def __init__(
         self,
@@ -28,14 +30,28 @@ class AppSettings:
         default_save_directory: str | None = None,
         confirm_destructive_actions: bool = True,
         logcat_buffer_capacity: int | None = None,
+        screenshot_save_directory: str | None = None,
+        recording_save_directory: str | None = None,
         *,
         default_save_folder: str | None = None,
         logcat_buffer_size: int | None = None,
+        screenshot_save_folder: str | None = None,
+        recording_save_folder: str | None = None,
     ) -> None:
         save_dir = (
             default_save_folder
             if default_save_folder is not None
             else (default_save_directory or "")
+        )
+        screenshot_dir = (
+            screenshot_save_folder
+            if screenshot_save_folder is not None
+            else (screenshot_save_directory or "")
+        )
+        recording_dir = (
+            recording_save_folder
+            if recording_save_folder is not None
+            else (recording_save_directory or "")
         )
         capacity = (
             logcat_buffer_size
@@ -47,6 +63,8 @@ class AppSettings:
         object.__setattr__(self, "language", language)
         object.__setattr__(self, "theme", theme)
         object.__setattr__(self, "default_save_directory", save_dir)
+        object.__setattr__(self, "screenshot_save_directory", screenshot_dir)
+        object.__setattr__(self, "recording_save_directory", recording_dir)
         object.__setattr__(self, "confirm_destructive_actions", confirm_destructive_actions)
         object.__setattr__(self, "logcat_buffer_capacity", capacity)
 
@@ -54,6 +72,16 @@ class AppSettings:
     def default_save_folder(self) -> str:
         """Alias for default_save_directory."""
         return self.default_save_directory
+
+    @property
+    def screenshot_save_folder(self) -> str:
+        """Alias for screenshot_save_directory."""
+        return self.screenshot_save_directory
+
+    @property
+    def recording_save_folder(self) -> str:
+        """Alias for recording_save_directory."""
+        return self.recording_save_directory
 
     @property
     def logcat_buffer_size(self) -> int:
@@ -69,6 +97,10 @@ class AppSettings:
             "theme": self.theme.value,
             "default_save_directory": self.default_save_directory,
             "default_save_folder": self.default_save_directory,
+            "screenshot_save_directory": self.screenshot_save_directory,
+            "screenshot_save_folder": self.screenshot_save_directory,
+            "recording_save_directory": self.recording_save_directory,
+            "recording_save_folder": self.recording_save_directory,
             "confirm_destructive_actions": self.confirm_destructive_actions,
             "logcat_buffer_capacity": self.logcat_buffer_capacity,
             "logcat_buffer_size": self.logcat_buffer_capacity,
@@ -113,6 +145,20 @@ class AppSettings:
         )
         save_dir = raw_save_dir.strip() if isinstance(raw_save_dir, str) else ""
 
+        raw_screenshot_dir = (
+            data.get("screenshot_save_folder")
+            if data.get("screenshot_save_folder") is not None
+            else data.get("screenshot_save_directory", "")
+        )
+        screenshot_dir = raw_screenshot_dir.strip() if isinstance(raw_screenshot_dir, str) else ""
+
+        raw_recording_dir = (
+            data.get("recording_save_folder")
+            if data.get("recording_save_folder") is not None
+            else data.get("recording_save_directory", "")
+        )
+        recording_dir = raw_recording_dir.strip() if isinstance(raw_recording_dir, str) else ""
+
         raw_custom_path = data.get("custom_adb_path", "")
         custom_path = raw_custom_path.strip() if isinstance(raw_custom_path, str) else ""
 
@@ -122,6 +168,8 @@ class AppSettings:
             language=language,
             theme=theme,
             default_save_directory=save_dir,
+            screenshot_save_directory=screenshot_dir,
+            recording_save_directory=recording_dir,
             confirm_destructive_actions=bool(data.get("confirm_destructive_actions", True)),
             logcat_buffer_capacity=capacity,
         )
@@ -132,3 +180,27 @@ class AppSettings:
             candidate = Path(self.default_save_directory)
             return candidate
         return Path.home() / "Documents" / "A11yAdbUI"
+
+    def get_effective_screenshot_directory(self) -> Path:
+        """Return the effective screenshot save directory."""
+        if self.screenshot_save_directory:
+            candidate = Path(self.screenshot_save_directory)
+            return candidate
+        if self.default_save_directory:
+            return Path(self.default_save_directory)
+        pictures = Path.home() / "Pictures"
+        if pictures.exists():
+            return pictures
+        return Path.home()
+
+    def get_effective_recording_directory(self) -> Path:
+        """Return the effective screen recording save directory."""
+        if self.recording_save_directory:
+            candidate = Path(self.recording_save_directory)
+            return candidate
+        if self.default_save_directory:
+            return Path(self.default_save_directory)
+        videos = Path.home() / "Videos"
+        if videos.exists():
+            return videos
+        return Path.home()

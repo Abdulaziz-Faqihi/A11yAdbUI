@@ -235,3 +235,94 @@ def test_shell_tab_device_disconnect_during_execution() -> None:
     assert tab._current_op_id is None
     assert "Device disconnected during command execution" in tab.output_edit.toPlainText()
     assert "Device disconnected" in tab.status_label.text()
+
+
+def test_command_input_edit_tab_navigation_and_shortcuts() -> None:
+    """Verify CommandInputEdit moves focus on Tab/Shift+Tab without inserting tabs.
+
+    Also verifies command execution on Ctrl+Enter and history recall.
+    """
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
+
+    qapp = _get_qapp()
+    tab = ShellTab()
+    tab.show()
+    tab.activateWindow()
+    qapp.processEvents()
+
+    input_edit = tab.input_edit
+    assert input_edit.tabChangesFocus() is True
+
+    # 1. Type some text and press Tab
+    input_edit.setPlainText("adb version")
+    input_edit.setFocus()
+    qapp.processEvents()
+
+    tab_event = QKeyEvent(
+        QEvent.Type.KeyPress,
+        Qt.Key.Key_Tab,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    input_edit.keyPressEvent(tab_event)
+    qapp.processEvents()
+
+    assert tab_event.isAccepted()
+    assert "\t" not in input_edit.toPlainText()
+    assert input_edit.toPlainText() == "adb version"
+    assert tab.btn_execute.hasFocus()
+
+    # 2. Shift+Tab from execute button or backtab from input
+    input_edit.setFocus()
+    qapp.processEvents()
+
+    shift_tab_event = QKeyEvent(
+        QEvent.Type.KeyPress,
+        Qt.Key.Key_Backtab,
+        Qt.KeyboardModifier.ShiftModifier,
+    )
+    input_edit.keyPressEvent(shift_tab_event)
+    qapp.processEvents()
+
+    assert shift_tab_event.isAccepted()
+    assert "\t" not in input_edit.toPlainText()
+
+    # 3. Ctrl+Enter emits execute_requested
+    executed = False
+
+    def on_exec() -> None:
+        nonlocal executed
+        executed = True
+
+    input_edit.execute_requested.connect(on_exec)
+    ctrl_enter_event = QKeyEvent(
+        QEvent.Type.KeyPress,
+        Qt.Key.Key_Return,
+        Qt.KeyboardModifier.ControlModifier,
+    )
+    input_edit.keyPressEvent(ctrl_enter_event)
+
+    assert ctrl_enter_event.isAccepted()
+    assert executed is True
+
+    # 4. Up / Down history navigation
+    input_edit.history.add("echo hello")
+    input_edit.history.add("echo world")
+    input_edit.setPlainText("")
+
+    up_event = QKeyEvent(
+        QEvent.Type.KeyPress,
+        Qt.Key.Key_Up,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    input_edit.keyPressEvent(up_event)
+    assert input_edit.toPlainText() == "echo world"
+
+    down_event = QKeyEvent(
+        QEvent.Type.KeyPress,
+        Qt.Key.Key_Down,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    input_edit.keyPressEvent(down_event)
+    assert input_edit.toPlainText() == ""
+    tab.close()

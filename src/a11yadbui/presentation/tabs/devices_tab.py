@@ -7,7 +7,6 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QPushButton,
-    QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
     QWidget,
@@ -18,6 +17,7 @@ from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.events.event import CurrentDeviceChangedEvent, DeviceListChangedEvent
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
+from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
 
 
 class DeviceSignalBridge(QObject):
@@ -78,7 +78,7 @@ class DevicesTab(QWidget):
         layout.addLayout(header_layout)
 
         # Devices table
-        self.table = QTableWidget(self)
+        self.table = AccessibleTableWidget(self)
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["Serial", "State", "Model", "Connection"])
         self.table.setAccessibleName("Connected Android Devices")

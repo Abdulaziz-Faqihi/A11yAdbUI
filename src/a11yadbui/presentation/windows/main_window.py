@@ -118,6 +118,7 @@ class MainWindow(QMainWindow):
             screen_manager=self.screen_manager,
             device_manager=self.device_manager,
             operation_manager=self.operation_manager,
+            settings_manager=self.settings_manager,
             event_bus=self.event_bus,
             parent=self,
         )

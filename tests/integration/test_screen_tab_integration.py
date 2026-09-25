@@ -283,3 +283,93 @@ def test_screen_tab_device_disconnect_during_recording() -> None:
     assert not tab.btn_start_recording.isEnabled()
     assert not tab.btn_take_screenshot.isEnabled()
     assert "aborted" in tab.status_label.text().lower()
+
+
+def test_screen_tab_uses_settings_effective_save_directories(tmp_path: Path) -> None:
+    """Verify ScreenTab uses effective screenshot and recording directories."""
+    from a11yadbui.application.managers.settings_manager import SettingsManager
+    from a11yadbui.core.models.screen_models import ScreenshotResult
+    from a11yadbui.core.models.settings import AppSettings
+    from a11yadbui.infrastructure.settings.json_settings_repository import JsonSettingsRepository
+    from tests.mocks.fake_adb import FakeAdbResolver, FakeProcessRunner
+
+    _get_qapp()
+    custom_sc_dir = tmp_path / "CustomScreenshots"
+    custom_sc_dir.mkdir()
+    custom_rec_dir = tmp_path / "CustomRecordings"
+    custom_rec_dir.mkdir()
+
+    repo = JsonSettingsRepository(file_path=tmp_path / "settings.json")
+    repo.save(
+        AppSettings(
+            screenshot_save_folder=str(custom_sc_dir),
+            recording_save_folder=str(custom_rec_dir),
+        )
+    )
+    event_bus = EventBus()
+    state = ApplicationState()
+    device = Device(serial="test-phone-1", state=DeviceState.CONNECTED, model="Pixel 7")
+    state.devices = [device]
+    state.current_device = device
+
+    settings_manager = SettingsManager(
+        repository=repo,
+        adb_resolver=FakeAdbResolver(),
+        process_runner=FakeProcessRunner(),
+        event_bus=event_bus,
+        state=state,
+    )
+    adb = FakeAdbClient(devices=[device])
+    op_manager = OperationManager(event_bus=event_bus, state=state)
+    screen_manager = ScreenManager(
+        adb_client=adb,
+        operation_manager=op_manager,
+        event_bus=event_bus,
+        state=state,
+    )
+
+    tab = ScreenTab(
+        screen_manager=screen_manager,
+        device_manager=None,
+        operation_manager=op_manager,
+        settings_manager=settings_manager,
+        event_bus=event_bus,
+    )
+    tab._set_current_device(device)
+    tab._last_screenshot = ScreenshotResult(data=b"\x89PNGfake", width=100, height=200)
+
+    # 1. Verify Screenshot file dialog initial path starts in custom_sc_dir
+    captured_sc_dir = ""
+
+    def mock_get_save_filename_sc(
+        parent: object, caption: str, dir_path: str, filter_str: str
+    ) -> tuple[str, str]:
+        nonlocal captured_sc_dir
+        captured_sc_dir = dir_path
+        return "", ""
+
+    with patch(
+        "PySide6.QtWidgets.QFileDialog.getSaveFileName",
+        side_effect=mock_get_save_filename_sc,
+    ):
+        tab.on_save_screenshot_clicked()
+
+    assert str(custom_sc_dir) in captured_sc_dir
+
+    # 2. Verify Recording file dialog initial path starts in custom_rec_dir
+    captured_rec_dir = ""
+
+    def mock_get_save_filename_rec(
+        parent: object, caption: str, dir_path: str, filter_str: str
+    ) -> tuple[str, str]:
+        nonlocal captured_rec_dir
+        captured_rec_dir = dir_path
+        return "", ""
+
+    with patch(
+        "PySide6.QtWidgets.QFileDialog.getSaveFileName",
+        side_effect=mock_get_save_filename_rec,
+    ):
+        tab.on_start_recording_clicked()
+
+    assert str(custom_rec_dir) in captured_rec_dir

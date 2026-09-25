@@ -13,7 +13,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
-    QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
     QWidget,
@@ -35,6 +34,7 @@ from a11yadbui.core.models.package_info import PackageInfo
 from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.presentation.dialogs.app_details_dialog import AppDetailsDialog
 from a11yadbui.presentation.dialogs.confirmation_dialog import ConfirmationDialog
+from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
 
 
 class AppsSignalBridge(QObject):
@@ -122,7 +122,7 @@ class AppsTab(QWidget):
         layout.addLayout(filter_layout)
 
         # Applications Table
-        self.table = QTableWidget(self)
+        self.table = AccessibleTableWidget(self)
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["Application / Package", "Type", "Status", "Version"])
         self.table.setAccessibleName("Installed Android Applications")

@@ -54,6 +54,7 @@ class CommandInputEdit(QPlainTextEdit):
     def __init__(self, history: CommandHistory, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.history = history
+        self.setTabChangesFocus(True)
         self.setMaximumHeight(80)
         self.setPlaceholderText("Enter command here... (Press Ctrl+Enter to execute)")
         self.setAccessibleName("Command input")
@@ -62,7 +63,18 @@ class CommandInputEdit(QPlainTextEdit):
         )
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
-        """Handle keyboard shortcuts for history navigation and execution."""
+        """Handle keyboard shortcuts for history navigation, focus movement, and execution."""
+        # Tab and Shift+Tab move focus to adjacent widgets rather than inserting literal tab
+        is_shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
+        if event.key() == Qt.Key.Key_Tab and not is_shift:
+            if self.focusNextPrevChild(True):
+                event.accept()
+                return
+        elif event.key() == Qt.Key.Key_Backtab or (event.key() == Qt.Key.Key_Tab and is_shift):
+            if self.focusNextPrevChild(False):
+                event.accept()
+                return
+
         # Ctrl+Enter or Ctrl+Return executes command
         if event.modifiers() & Qt.KeyboardModifier.ControlModifier and event.key() in (
             Qt.Key.Key_Return,

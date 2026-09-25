@@ -53,6 +53,8 @@ def test_settings_tab_initial_fields_and_accessibility(tmp_path: Path) -> None:
 
     assert tab.language_combo.currentData() == "en"
     assert tab.theme_combo.currentData() == "system"
+    assert tab.screenshot_dir_edit.text() == ""
+    assert tab.recording_dir_edit.text() == ""
     assert tab.save_dir_edit.text() == ""
     assert tab.confirm_destructive_check.isChecked() is True
     assert tab.logcat_buffer_spin.value() == 10000
@@ -109,6 +111,8 @@ def test_settings_tab_save_and_reset(tmp_path: Path) -> None:
     dark_idx = tab.theme_combo.findData("dark")
     tab.theme_combo.setCurrentIndex(dark_idx)
 
+    tab.screenshot_dir_edit.setText("D:\\SavedScreenshots")
+    tab.recording_dir_edit.setText("D:\\SavedRecordings")
     tab.save_dir_edit.setText("D:\\SavedCaptures")
     tab.confirm_destructive_check.setChecked(False)
     tab.logcat_buffer_spin.setValue(35000)
@@ -121,6 +125,8 @@ def test_settings_tab_save_and_reset(tmp_path: Path) -> None:
     assert saved.custom_adb_path == "C:\\custom\\adb.exe"
     assert saved.language == "ar"
     assert saved.theme == ThemeMode.DARK
+    assert saved.screenshot_save_folder == "D:\\SavedScreenshots"
+    assert saved.recording_save_folder == "D:\\SavedRecordings"
     assert saved.default_save_folder == "D:\\SavedCaptures"
     assert saved.confirm_destructive_actions is False
     assert saved.logcat_buffer_size == 35000
@@ -135,6 +141,9 @@ def test_settings_tab_save_and_reset(tmp_path: Path) -> None:
     assert tab.custom_path_edit.text() == ""
     assert tab.language_combo.currentData() == "en"
     assert tab.theme_combo.currentData() == "system"
+    assert tab.screenshot_dir_edit.text() == ""
+    assert tab.recording_dir_edit.text() == ""
+    assert tab.save_dir_edit.text() == ""
     assert tab.confirm_destructive_check.isChecked() is True
     assert tab.logcat_buffer_spin.value() == 10000
     assert "Settings reset to defaults" in tab.status_label.text()
@@ -161,6 +170,20 @@ def test_settings_tab_browse_buttons(tmp_path: Path) -> None:
     ):
         tab.browse_adb_btn.click()
         assert tab.custom_path_edit.text() == "C:\\Selected\\adb.exe"
+
+    with patch(
+        "PySide6.QtWidgets.QFileDialog.getExistingDirectory",
+        return_value="D:\\ChosenScreenshots",
+    ):
+        tab.browse_screenshot_btn.click()
+        assert tab.screenshot_dir_edit.text() == "D:\\ChosenScreenshots"
+
+    with patch(
+        "PySide6.QtWidgets.QFileDialog.getExistingDirectory",
+        return_value="D:\\ChosenRecordings",
+    ):
+        tab.browse_recording_btn.click()
+        assert tab.recording_dir_edit.text() == "D:\\ChosenRecordings"
 
     with patch(
         "PySide6.QtWidgets.QFileDialog.getExistingDirectory",
