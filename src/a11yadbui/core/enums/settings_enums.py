@@ -23,6 +23,7 @@ class ThemeMode(str, Enum):
     SYSTEM = "system"
     LIGHT = "light"
     DARK = "dark"
+    HIGH_CONTRAST = "high_contrast"
 
     @property
     def label(self) -> str:
@@ -30,6 +31,8 @@ class ThemeMode(str, Enum):
             return "Light"
         if self == ThemeMode.DARK:
             return "Dark"
+        if self == ThemeMode.HIGH_CONTRAST:
+            return "High Contrast"
         return "System Default"
 
 

@@ -123,3 +123,18 @@ def test_reboot_mode_enum() -> None:
 
     assert RebootMode.BOOTLOADER.label == "Bootloader / Fastboot"
     assert RebootMode.BOOTLOADER.adb_args == ["bootloader"]
+
+
+def test_theme_mode_enum() -> None:
+    """Verify ThemeMode enum labels and values."""
+    assert ThemeMode.SYSTEM.value == "system"
+    assert ThemeMode.SYSTEM.label == "System Default"
+
+    assert ThemeMode.LIGHT.value == "light"
+    assert ThemeMode.LIGHT.label == "Light"
+
+    assert ThemeMode.DARK.value == "dark"
+    assert ThemeMode.DARK.label == "Dark"
+
+    assert ThemeMode.HIGH_CONTRAST.value == "high_contrast"
+    assert ThemeMode.HIGH_CONTRAST.label == "High Contrast"

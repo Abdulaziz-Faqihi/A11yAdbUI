@@ -27,6 +27,7 @@ from a11yadbui.infrastructure.adb.adb_resolver import DefaultAdbResolver
 from a11yadbui.infrastructure.adb.subprocess_transport import SubprocessAdbTransport
 from a11yadbui.infrastructure.processes.subprocess_runner import SubprocessProcessRunner
 from a11yadbui.infrastructure.settings.json_settings_repository import JsonSettingsRepository
+from a11yadbui.presentation.theme import apply_theme
 from a11yadbui.presentation.windows.main_window import MainWindow
 
 
@@ -177,6 +178,7 @@ def create_app(
     else:
         raise RuntimeError("Incompatible QCoreApplication instance is already running.")
     qapp.setApplicationName("A11yAdbUI")
+    apply_theme(settings_manager.get_settings().theme, qapp)
 
     # 5. Initialize Presentation
     main_window = MainWindow(

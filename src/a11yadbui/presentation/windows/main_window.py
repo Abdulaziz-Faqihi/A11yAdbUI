@@ -30,6 +30,7 @@ from a11yadbui.presentation.tabs.logcat_tab import LogcatTab
 from a11yadbui.presentation.tabs.screen_tab import ScreenTab
 from a11yadbui.presentation.tabs.settings_tab import SettingsTab
 from a11yadbui.presentation.tabs.shell_tab import ShellTab
+from a11yadbui.presentation.theme import apply_theme
 
 
 class MainWindowSignalBridge(QObject):
@@ -80,6 +81,9 @@ class MainWindow(QMainWindow):
             )
         else:
             self._enable_detailed_descriptions = True
+
+        if self.settings_manager is not None:
+            apply_theme(self.settings_manager.get_settings().theme)
 
         self.setWindowTitle("A11yAdbUI")
         self.resize(900, 600)
@@ -257,6 +261,7 @@ class MainWindow(QMainWindow):
     def _on_settings_changed(self, value: object) -> None:
         if isinstance(value, AppSettings):
             self.apply_detailed_descriptions(value.enable_detailed_accessible_descriptions)
+            apply_theme(value.theme)
 
     def set_shutdown_callback(self, callback: Callable[[], None] | None) -> None:
         """Set or update the shutdown callback invoked on window closure."""

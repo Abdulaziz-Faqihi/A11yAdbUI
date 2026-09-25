@@ -153,6 +153,31 @@ def test_settings_tab_save_and_reset(tmp_path: Path) -> None:
     assert "Settings reset to defaults" in tab.status_label.text()
 
 
+def test_settings_tab_high_contrast_theme(tmp_path: Path) -> None:
+    """Selecting High Contrast theme persists ThemeMode.HIGH_CONTRAST properly."""
+    _get_qapp()
+    repo = JsonSettingsRepository(file_path=tmp_path / "settings.json")
+    manager = SettingsManager(
+        repository=repo,
+        adb_resolver=FakeAdbResolver(),
+        process_runner=FakeProcessRunner(),
+        event_bus=EventBus(),
+        state=ApplicationState(),
+    )
+
+    tab = SettingsTab(settings_manager=manager)
+    hc_idx = tab.theme_combo.findData(ThemeMode.HIGH_CONTRAST.value)
+    assert hc_idx >= 0
+    tab.theme_combo.setCurrentIndex(hc_idx)
+    tab.save_btn.click()
+
+    assert manager.get_settings().theme == ThemeMode.HIGH_CONTRAST
+
+    # Reload tab to verify UI restoration
+    new_tab = SettingsTab(settings_manager=manager)
+    assert new_tab.theme_combo.currentData() == ThemeMode.HIGH_CONTRAST.value
+
+
 def test_settings_tab_browse_buttons(tmp_path: Path) -> None:
     """Browse buttons trigger file and folder dialogs and update line edit texts."""
     _get_qapp()

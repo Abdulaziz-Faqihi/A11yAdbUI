@@ -148,6 +148,7 @@ class SettingsTab(QWidget):
         self.theme_combo.addItem("System Default", ThemeMode.SYSTEM.value)
         self.theme_combo.addItem("Light", ThemeMode.LIGHT.value)
         self.theme_combo.addItem("Dark", ThemeMode.DARK.value)
+        self.theme_combo.addItem("High Contrast", ThemeMode.HIGH_CONTRAST.value)
         self.theme_label.setBuddy(self.theme_combo)
         theme_layout.addWidget(self.theme_label)
         theme_layout.addWidget(self.theme_combo)
