@@ -47,10 +47,24 @@ def test_scripts_exist_and_executable() -> None:
         assert "REPO_ROOT" in content
 
 
+def test_scripts_prefer_local_venv() -> None:
+    """Verify that batch scripts inspect the repository-local .venv before any fallback."""
+    repo_root = Path(__file__).resolve().parents[2]
+    scripts_dir = repo_root / "scripts"
+
+    scripts_to_check = ["run.bat", "build.bat", "test.bat", "lint.bat", "typecheck.bat"]
+    for script_name in scripts_to_check:
+        content = (scripts_dir / script_name).read_text(encoding="utf-8")
+        local_pos = content.find(r"%REPO_ROOT%\.venv")
+        user_pos = content.find(r"%USERPROFILE%\.venv")
+        assert local_pos != -1, f"{script_name} must check %REPO_ROOT%\\.venv"
+        if user_pos != -1:
+            assert local_pos < user_pos, f"{script_name} must prefer local .venv over user venv"
+
+
 def test_bootstrap_default_bundled_search_dirs() -> None:
     """Verify that bootstrap DefaultAdbResolver configures bundled candidate search paths."""
     context = create_app(adb_client=FakeAdbClient())
-    # MainWindow should have all 6 tabs configured
     tab_names = [
         context.main_window.tabs.tabText(i) for i in range(context.main_window.tabs.count())
     ]
@@ -72,13 +86,49 @@ def test_default_settings_path_resolution() -> None:
         assert "settings.json" == config_path.name
 
 
-def test_frozen_executable_launch_if_built() -> None:
-    """If frozen executable dist/A11yAdbUI/A11yAdbUI.exe exists, verify it starts without error."""
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows batch script test")
+def test_run_script_executes_successfully_in_offscreen_mode() -> None:
+    """run.bat must find a11yadbui from src layout and launch without module import error."""
+    repo_root = Path(__file__).resolve().parents[2]
+    env = os.environ.copy()
+    env["QT_QPA_PLATFORM"] = "offscreen"
+
+    proc = subprocess.Popen(
+        ["cmd.exe", "/c", str(repo_root / "scripts" / "run.bat")],
+        cwd=str(repo_root),
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        proc.wait(timeout=2.0)
+        assert proc.returncode == 0
+    except subprocess.TimeoutExpired:
+        proc.terminate()
+        try:
+            proc.wait(timeout=3.0)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows batch script test")
+def test_frozen_executable_launch() -> None:
+    """Verify standalone frozen executable dist/A11yAdbUI/A11yAdbUI.exe builds and starts."""
     repo_root = Path(__file__).resolve().parents[2]
     exe_path = repo_root / "dist" / "A11yAdbUI" / "A11yAdbUI.exe"
 
     if not exe_path.is_file():
-        pytest.skip("Frozen executable not yet built; skipping launch verification.")
+        # Build executable if not already present
+        build_proc = subprocess.run(
+            ["cmd.exe", "/c", str(repo_root / "scripts" / "build.bat")],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+        )
+        assert build_proc.returncode == 0, f"build.bat failed: {build_proc.stdout}"
+
+    assert exe_path.is_file(), f"Executable not found at {exe_path}"
 
     env = os.environ.copy()
     env["QT_QPA_PLATFORM"] = "offscreen"
@@ -90,14 +140,77 @@ def test_frozen_executable_launch_if_built() -> None:
         stderr=subprocess.PIPE,
     )
     try:
-        # Give process time to initialize Qt and window
         returncode = proc.wait(timeout=2.0)
-        # If it exited within 2 seconds, it shouldn't have crashed with non-zero
         assert returncode == 0, f"Executable failed immediately with exit code {returncode}"
     except subprocess.TimeoutExpired:
-        # Process is running normally without exiting (normal for a GUI event loop)
         proc.terminate()
         try:
             proc.wait(timeout=3.0)
         except subprocess.TimeoutExpired:
             proc.kill()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows batch script test")
+def test_clean_build_returns_failure_when_deletion_fails() -> None:
+    """clean_build.bat must detect locked files, print an error, and return non-zero exit code."""
+    repo_root = Path(__file__).resolve().parents[2]
+    dist_dir = repo_root / "dist" / "A11yAdbUI"
+    dist_dir.mkdir(parents=True, exist_ok=True)
+    locked_file = dist_dir / "lock_test.bin"
+
+    # Open file exclusively to simulate an active process locking build artifacts
+    with open(locked_file, "wb") as lock_handle:
+        lock_handle.write(b"locked_payload")
+        lock_handle.flush()
+
+        proc = subprocess.run(
+            ["cmd.exe", "/c", str(repo_root / "scripts" / "clean_build.bat")],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+        )
+
+        assert proc.returncode != 0, "clean_build.bat must fail when files cannot be removed"
+        combined_output = proc.stdout + proc.stderr
+        assert "[ERROR]" in combined_output
+        assert "[OK] Clean build completed successfully." not in combined_output
+
+    # After lock is released, clean_build must succeed
+    clean_proc = subprocess.run(
+        ["cmd.exe", "/c", str(repo_root / "scripts" / "clean_build.bat")],
+        cwd=str(repo_root),
+        capture_output=True,
+        text=True,
+    )
+    assert clean_proc.returncode == 0
+    assert not dist_dir.exists()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows batch script test")
+def test_build_script_propagates_failure_when_output_locked() -> None:
+    """build.bat must detect that pre-build cleanup fails and return non-zero exit code."""
+    repo_root = Path(__file__).resolve().parents[2]
+    dist_dir = repo_root / "dist" / "A11yAdbUI"
+    dist_dir.mkdir(parents=True, exist_ok=True)
+    locked_file = dist_dir / "lock_build_test.bin"
+
+    with open(locked_file, "wb") as lock_handle:
+        lock_handle.write(b"locked_payload")
+        lock_handle.flush()
+
+        proc = subprocess.run(
+            ["cmd.exe", "/c", str(repo_root / "scripts" / "build.bat")],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+        )
+
+        assert proc.returncode != 0, "build.bat must fail if output directory is locked"
+        assert "[ERROR]" in (proc.stdout + proc.stderr)
+
+    # Clean up after test
+    subprocess.run(
+        ["cmd.exe", "/c", str(repo_root / "scripts" / "clean_build.bat")],
+        cwd=str(repo_root),
+        capture_output=True,
+    )

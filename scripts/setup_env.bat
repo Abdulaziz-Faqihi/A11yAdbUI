@@ -10,18 +10,18 @@ echo ========================================================
 
 :: Check for Python
 where python >nul 2>&1
-if errorlevel 1 (
+if not errorlevel 1 (
+    set "PYTHON_CMD=python"
+) else (
     where py >nul 2>&1
-    if errorlevel 1 (
+    if not errorlevel 1 (
+        set "PYTHON_CMD=py -3"
+    ) else (
         echo [ERROR] Python is not found in PATH or via the 'py' launcher.
         echo Please install Python 3.11 or later and ensure it is added to PATH.
         popd
         exit /b 1
-    ) else (
-        set "PYTHON_CMD=py -3"
     )
-) else (
-    set "PYTHON_CMD=python"
 )
 
 echo Using Python: %PYTHON_CMD%
@@ -32,19 +32,19 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: Create virtual environment if missing
+:: Create repository-local virtual environment if missing
 set "VENV_DIR=%REPO_ROOT%\.venv"
 if not exist "%VENV_DIR%\Scripts\python.exe" (
     echo Creating virtual environment in .venv ...
     %PYTHON_CMD% -m venv "%VENV_DIR%"
     if errorlevel 1 (
-        echo [ERROR] Failed to create virtual environment.
+        echo [ERROR] Failed to create virtual environment at "%VENV_DIR%".
         popd
         exit /b 1
     )
     echo Virtual environment created.
 ) else (
-    echo Virtual environment already exists at .venv.
+    echo Virtual environment already exists at "%VENV_DIR%".
 )
 
 :: Upgrade pip and build tools
@@ -54,11 +54,20 @@ if errorlevel 1 (
     echo [WARNING] Failed to upgrade pip, proceeding with package installation...
 )
 
-:: Install package with development dependencies
+:: Install package in editable mode with development dependencies
 echo Installing A11yAdbUI with development dependencies ...
-"%VENV_DIR%\Scripts\python.exe" -m pip install -e .[dev]
+"%VENV_DIR%\Scripts\python.exe" -m pip install -e "%REPO_ROOT%[dev]"
 if errorlevel 1 (
     echo [ERROR] Dependency installation failed.
+    popd
+    exit /b 1
+)
+
+:: Verify package import in virtual environment
+echo Verifying package installation ...
+"%VENV_DIR%\Scripts\python.exe" -c "import a11yadbui; print('Successfully imported a11yadbui from:', a11yadbui.__file__)"
+if errorlevel 1 (
+    echo [ERROR] Verification failed: a11yadbui module could not be imported from "%VENV_DIR%".
     popd
     exit /b 1
 )
