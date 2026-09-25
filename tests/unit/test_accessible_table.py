@@ -1,9 +1,16 @@
 """Unit tests for AccessibleTableWidget focus trap prevention and accessibility defaults."""
 
 import pytest
-from PySide6.QtCore import QEvent, Qt
-from PySide6.QtGui import QKeyEvent
-from PySide6.QtWidgets import QAbstractItemView, QApplication, QLineEdit, QVBoxLayout, QWidget
+from PySide6.QtCore import QEvent, QPoint, Qt
+from PySide6.QtGui import QContextMenuEvent, QKeyEvent
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QLineEdit,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
 
@@ -163,3 +170,81 @@ def test_accessible_table_navigation_keys(qapp: QApplication) -> None:
     assert table.currentColumn() == 0
 
     parent.close()
+
+
+def test_accessible_table_menu_key_triggers_custom_context_menu(qapp: QApplication) -> None:
+    """Verify that pressing Key_Menu on a selected row triggers customContextMenuRequested."""
+    table = AccessibleTableWidget()
+    table.setRowCount(3)
+    table.setColumnCount(2)
+    for r in range(3):
+        for c in range(2):
+            table.setItem(r, c, QTableWidgetItem(f"R{r}C{c}"))
+    table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+
+    received_points: list[QPoint] = []
+    table.customContextMenuRequested.connect(received_points.append)
+
+    table.selectRow(1)
+    menu_key_event = QKeyEvent(
+        QEvent.Type.KeyPress,
+        Qt.Key.Key_Menu,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    table.keyPressEvent(menu_key_event)
+
+    assert menu_key_event.isAccepted()
+    assert len(received_points) == 1
+
+
+def test_accessible_table_shift_f10_triggers_custom_context_menu(qapp: QApplication) -> None:
+    """Verify that pressing Shift+F10 triggers customContextMenuRequested."""
+    table = AccessibleTableWidget()
+    table.setRowCount(3)
+    table.setColumnCount(2)
+    for r in range(3):
+        for c in range(2):
+            table.setItem(r, c, QTableWidgetItem(f"R{r}C{c}"))
+    table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+
+    received_points: list[QPoint] = []
+    table.customContextMenuRequested.connect(received_points.append)
+
+    table.selectRow(2)
+    shift_f10_event = QKeyEvent(
+        QEvent.Type.KeyPress,
+        Qt.Key.Key_F10,
+        Qt.KeyboardModifier.ShiftModifier,
+    )
+    table.keyPressEvent(shift_f10_event)
+
+    assert shift_f10_event.isAccepted()
+    assert len(received_points) == 1
+
+
+def test_accessible_table_context_menu_event_forwarding(qapp: QApplication) -> None:
+    """Verify that contextMenuEvent with negative pos calculates item position and emits."""
+    table = AccessibleTableWidget()
+    table.setRowCount(3)
+    table.setColumnCount(2)
+    for r in range(3):
+        for c in range(2):
+            table.setItem(r, c, QTableWidgetItem(f"R{r}C{c}"))
+    table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+
+    received_points: list[QPoint] = []
+    table.customContextMenuRequested.connect(received_points.append)
+
+    table.selectRow(1)
+    evt = QContextMenuEvent(
+        QContextMenuEvent.Reason.Keyboard,
+        QPoint(-1, -1),
+        QPoint(-1, -1),
+    )
+    table.contextMenuEvent(evt)
+
+    assert evt.isAccepted()
+    assert len(received_points) == 1
+    # Position should be adjusted from (-1, -1) to non-negative item coordinates
+    assert received_points[0].x() >= 0
+    assert received_points[0].y() >= 0

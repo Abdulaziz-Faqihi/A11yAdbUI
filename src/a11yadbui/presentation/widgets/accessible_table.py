@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QKeyEvent
+from PySide6.QtGui import QContextMenuEvent, QKeyEvent
 from PySide6.QtWidgets import QAbstractItemView, QTableWidget
 
 
@@ -24,6 +24,7 @@ class AccessibleTableWidget(QTableWidget):
     - Single selection mode (SingleSelection)
     - Direct cell editing disabled (NoEditTriggers)
     - Helper methods for accessible name and description
+    - Support for Menu key and Shift+F10 context menu invocation
     """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -42,13 +43,18 @@ class AccessibleTableWidget(QTableWidget):
         self.setAccessibleDescription(desc)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
-        """Handle key events to allow Tab and Shift+Tab to move focus out of the table."""
+        """Handle key events to allow Tab/Shift+Tab navigation and Menu/Shift+F10 context menu."""
         key = event.key()
         modifiers = event.modifiers()
 
         is_shift = bool(modifiers & Qt.KeyboardModifier.ShiftModifier)
+        is_ctrl = bool(modifiers & Qt.KeyboardModifier.ControlModifier)
+        is_alt = bool(modifiers & Qt.KeyboardModifier.AltModifier)
         is_backtab = key == Qt.Key.Key_Backtab or (key == Qt.Key.Key_Tab and is_shift)
         is_tab = key == Qt.Key.Key_Tab and not is_shift
+        is_menu_key = key == Qt.Key.Key_Menu or (
+            key == Qt.Key.Key_F10 and is_shift and not (is_ctrl or is_alt)
+        )
 
         if is_tab:
             if self.focusNextPrevChild(True):
@@ -58,5 +64,45 @@ class AccessibleTableWidget(QTableWidget):
             if self.focusNextPrevChild(False):
                 event.accept()
                 return
+        elif is_menu_key:
+            cur_item = self.currentItem()
+            if cur_item is None and self.currentRow() >= 0:
+                cur_item = self.item(self.currentRow(), 0)
+
+            if cur_item is not None:
+                pos = self.visualItemRect(cur_item).center()
+            else:
+                pos = self.viewport().rect().center()
+
+            if self.contextMenuPolicy() == Qt.ContextMenuPolicy.CustomContextMenu:
+                self.customContextMenuRequested.emit(pos)
+                event.accept()
+                return
+
+            global_pos = self.viewport().mapToGlobal(pos)
+            c_event = QContextMenuEvent(QContextMenuEvent.Reason.Keyboard, pos, global_pos)
+            self.contextMenuEvent(c_event)
+            if c_event.isAccepted():
+                event.accept()
+                return
 
         super().keyPressEvent(event)
+
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:
+        """Forward context menu events to customContextMenuRequested when policy is
+        CustomContextMenu.
+        """
+        if self.contextMenuPolicy() == Qt.ContextMenuPolicy.CustomContextMenu:
+            pos = event.pos()
+            if pos.x() < 0 or pos.y() < 0:
+                cur_item = self.currentItem()
+                if cur_item is None and self.currentRow() >= 0:
+                    cur_item = self.item(self.currentRow(), 0)
+                if cur_item is not None:
+                    pos = self.visualItemRect(cur_item).center()
+                else:
+                    pos = self.viewport().rect().center()
+            self.customContextMenuRequested.emit(pos)
+            event.accept()
+            return
+        super().contextMenuEvent(event)

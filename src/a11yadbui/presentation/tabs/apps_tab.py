@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QPoint, Qt, Signal
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QLineEdit,
+    QMenu,
     QPushButton,
     QTableWidgetItem,
     QVBoxLayout,
@@ -136,6 +137,8 @@ class AppsTab(QWidget):
             3, QHeaderView.ResizeMode.ResizeToContents
         )
         self.table.itemSelectionChanged.connect(self._on_table_selection_changed)
+        self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.table.customContextMenuRequested.connect(self._on_table_context_menu_requested)
         layout.addWidget(self.table)
 
         # Action Buttons Layout
@@ -389,6 +392,77 @@ class AppsTab(QWidget):
         else:
             self.toggle_enable_btn.setEnabled(False)
             self.toggle_enable_btn.setText("&Disable")
+
+    def create_context_menu(self) -> QMenu | None:
+        """Create and configure the context menu for the currently selected application."""
+        pkg = self._get_selected_package()
+        if not pkg:
+            return None
+
+        menu = QMenu(self)
+        menu.setAccessibleName("Application Actions")
+        if self._enable_detailed_descriptions:
+            menu.setAccessibleDescription("Context menu for managing the selected application.")
+        else:
+            menu.setAccessibleDescription("")
+
+        launch_act = menu.addAction("&Launch")
+        launch_act.setEnabled(self.launch_btn.isEnabled())
+        launch_act.triggered.connect(self.on_launch_clicked)
+
+        force_stop_act = menu.addAction("&Force Stop")
+        force_stop_act.setEnabled(self.force_stop_btn.isEnabled())
+        force_stop_act.triggered.connect(self.on_force_stop_clicked)
+
+        details_act = menu.addAction("&View Details")
+        details_act.setEnabled(self.details_btn.isEnabled())
+        details_act.triggered.connect(self.on_details_clicked)
+
+        clear_data_act = menu.addAction("Clear &Data")
+        clear_data_act.setEnabled(self.clear_data_btn.isEnabled())
+        clear_data_act.triggered.connect(self.on_clear_data_clicked)
+
+        toggle_act = menu.addAction(self.toggle_enable_btn.text())
+        toggle_act.setEnabled(self.toggle_enable_btn.isEnabled())
+        toggle_act.triggered.connect(self.on_toggle_enable_clicked)
+
+        uninstall_act = menu.addAction("&Uninstall")
+        uninstall_act.setEnabled(self.uninstall_btn.isEnabled())
+        uninstall_act.triggered.connect(self.on_uninstall_clicked)
+
+        return menu
+
+    def _on_table_context_menu_requested(self, pos: QPoint) -> None:
+        """Handle context menu invocation via right-click or keyboard."""
+        item = self.table.itemAt(pos)
+        if item is not None:
+            self.table.selectRow(item.row())
+
+        pkg = self._get_selected_package()
+        if not pkg:
+            return
+
+        menu = self.create_context_menu()
+        if not menu:
+            return
+
+        if item is not None:
+            global_pos = self.table.viewport().mapToGlobal(pos)
+        else:
+            cur_row = self.table.currentRow()
+            cur_item = self.table.item(cur_row, 0)
+            if cur_item is not None:
+                rect = self.table.visualItemRect(cur_item)
+                global_pos = self.table.viewport().mapToGlobal(rect.center())
+            else:
+                global_pos = self.table.viewport().mapToGlobal(pos)
+
+        self._show_context_menu(menu, global_pos)
+        self.table.setFocus()
+
+    def _show_context_menu(self, menu: QMenu, global_pos: QPoint) -> None:
+        """Display the context menu at global screen position."""
+        menu.exec(global_pos)
 
     def on_install_apk_clicked(self) -> None:
         """Open file dialog and execute APK installation asynchronously."""
