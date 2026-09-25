@@ -231,4 +231,7 @@ def bootstrap(args: Sequence[str] | None = None) -> int:
         except ValueError:
             pass
 
-    return int(context.qapp.exec())
+    try:
+        return int(context.qapp.exec())
+    finally:
+        context.shutdown()

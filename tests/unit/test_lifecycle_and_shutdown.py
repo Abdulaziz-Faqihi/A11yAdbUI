@@ -288,3 +288,107 @@ def test_shell_command_operation_shutdown_cancels_and_terminates() -> None:
     assert worker.is_alive is False
     assert op.status == OperationStatus.CANCELLED
     assert op_mgr.has_active_operation() is False
+
+
+def test_shutdown_safe_when_no_process_running() -> None:
+    """Verify shutdown does not fail when no processes or operations are active."""
+    runner = SubprocessProcessRunner()
+    assert runner.active_process_count == 0
+    # Must be completely safe and non-blocking
+    runner.terminate_all(timeout=0.5)
+    runner.close()
+    assert runner.active_process_count == 0
+
+
+def test_process_already_exited_handled_correctly() -> None:
+    """Verify runner handles a process that terminates on its own before shutdown."""
+    runner = SubprocessProcessRunner()
+    # Run a short process that completes immediately
+    res = runner.run(sys.executable, ["-c", "print('quick')"])
+    assert res.exit_code == 0
+    assert runner.active_process_count == 0
+
+    # Mock an exited process still in active set to test _terminate_process on dead process
+    mock_proc = MagicMock()
+    mock_proc.poll.return_value = 0
+    runner._active_processes.add(mock_proc)
+
+    runner.terminate_all(timeout=0.5)
+    # mock_proc.kill should not have been called because it was already dead
+    mock_proc.kill.assert_not_called()
+    assert runner.active_process_count == 0
+
+
+def test_unrelated_process_not_terminated_by_runner() -> None:
+    """Verify A11yAdbUI SubprocessProcessRunner does NOT terminate untracked external processes."""
+    runner = SubprocessProcessRunner()
+
+    external_mock = MagicMock()
+    external_mock.pid = 88888
+    external_mock.poll.return_value = None
+
+    # Track only an internal process
+    internal_mock = MagicMock()
+    internal_mock.pid = 77777
+    internal_mock.poll.return_value = None
+    runner._active_processes.add(internal_mock)
+
+    assert runner.is_tracked(77777) is True
+    assert runner.is_tracked(88888) is False
+
+    with patch("subprocess.run") as mock_subproc_run:
+        runner.terminate_all(timeout=0.5)
+
+        # Ensure taskkill or kill was NEVER called for external PID 88888
+        for call_args in mock_subproc_run.call_args_list:
+            cmd = call_args[0][0]
+            assert "88888" not in cmd
+
+    external_mock.kill.assert_not_called()
+    assert runner.active_process_count == 0
+
+
+def test_tracked_pids_and_selective_termination() -> None:
+    """Verify get_active_pids and terminate_process_by_pid selectively manage owned processes."""
+    runner = SubprocessProcessRunner()
+
+    proc1 = MagicMock()
+    proc1.pid = 1001
+    proc1.poll.return_value = None
+
+    proc2 = MagicMock()
+    proc2.pid = 1002
+    proc2.poll.return_value = None
+
+    runner._active_processes.add(proc1)
+    runner._active_processes.add(proc2)
+
+    assert sorted(runner.get_active_pids()) == [1001, 1002]
+
+    # Terminate only proc1
+    assert runner.terminate_process_by_pid(1001, timeout=0.5) is True
+    assert runner.is_tracked(1001) is False
+    assert runner.is_tracked(1002) is True
+    assert runner.get_active_pids() == [1002]
+
+    # Attempting to terminate an untracked PID returns False
+    assert runner.terminate_process_by_pid(9999, timeout=0.5) is False
+
+    runner.terminate_all()
+    assert runner.active_process_count == 0
+
+
+def test_timeout_handling_without_hang() -> None:
+    """Verify _terminate_process completes within the given timeout even if process hangs."""
+    hanging_proc = MagicMock()
+    hanging_proc.pid = 54321
+    hanging_proc.poll.return_value = None
+    hanging_proc.wait.side_effect = Exception("Simulated hang")
+
+    start_time = time.time()
+    with patch("sys.platform", "linux"):
+        SubprocessProcessRunner._terminate_process(hanging_proc, timeout=0.2)
+    elapsed = time.time() - start_time
+
+    # Must return without hanging
+    assert elapsed < 1.0

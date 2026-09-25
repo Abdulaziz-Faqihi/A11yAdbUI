@@ -30,42 +30,76 @@ class SubprocessProcessRunner(ProcessRunner):
         with self._lock:
             return len(self._active_processes)
 
+    def get_active_pids(self) -> list[int]:
+        """Return a snapshot of PIDs for currently active tracked processes."""
+        with self._lock:
+            return [proc.pid for proc in self._active_processes if proc.poll() is None]
+
+    def is_tracked(self, pid: int) -> bool:
+        """Check whether a process with the given PID is tracked by this runner."""
+        with self._lock:
+            return any(proc.pid == pid for proc in self._active_processes)
+
     @staticmethod
     def _terminate_process(process: subprocess.Popen[Any], timeout: float = 1.0) -> None:
         """Terminate a process safely, using process-tree termination on Windows if needed."""
-        if process.poll() is not None:
-            return
-
         try:
-            if sys.platform == "win32":
-                # Attempt direct kill first
-                try:
-                    process.kill()
-                except Exception:
-                    pass
-                # Check if still running; if so, terminate process tree via taskkill /F /T /PID
-                try:
-                    process.wait(timeout=0.2)
-                except (subprocess.TimeoutExpired, Exception):
+            if process.poll() is None:
+                if sys.platform == "win32":
+                    # On Windows, taskkill with /T terminates the target process and its
+                    # complete child process tree. Must run while root PID is alive so
+                    # child processes are not orphaned.
+                    try:
+                        subprocess.run(
+                            ["taskkill", "/F", "/T", "/PID", str(process.pid)],
+                            capture_output=True,
+                            creationflags=subprocess.CREATE_NO_WINDOW,
+                            timeout=timeout,
+                        )
+                    except Exception:
+                        pass
+
+                    # Fallback direct kill if process or children remain
                     if process.poll() is None:
                         try:
-                            subprocess.run(
-                                ["taskkill", "/F", "/T", "/PID", str(process.pid)],
-                                capture_output=True,
-                                creationflags=subprocess.CREATE_NO_WINDOW,
-                                timeout=timeout,
-                            )
+                            process.kill()
                         except Exception:
                             pass
-            else:
-                process.kill()
+                else:
+                    try:
+                        process.kill()
+                    except Exception:
+                        pass
 
-            try:
-                process.wait(timeout=timeout)
-            except Exception:
-                pass
+                try:
+                    process.wait(timeout=timeout)
+                except Exception:
+                    pass
         except Exception:
             pass
+        finally:
+            # Ensure standard pipes are closed to release file handles and unblock reader threads
+            for pipe in (process.stdout, process.stderr, process.stdin):
+                if pipe is not None and not getattr(pipe, "closed", True):
+                    try:
+                        pipe.close()
+                    except Exception:
+                        pass
+
+    def terminate_process_by_pid(self, pid: int, timeout: float = 1.0) -> bool:
+        """Terminate a tracked process by PID."""
+        target: subprocess.Popen[Any] | None = None
+        with self._lock:
+            for proc in self._active_processes:
+                if proc.pid == pid:
+                    target = proc
+                    break
+        if target is not None:
+            self._terminate_process(target, timeout=timeout)
+            with self._lock:
+                self._active_processes.discard(target)
+            return True
+        return False
 
     def terminate_all(self, timeout: float = 1.0) -> None:
         """Terminate all currently active processes spawned by this runner."""
@@ -202,6 +236,12 @@ class SubprocessProcessRunner(ProcessRunner):
                 stderr=f"Process timed out after {timeout} seconds. {t_stderr_str}".strip(),
             )
         finally:
+            for pipe in (process.stdout, process.stderr, process.stdin):
+                if pipe is not None and not getattr(pipe, "closed", True):
+                    try:
+                        pipe.close()
+                    except Exception:
+                        pass
             with self._lock:
                 self._active_processes.discard(process)
 
