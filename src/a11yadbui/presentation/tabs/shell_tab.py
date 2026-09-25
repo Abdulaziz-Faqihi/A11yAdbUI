@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtGui import QAccessible, QAccessibleEvent, QKeyEvent, QKeySequence, QShortcut
+from PySide6.QtGui import QKeyEvent, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -34,6 +34,7 @@ from a11yadbui.core.events.event import (
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.command_models import CommandExecutionResult
 from a11yadbui.core.models.device import Device
+from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.widgets import AccessibleTextEdit, AccessibleTextEditReadOnly
 
 
@@ -283,11 +284,7 @@ class ShellTab(QWidget):
             self.btn_clear_output: "Clear all text in the output console. Shortcut: Ctrl+L.",
         }
 
-        for widget, desc in descriptions.items():
-            widget.setAccessibleDescription(desc if enabled else "")
-            if QAccessible.isActive():
-                event = QAccessibleEvent(widget, QAccessible.Event.DescriptionChanged)
-                QAccessible.updateAccessibility(event)
+        apply_accessible_descriptions(descriptions, enabled=enabled)
 
     def _setup_shortcuts(self) -> None:
         """Register keyboard shortcuts."""

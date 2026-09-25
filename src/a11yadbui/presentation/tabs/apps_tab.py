@@ -31,6 +31,7 @@ from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.package_info import PackageInfo
 from a11yadbui.core.operations.operation_result import OperationResult
+from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.dialogs.app_details_dialog import AppDetailsDialog
 from a11yadbui.presentation.dialogs.confirmation_dialog import ConfirmationDialog
 from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
@@ -53,6 +54,7 @@ class AppsTab(QWidget):
         device_manager: DeviceManager | None = None,
         operation_manager: OperationManager | None = None,
         event_bus: EventBus | None = None,
+        enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -60,11 +62,11 @@ class AppsTab(QWidget):
         self.device_manager = device_manager
         self.operation_manager = operation_manager
         self.event_bus = event_bus
+        self._enable_detailed_descriptions = (
+            enable_detailed_descriptions if enable_detailed_descriptions is not None else True
+        )
 
         self.setAccessibleName("Applications Tab")
-        self.setAccessibleDescription(
-            "Manage installed Android applications, install APKs, uninstall, and view details."
-        )
 
         self._all_packages: list[PackageInfo] = []
         self._displayed_packages: list[PackageInfo] = []
@@ -99,7 +101,6 @@ class AppsTab(QWidget):
         self.search_input = QLineEdit(self)
         self.search_input.setPlaceholderText("Filter packages by name or package ID...")
         self.search_input.setAccessibleName("Search applications")
-        self.search_input.setAccessibleDescription("Type text to filter the applications table.")
         self.search_input.textChanged.connect(self._apply_filter)
         filter_layout.addWidget(self.search_input)
 
@@ -114,7 +115,6 @@ class AppsTab(QWidget):
 
         self.refresh_btn = QPushButton("&Refresh", self)
         self.refresh_btn.setAccessibleName("Refresh applications list")
-        self.refresh_btn.setAccessibleDescription("Reload installed packages from active device.")
         self.refresh_btn.clicked.connect(self.refresh_packages)
         filter_layout.addWidget(self.refresh_btn)
 
@@ -125,9 +125,6 @@ class AppsTab(QWidget):
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["Application / Package", "Type", "Status", "Version"])
         self.table.set_accessible_name("Installed Android Applications")
-        self.table.set_accessible_description(
-            "List of installed applications. Navigate with Up and Down arrow keys."
-        )
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.table.horizontalHeader().setSectionResizeMode(
             1, QHeaderView.ResizeMode.ResizeToContents
@@ -147,7 +144,6 @@ class AppsTab(QWidget):
 
         self.install_btn = QPushButton("&Install APK...", self)
         self.install_btn.setAccessibleName("Install APK")
-        self.install_btn.setAccessibleDescription("Select and install an APK file onto the device.")
         self.install_btn.clicked.connect(self.on_install_apk_clicked)
         actions_layout.addWidget(self.install_btn)
 
@@ -168,9 +164,6 @@ class AppsTab(QWidget):
 
         self.clear_data_btn = QPushButton("Clear &Data", self)
         self.clear_data_btn.setAccessibleName("Clear application data")
-        self.clear_data_btn.setAccessibleDescription(
-            "Destructive action. Deletes application data and cache."
-        )
         self.clear_data_btn.clicked.connect(self.on_clear_data_clicked)
         actions_layout.addWidget(self.clear_data_btn)
 
@@ -181,13 +174,31 @@ class AppsTab(QWidget):
 
         self.uninstall_btn = QPushButton("&Uninstall", self)
         self.uninstall_btn.setAccessibleName("Uninstall application")
-        self.uninstall_btn.setAccessibleDescription(
-            "Destructive action. Removes the application from the device."
-        )
         self.uninstall_btn.clicked.connect(self.on_uninstall_clicked)
         actions_layout.addWidget(self.uninstall_btn)
 
         layout.addLayout(actions_layout)
+        self.apply_detailed_descriptions(self._enable_detailed_descriptions)
+
+    def apply_detailed_descriptions(self, enabled: bool) -> None:
+        """Apply or clear detailed accessible descriptions for AppsTab controls."""
+        self._enable_detailed_descriptions = enabled
+        descriptions = {
+            self: (
+                "Manage installed Android applications, install APKs, uninstall, and view details."
+            ),
+            self.search_input: "Type text to filter the applications table.",
+            self.refresh_btn: "Reload installed packages from active device.",
+            self.table: "List of installed applications. Navigate with Up and Down arrow keys.",
+            self.install_btn: "Select and install an APK file onto the device.",
+            self.launch_btn: "Launch selected application on the active device.",
+            self.force_stop_btn: "Force stop selected application processes.",
+            self.details_btn: "View application details dialog.",
+            self.clear_data_btn: "Destructive action. Deletes application data and cache.",
+            self.toggle_enable_btn: "Enable or disable selected application.",
+            self.uninstall_btn: "Destructive action. Removes the application from the device.",
+        }
+        apply_accessible_descriptions(descriptions, enabled=enabled)
 
     def _subscribe_events(self) -> None:
         if self.event_bus is None:

@@ -16,6 +16,7 @@ from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.events.event import CurrentDeviceChangedEvent, DeviceListChangedEvent
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
+from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
 
 
@@ -33,16 +34,17 @@ class DevicesTab(QWidget):
         self,
         device_manager: DeviceManager | None = None,
         event_bus: EventBus | None = None,
+        enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.device_manager = device_manager
         self.event_bus = event_bus
+        self._enable_detailed_descriptions = (
+            enable_detailed_descriptions if enable_detailed_descriptions is not None else True
+        )
 
         self.setAccessibleName("Devices Tab")
-        self.setAccessibleDescription(
-            "View connected Android devices, refresh connections, and select active device."
-        )
 
         self._signal_bridge = DeviceSignalBridge()
         self._signal_bridge.devices_updated.connect(self._on_devices_updated_ui)
@@ -68,9 +70,6 @@ class DevicesTab(QWidget):
 
         self.refresh_btn = QPushButton("&Refresh Devices", self)
         self.refresh_btn.setAccessibleName("Refresh Devices")
-        self.refresh_btn.setAccessibleDescription(
-            "Scan for connected Android devices. Keyboard shortcut: Alt+R."
-        )
         self.refresh_btn.clicked.connect(self.on_refresh_clicked)
         header_layout.addWidget(self.refresh_btn)
 
@@ -81,13 +80,24 @@ class DevicesTab(QWidget):
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["Serial", "State", "Model", "Connection"])
         self.table.set_accessible_name("Connected Android Devices")
-        self.table.set_accessible_description(
-            "Table of detected Android devices. Use Up and Down arrow keys to navigate and select."
-        )
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.itemSelectionChanged.connect(self._on_selection_changed)
 
         layout.addWidget(self.table)
+        self.apply_detailed_descriptions(self._enable_detailed_descriptions)
+
+    def apply_detailed_descriptions(self, enabled: bool) -> None:
+        """Apply or clear detailed accessible descriptions for DevicesTab controls."""
+        self._enable_detailed_descriptions = enabled
+        descriptions = {
+            self: "View connected Android devices, refresh connections, and select active device.",
+            self.refresh_btn: "Scan for connected Android devices. Keyboard shortcut: Alt+R.",
+            self.table: (
+                "Table of detected Android devices. "
+                "Use Up and Down arrow keys to navigate and select."
+            ),
+        }
+        apply_accessible_descriptions(descriptions, enabled=enabled)
 
     def _subscribe_events(self) -> None:
         if self.event_bus is None:

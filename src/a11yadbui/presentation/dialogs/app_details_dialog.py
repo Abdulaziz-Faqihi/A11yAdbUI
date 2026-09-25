@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from a11yadbui.core.models.package_info import PackageInfo
+from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.widgets import AccessibleTextEditReadOnly
 
 
@@ -23,17 +24,21 @@ class AppDetailsDialog(QDialog):
     Presents package metadata in a single continuous read-only text view.
     """
 
-    def __init__(self, package_info: PackageInfo, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        package_info: PackageInfo,
+        parent: QWidget | None = None,
+        *,
+        enable_detailed_descriptions: bool = True,
+    ) -> None:
         super().__init__(parent)
         self.package_info = package_info
+        self._enable_detailed_descriptions = enable_detailed_descriptions
 
         title = f"Details - {package_info.display_name}"
         self.setWindowTitle(title)
         self.setModal(True)
         self.setAccessibleName(f"Application details for {package_info.display_name}")
-        self.setAccessibleDescription(
-            "Dialog displaying package details. Read continuous details or copy information."
-        )
         self.resize(520, 380)
 
         main_layout = QVBoxLayout(self)
@@ -45,10 +50,8 @@ class AppDetailsDialog(QDialog):
 
         # Continuous read-only text edit
         self.details_edit = AccessibleTextEditReadOnly(self)
-        self.details_edit.setAccessibleName(f"Application details for {package_info.display_name}")
-        self.details_edit.setAccessibleDescription(
-            "Continuous read-only details of the application. "
-            "Use arrow keys to navigate, Tab to move to action buttons."
+        self.details_edit.set_accessible_name(
+            f"Application details for {package_info.display_name}"
         )
         self.details_label.setBuddy(self.details_edit)
         self.details_edit.setPlainText(self.format_details_text())
@@ -65,9 +68,6 @@ class AppDetailsDialog(QDialog):
 
         self.copy_button = QPushButton("&Copy Information", self)
         self.copy_button.setAccessibleName("Copy Information")
-        self.copy_button.setAccessibleDescription(
-            "Copy all displayed application details to the clipboard"
-        )
         self.copy_button.clicked.connect(self.copy_information)
         button_layout.addWidget(self.copy_button)
 
@@ -75,14 +75,28 @@ class AppDetailsDialog(QDialog):
 
         self.close_button = QPushButton("&Close", self)
         self.close_button.setAccessibleName("Close")
-        self.close_button.setAccessibleDescription("Close details dialog")
         self.close_button.setDefault(True)
         self.close_button.clicked.connect(self.accept)
         button_layout.addWidget(self.close_button)
 
         main_layout.addLayout(button_layout)
 
+        self.apply_detailed_descriptions(self._enable_detailed_descriptions)
         self.close_button.setFocus(Qt.FocusReason.OtherFocusReason)
+
+    def apply_detailed_descriptions(self, enabled: bool) -> None:
+        """Apply or clear detailed accessible descriptions for AppDetailsDialog controls."""
+        self._enable_detailed_descriptions = enabled
+        descriptions = {
+            self: "Dialog displaying package details. Read continuous details or copy information.",
+            self.details_edit: (
+                "Continuous read-only details of the application. "
+                "Use arrow keys to navigate, Tab to move to action buttons."
+            ),
+            self.copy_button: "Copy all displayed application details to the clipboard",
+            self.close_button: "Close details dialog",
+        }
+        apply_accessible_descriptions(descriptions, enabled=enabled)
 
     def format_details_text(self) -> str:
         """Format all displayed properties into structured text."""

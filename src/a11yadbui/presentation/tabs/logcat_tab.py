@@ -26,6 +26,7 @@ from a11yadbui.core.events.event import CurrentDeviceChangedEvent, DeviceDisconn
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.log_entry import LogEntry
+from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.widgets import AccessibleTextEditReadOnly
 
 
@@ -45,17 +46,18 @@ class LogcatTab(QWidget):
         logcat_manager: LogcatManager | None = None,
         device_manager: DeviceManager | None = None,
         event_bus: EventBus | None = None,
+        enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.logcat_manager = logcat_manager
         self.device_manager = device_manager
         self.event_bus = event_bus
+        self._enable_detailed_descriptions = (
+            enable_detailed_descriptions if enable_detailed_descriptions is not None else True
+        )
 
         self.setAccessibleName("Logcat Tab")
-        self.setAccessibleDescription(
-            "View, stream, filter, and export real-time Android device logs."
-        )
 
         self._incoming_queue: deque[LogEntry] = deque()
         self._is_repopulating = False
@@ -94,38 +96,27 @@ class LogcatTab(QWidget):
 
         self.start_btn = QPushButton("&Start Logcat", self)
         self.start_btn.setAccessibleName("Start Logcat streaming")
-        self.start_btn.setAccessibleDescription(
-            "Begin streaming logcat output from the active device."
-        )
         self.start_btn.clicked.connect(self._on_start_clicked)
         controls_layout.addWidget(self.start_btn)
 
         self.stop_btn = QPushButton("S&top Logcat", self)
         self.stop_btn.setAccessibleName("Stop Logcat streaming")
-        self.stop_btn.setAccessibleDescription("Stop the active logcat streaming operation.")
         self.stop_btn.setEnabled(False)
         self.stop_btn.clicked.connect(self._on_stop_clicked)
         controls_layout.addWidget(self.stop_btn)
 
         self.clear_btn = QPushButton("&Clear Logs", self)
         self.clear_btn.setAccessibleName("Clear log output")
-        self.clear_btn.setAccessibleDescription(
-            "Clear displayed logs and reset the in-memory buffer."
-        )
         self.clear_btn.clicked.connect(self._on_clear_clicked)
         controls_layout.addWidget(self.clear_btn)
 
         self.export_btn = QPushButton("&Export Logs...", self)
         self.export_btn.setAccessibleName("Export log entries to file")
-        self.export_btn.setAccessibleDescription("Save currently filtered logs to a text file.")
         self.export_btn.clicked.connect(self._on_export_clicked)
         controls_layout.addWidget(self.export_btn)
 
         self.autoscroll_cb = QCheckBox("&Auto-scroll", self)
         self.autoscroll_cb.setAccessibleName("Auto-scroll output")
-        self.autoscroll_cb.setAccessibleDescription(
-            "When checked, automatically scroll to the latest log line."
-        )
         self.autoscroll_cb.setChecked(True)
         controls_layout.addWidget(self.autoscroll_cb)
 
@@ -142,9 +133,6 @@ class LogcatTab(QWidget):
         self.level_combo = QComboBox(self)
         level_label.setBuddy(self.level_combo)
         self.level_combo.setAccessibleName("Minimum log level filter")
-        self.level_combo.setAccessibleDescription(
-            "Show only log messages at or above this severity level."
-        )
         self.level_combo.addItem("All (Verbose)", LogLevel.VERBOSE)
         self.level_combo.addItem("Debug", LogLevel.DEBUG)
         self.level_combo.addItem("Info", LogLevel.INFO)
@@ -160,7 +148,6 @@ class LogcatTab(QWidget):
         self.tag_edit = QLineEdit(self)
         tag_label.setBuddy(self.tag_edit)
         self.tag_edit.setAccessibleName("Tag filter")
-        self.tag_edit.setAccessibleDescription("Filter logs matching component tag substring.")
         self.tag_edit.setPlaceholderText("Filter tag...")
         self.tag_edit.textChanged.connect(self._on_filter_changed)
         filter_layout.addWidget(tag_label)
@@ -171,7 +158,6 @@ class LogcatTab(QWidget):
         self.pid_edit = QLineEdit(self)
         pid_label.setBuddy(self.pid_edit)
         self.pid_edit.setAccessibleName("Process ID filter")
-        self.pid_edit.setAccessibleDescription("Filter logs by exact process ID number.")
         self.pid_edit.setPlaceholderText("Filter PID...")
         self.pid_edit.textChanged.connect(self._on_filter_changed)
         filter_layout.addWidget(pid_label)
@@ -182,7 +168,6 @@ class LogcatTab(QWidget):
         self.search_edit = QLineEdit(self)
         search_label.setBuddy(self.search_edit)
         self.search_edit.setAccessibleName("Message search filter")
-        self.search_edit.setAccessibleDescription("Search log message body for text substring.")
         self.search_edit.setPlaceholderText("Search messages...")
         self.search_edit.textChanged.connect(self._on_filter_changed)
         filter_layout.addWidget(search_label)
@@ -195,9 +180,6 @@ class LogcatTab(QWidget):
         self.log_edit = AccessibleTextEditReadOnly(self)
         log_label.setBuddy(self.log_edit)
         self.log_edit.set_accessible_name("Logcat output console")
-        self.log_edit.set_accessible_description(
-            "Displays incoming device logcat entries. Use arrow keys to review lines."
-        )
         # Bound visible console lines to 1000 to maintain high screen reader responsiveness,
         # while the backend LogcatManager buffer retains the full user-configured history.
         self.log_edit.setMaximumBlockCount(1000)
@@ -208,6 +190,28 @@ class LogcatTab(QWidget):
         self.status_label = QLabel("Status: Idle.", self)
         self.status_label.setAccessibleName("Logcat status")
         main_layout.addWidget(self.status_label)
+
+        self.apply_detailed_descriptions(self._enable_detailed_descriptions)
+
+    def apply_detailed_descriptions(self, enabled: bool) -> None:
+        """Apply or clear detailed accessible descriptions for LogcatTab controls."""
+        self._enable_detailed_descriptions = enabled
+        descriptions = {
+            self: "View, stream, filter, and export real-time Android device logs.",
+            self.start_btn: "Begin streaming logcat output from the active device.",
+            self.stop_btn: "Stop the active logcat streaming operation.",
+            self.clear_btn: "Clear displayed logs and reset the in-memory buffer.",
+            self.export_btn: "Save currently filtered logs to a text file.",
+            self.autoscroll_cb: "When checked, automatically scroll to the latest log line.",
+            self.level_combo: "Show only log messages at or above this severity level.",
+            self.tag_edit: "Filter logs matching component tag substring.",
+            self.pid_edit: "Filter logs by exact process ID number.",
+            self.search_edit: "Search log message body for text substring.",
+            self.log_edit: (
+                "Displays incoming device logcat entries. Use arrow keys to review lines."
+            ),
+        }
+        apply_accessible_descriptions(descriptions, enabled=enabled)
 
     def _subscribe_events(self) -> None:
         if self.event_bus is None:

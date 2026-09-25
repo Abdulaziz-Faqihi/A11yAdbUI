@@ -32,6 +32,7 @@ from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.screen_models import ScreenshotResult
 from a11yadbui.core.operations.operation_result import OperationResult
+from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 
 
 class ScreenSignalBridge(QObject):
@@ -54,6 +55,7 @@ class ScreenTab(QWidget):
         operation_manager: OperationManager | None = None,
         settings_manager: Any | None = None,
         event_bus: EventBus | None = None,
+        enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -63,8 +65,16 @@ class ScreenTab(QWidget):
         self.settings_manager = settings_manager
         self.event_bus = event_bus
 
+        if enable_detailed_descriptions is not None:
+            self._enable_detailed_descriptions = enable_detailed_descriptions
+        elif self.settings_manager is not None and hasattr(self.settings_manager, "get_settings"):
+            self._enable_detailed_descriptions = (
+                self.settings_manager.get_settings().enable_detailed_accessible_descriptions
+            )
+        else:
+            self._enable_detailed_descriptions = True
+
         self.setAccessibleName("Screen Tab")
-        self.setAccessibleDescription("Capture screenshots and record device screen.")
 
         self._current_device: Device | None = None
         self._last_screenshot: ScreenshotResult | None = None
@@ -115,17 +125,11 @@ class ScreenTab(QWidget):
         btn_row = QHBoxLayout()
         self.btn_take_screenshot = QPushButton("&Take Screenshot", screenshot_group)
         self.btn_take_screenshot.setAccessibleName("Take Screenshot")
-        self.btn_take_screenshot.setAccessibleDescription(
-            "Capture a screenshot from the active Android device"
-        )
         self.btn_take_screenshot.clicked.connect(self.on_take_screenshot_clicked)
         btn_row.addWidget(self.btn_take_screenshot)
 
         self.btn_save_screenshot = QPushButton("&Save Screenshot...", screenshot_group)
         self.btn_save_screenshot.setAccessibleName("Save Screenshot")
-        self.btn_save_screenshot.setAccessibleDescription(
-            "Save the captured screenshot to a PNG file on your computer"
-        )
         self.btn_save_screenshot.setEnabled(False)
         self.btn_save_screenshot.clicked.connect(self.on_save_screenshot_clicked)
         btn_row.addWidget(self.btn_save_screenshot)
@@ -147,17 +151,11 @@ class ScreenTab(QWidget):
         rec_btn_row = QHBoxLayout()
         self.btn_start_recording = QPushButton("&Start Recording...", recording_group)
         self.btn_start_recording.setAccessibleName("Start Screen Recording")
-        self.btn_start_recording.setAccessibleDescription(
-            "Select destination and begin recording the Android device screen"
-        )
         self.btn_start_recording.clicked.connect(self.on_start_recording_clicked)
         rec_btn_row.addWidget(self.btn_start_recording)
 
         self.btn_stop_recording = QPushButton("S&top Recording", recording_group)
         self.btn_stop_recording.setAccessibleName("Stop Screen Recording")
-        self.btn_stop_recording.setAccessibleDescription(
-            "Stop recording and transfer the recorded video to your computer"
-        )
         self.btn_stop_recording.setEnabled(False)
         self.btn_stop_recording.clicked.connect(self.on_stop_recording_clicked)
         rec_btn_row.addWidget(self.btn_stop_recording)
@@ -188,7 +186,24 @@ class ScreenTab(QWidget):
         self.status_label.setAccessibleName("Screen tools status")
         layout.addWidget(self.status_label)
 
+        self.apply_detailed_descriptions(self._enable_detailed_descriptions)
         self._update_control_states()
+
+    def apply_detailed_descriptions(self, enabled: bool) -> None:
+        """Apply or clear detailed accessible descriptions for ScreenTab controls."""
+        self._enable_detailed_descriptions = enabled
+        descriptions = {
+            self: "Capture screenshots and record device screen.",
+            self.btn_take_screenshot: "Capture a screenshot from the active Android device",
+            self.btn_save_screenshot: "Save the captured screenshot to a PNG file on your computer",
+            self.btn_start_recording: (
+                "Select destination and begin recording the Android device screen"
+            ),
+            self.btn_stop_recording: (
+                "Stop recording and transfer the recorded video to your computer"
+            ),
+        }
+        apply_accessible_descriptions(descriptions, enabled=enabled)
 
     def _set_current_device(self, device: Device | None) -> None:
         """Update current device and adjust UI state."""

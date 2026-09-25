@@ -23,6 +23,7 @@ from a11yadbui.core.events.event import (
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.settings import AppSettings
+from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.tabs.apps_tab import AppsTab
 from a11yadbui.presentation.tabs.devices_tab import DevicesTab
 from a11yadbui.presentation.tabs.logcat_tab import LogcatTab
@@ -57,6 +58,7 @@ class MainWindow(QMainWindow):
         settings_manager: SettingsManager | None = None,
         event_bus: EventBus | None = None,
         shutdown_callback: Callable[[], None] | None = None,
+        enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -70,12 +72,18 @@ class MainWindow(QMainWindow):
         self.event_bus = event_bus
         self._shutdown_callback = shutdown_callback
 
+        if enable_detailed_descriptions is not None:
+            self._enable_detailed_descriptions = enable_detailed_descriptions
+        elif self.settings_manager is not None:
+            self._enable_detailed_descriptions = (
+                self.settings_manager.get_settings().enable_detailed_accessible_descriptions
+            )
+        else:
+            self._enable_detailed_descriptions = True
+
         self.setWindowTitle("A11yAdbUI")
         self.resize(900, 600)
         self.setAccessibleName("A11yAdbUI Main Window")
-        self.setAccessibleDescription(
-            "Main application window containing navigation tabs and device status."
-        )
 
         self._signal_bridge = MainWindowSignalBridge()
         self._signal_bridge.current_device_changed.connect(self._on_current_device_changed)
@@ -89,15 +97,13 @@ class MainWindow(QMainWindow):
         # Tab navigation container
         self.tabs = QTabWidget(self)
         self.tabs.setAccessibleName("Application Sections")
-        self.tabs.setAccessibleDescription(
-            "Use Left and Right arrow keys or Control Tab to switch between application sections."
-        )
         self.tabs.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         # Initialize tabs
         self.devices_tab = DevicesTab(
             device_manager=self.device_manager,
             event_bus=self.event_bus,
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
             parent=self,
         )
         self.apps_tab = AppsTab(
@@ -105,6 +111,7 @@ class MainWindow(QMainWindow):
             device_manager=self.device_manager,
             operation_manager=self.operation_manager,
             event_bus=self.event_bus,
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
             parent=self,
         )
         self.shell_tab = ShellTab(
@@ -113,26 +120,29 @@ class MainWindow(QMainWindow):
             operation_manager=self.operation_manager,
             settings_manager=self.settings_manager,
             event_bus=self.event_bus,
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
             parent=self,
         )
         self.logcat_tab = LogcatTab(
             logcat_manager=self.logcat_manager,
             device_manager=self.device_manager,
             event_bus=self.event_bus,
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
             parent=self,
         )
-
         self.screen_tab = ScreenTab(
             screen_manager=self.screen_manager,
             device_manager=self.device_manager,
             operation_manager=self.operation_manager,
             settings_manager=self.settings_manager,
             event_bus=self.event_bus,
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
             parent=self,
         )
         self.settings_tab = SettingsTab(
             settings_manager=self.settings_manager,
             event_bus=self.event_bus,
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
             parent=self,
         )
 
@@ -151,7 +161,31 @@ class MainWindow(QMainWindow):
         self.setStatusBar(self.status_bar)
         self.status_bar.showMessage("Ready")
 
+        self.apply_detailed_descriptions(self._enable_detailed_descriptions)
         self._subscribe_events()
+
+    def apply_detailed_descriptions(self, enabled: bool) -> None:
+        """Apply or clear detailed accessible descriptions for MainWindow and tabs."""
+        self._enable_detailed_descriptions = enabled
+        descriptions = {
+            self: "Main application window containing navigation tabs and device status.",
+            self.tabs: (
+                "Use Left and Right arrow keys or Control Tab to "
+                "switch between application sections."
+            ),
+            self.status_bar: "Displays current application and device status messages.",
+        }
+        apply_accessible_descriptions(descriptions, enabled=enabled)
+        for tab in (
+            getattr(self, "devices_tab", None),
+            getattr(self, "apps_tab", None),
+            getattr(self, "shell_tab", None),
+            getattr(self, "logcat_tab", None),
+            getattr(self, "screen_tab", None),
+            getattr(self, "settings_tab", None),
+        ):
+            if tab is not None and hasattr(tab, "apply_detailed_descriptions"):
+                tab.apply_detailed_descriptions(enabled)
 
     def _subscribe_events(self) -> None:
         if self.event_bus is None:
@@ -221,10 +255,8 @@ class MainWindow(QMainWindow):
         self.status_bar.showMessage("Operation cancelled.")
 
     def _on_settings_changed(self, value: object) -> None:
-        if isinstance(value, AppSettings) and hasattr(self, "shell_tab"):
-            self.shell_tab.apply_detailed_descriptions(
-                value.enable_detailed_accessible_descriptions
-            )
+        if isinstance(value, AppSettings):
+            self.apply_detailed_descriptions(value.enable_detailed_accessible_descriptions)
 
     def set_shutdown_callback(self, callback: Callable[[], None] | None) -> None:
         """Set or update the shutdown callback invoked on window closure."""
