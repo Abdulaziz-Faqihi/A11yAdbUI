@@ -2,6 +2,7 @@
 
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Sequence
 
 from PySide6.QtWidgets import QApplication
@@ -62,7 +63,11 @@ def create_app(
     if process_runner is None:
         process_runner = SubprocessProcessRunner()
     if adb_resolver is None:
-        adb_resolver = DefaultAdbResolver()
+        bundled_dirs = [Path(sys.executable).parent]
+        repo_root = Path(__file__).resolve().parent.parent.parent
+        if repo_root not in bundled_dirs and repo_root.is_dir():
+            bundled_dirs.append(repo_root)
+        adb_resolver = DefaultAdbResolver(bundled_search_dirs=bundled_dirs)
     if settings_repository is None:
         settings_repository = JsonSettingsRepository()
 
