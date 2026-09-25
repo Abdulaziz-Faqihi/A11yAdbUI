@@ -18,9 +18,11 @@ from a11yadbui.core.events.event import (
     OperationFailedEvent,
     OperationProgressEvent,
     OperationStartedEvent,
+    SettingsChangedEvent,
 )
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
+from a11yadbui.core.models.settings import AppSettings
 from a11yadbui.presentation.tabs.apps_tab import AppsTab
 from a11yadbui.presentation.tabs.devices_tab import DevicesTab
 from a11yadbui.presentation.tabs.logcat_tab import LogcatTab
@@ -38,6 +40,7 @@ class MainWindowSignalBridge(QObject):
     operation_completed = Signal(str)
     operation_failed = Signal(str, str)
     operation_cancelled = Signal(str)
+    settings_changed = Signal(object)
 
 
 class MainWindow(QMainWindow):
@@ -81,6 +84,7 @@ class MainWindow(QMainWindow):
         self._signal_bridge.operation_completed.connect(self._on_operation_completed)
         self._signal_bridge.operation_failed.connect(self._on_operation_failed)
         self._signal_bridge.operation_cancelled.connect(self._on_operation_cancelled)
+        self._signal_bridge.settings_changed.connect(self._on_settings_changed)
 
         # Tab navigation container
         self.tabs = QTabWidget(self)
@@ -107,6 +111,7 @@ class MainWindow(QMainWindow):
             command_manager=self.command_manager,
             device_manager=self.device_manager,
             operation_manager=self.operation_manager,
+            settings_manager=self.settings_manager,
             event_bus=self.event_bus,
             parent=self,
         )
@@ -174,12 +179,16 @@ class MainWindow(QMainWindow):
         def handle_op_cancelled(event: OperationCancelledEvent) -> None:
             self._signal_bridge.operation_cancelled.emit(event.operation_id)
 
+        def handle_settings_changed(event: SettingsChangedEvent) -> None:
+            self._signal_bridge.settings_changed.emit(event.value)
+
         self.event_bus.subscribe(CurrentDeviceChangedEvent, handle_current_device)
         self.event_bus.subscribe(OperationStartedEvent, handle_op_started)
         self.event_bus.subscribe(OperationProgressEvent, handle_op_progress)
         self.event_bus.subscribe(OperationCompletedEvent, handle_op_completed)
         self.event_bus.subscribe(OperationFailedEvent, handle_op_failed)
         self.event_bus.subscribe(OperationCancelledEvent, handle_op_cancelled)
+        self.event_bus.subscribe(SettingsChangedEvent, handle_settings_changed)
 
     def _on_current_device_changed(self, device: Device | None) -> None:
         if device is None:
@@ -210,6 +219,12 @@ class MainWindow(QMainWindow):
 
     def _on_operation_cancelled(self, op_id: str) -> None:
         self.status_bar.showMessage("Operation cancelled.")
+
+    def _on_settings_changed(self, value: object) -> None:
+        if isinstance(value, AppSettings) and hasattr(self, "shell_tab"):
+            self.shell_tab.apply_detailed_descriptions(
+                value.enable_detailed_accessible_descriptions
+            )
 
     def set_shutdown_callback(self, callback: Callable[[], None] | None) -> None:
         """Set or update the shutdown callback invoked on window closure."""

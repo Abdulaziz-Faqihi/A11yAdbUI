@@ -205,3 +205,39 @@ def test_logcat_tab_device_disconnected_event(qapp: QApplication) -> None:
 
     assert not tab.start_btn.isEnabled()
     assert "No connected device" in tab.device_banner.text()
+
+
+def test_logcat_tab_performance_and_queue_capping(qapp: QApplication) -> None:
+    """Verify flush timer interval is 250ms, block count is bounded to 1000,
+    and queue caps at 2000.
+    """
+    tab, _, _, _ = _create_logcat_tab(device_connected=True)
+
+    assert tab._flush_timer.interval() == 250
+    assert tab.log_edit.maximumBlockCount() == 1000
+
+    # Emit 2500 entries in bulk
+    bulk_entries = [
+        LogEntry(
+            timestamp="09-25 00:00:01.000",
+            level=LogLevel.DEBUG,
+            tag="PerfTag",
+            pid=1000,
+            tid=1001,
+            message=f"Log line {i}",
+        )
+        for i in range(2500)
+    ]
+    tab._signal_bridge.entries_received.emit(bulk_entries)
+
+    # Queue must be bounded to 2000
+    assert len(tab._incoming_queue) == 2000
+
+    # Flush queue to view
+    tab._flush_incoming_queue()
+    assert len(tab._incoming_queue) == 0
+
+    # The text view should display without throwing errors and vertical scrollbar should be at max
+    scrollbar = tab.log_edit.verticalScrollBar()
+    assert scrollbar is not None
+    assert scrollbar.value() == scrollbar.maximum()

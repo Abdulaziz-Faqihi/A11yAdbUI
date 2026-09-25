@@ -20,6 +20,7 @@ class AppSettings:
     logcat_buffer_capacity: int = 10000
     screenshot_save_directory: str = ""
     recording_save_directory: str = ""
+    enable_detailed_accessible_descriptions: bool = True
 
     def __init__(
         self,
@@ -32,6 +33,7 @@ class AppSettings:
         logcat_buffer_capacity: int | None = None,
         screenshot_save_directory: str | None = None,
         recording_save_directory: str | None = None,
+        enable_detailed_accessible_descriptions: bool = True,
         *,
         default_save_folder: str | None = None,
         logcat_buffer_size: int | None = None,
@@ -67,6 +69,11 @@ class AppSettings:
         object.__setattr__(self, "recording_save_directory", recording_dir)
         object.__setattr__(self, "confirm_destructive_actions", confirm_destructive_actions)
         object.__setattr__(self, "logcat_buffer_capacity", capacity)
+        object.__setattr__(
+            self,
+            "enable_detailed_accessible_descriptions",
+            enable_detailed_accessible_descriptions,
+        )
 
     @property
     def default_save_folder(self) -> str:
@@ -104,6 +111,9 @@ class AppSettings:
             "confirm_destructive_actions": self.confirm_destructive_actions,
             "logcat_buffer_capacity": self.logcat_buffer_capacity,
             "logcat_buffer_size": self.logcat_buffer_capacity,
+            "enable_detailed_accessible_descriptions": (
+                self.enable_detailed_accessible_descriptions
+            ),
         }
 
     @classmethod
@@ -172,6 +182,9 @@ class AppSettings:
             recording_save_directory=recording_dir,
             confirm_destructive_actions=bool(data.get("confirm_destructive_actions", True)),
             logcat_buffer_capacity=capacity,
+            enable_detailed_accessible_descriptions=bool(
+                data.get("enable_detailed_accessible_descriptions", True)
+            ),
         )
 
     def get_effective_save_directory(self) -> Path:

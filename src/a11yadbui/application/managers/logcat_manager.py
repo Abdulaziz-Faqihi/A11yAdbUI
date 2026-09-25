@@ -209,7 +209,7 @@ class LogcatManager:
                     batch.append(entry)
 
                     now = time.time()
-                    if len(batch) >= 50 or (now - last_batch_time >= 0.1 and batch):
+                    if len(batch) >= 100 or (now - last_batch_time >= 0.25 and batch):
                         if on_batch_callback:
                             try:
                                 on_batch_callback(list(batch))

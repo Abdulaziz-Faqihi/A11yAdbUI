@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtGui import QKeyEvent, QKeySequence, QShortcut
+from PySide6.QtGui import QAccessible, QAccessibleEvent, QKeyEvent, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 from a11yadbui.application.managers.command_manager import CommandManager
 from a11yadbui.application.managers.device_manager import DeviceManager
 from a11yadbui.application.managers.operation_manager import OperationManager
+from a11yadbui.application.managers.settings_manager import SettingsManager
 from a11yadbui.application.services.command_history import CommandHistory
 from a11yadbui.application.services.operation_worker import OperationTaskContext, OperationWorker
 from a11yadbui.core.enums.command_mode import CommandMode
@@ -51,26 +52,33 @@ class CommandInputEdit(AccessibleTextEdit):
 
     execute_requested = Signal()
 
-    def __init__(self, history: CommandHistory, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        history: CommandHistory,
+        parent: QWidget | None = None,
+        *,
+        enable_detailed_descriptions: bool = True,
+    ) -> None:
         super().__init__(parent=parent, read_only=False, tab_changes_focus=True)
         self.history = history
         self.setMaximumHeight(80)
-        self.setPlaceholderText("Enter command here... (Press Ctrl+Enter to execute)")
+        self.setPlaceholderText("Enter command here... (Press Enter to execute)")
         self.set_accessible_name("Command input")
-        self.set_accessible_description(
-            "Enter command. Press Ctrl+Enter to execute, Up/Down arrow keys to navigate history."
-        )
+        if enable_detailed_descriptions:
+            self.set_accessible_description(
+                "Enter command. Press Enter or Ctrl+Enter to execute, "
+                "Up/Down arrow keys to navigate history."
+            )
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         """Handle keyboard shortcuts for history navigation, focus movement, and execution."""
-        # Ctrl+Enter or Ctrl+Return executes command
-        if event.modifiers() & Qt.KeyboardModifier.ControlModifier and event.key() in (
-            Qt.Key.Key_Return,
-            Qt.Key.Key_Enter,
-        ):
-            event.accept()
-            self.execute_requested.emit()
-            return
+        # Enter or Return (with or without Ctrl) executes command
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            modifiers = event.modifiers()
+            if not bool(modifiers & Qt.KeyboardModifier.AltModifier):
+                event.accept()
+                self.execute_requested.emit()
+                return
 
         # Up arrow on first line: navigate to previous command in history
         if event.key() == Qt.Key.Key_Up:
@@ -110,17 +118,28 @@ class ShellTab(QWidget):
         command_manager: CommandManager | None = None,
         device_manager: DeviceManager | None = None,
         operation_manager: OperationManager | None = None,
+        settings_manager: SettingsManager | None = None,
         event_bus: EventBus | None = None,
+        enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.command_manager = command_manager
         self.device_manager = device_manager
         self.operation_manager = operation_manager
+        self.settings_manager = settings_manager
         self.event_bus = event_bus
 
+        if enable_detailed_descriptions is not None:
+            self._enable_detailed_descriptions = enable_detailed_descriptions
+        elif self.settings_manager is not None:
+            self._enable_detailed_descriptions = (
+                self.settings_manager.get_settings().enable_detailed_accessible_descriptions
+            )
+        else:
+            self._enable_detailed_descriptions = True
+
         self.setAccessibleName("Shell Tab")
-        self.setAccessibleDescription("Execute ADB commands and access Android device shell.")
 
         self._current_device: Device | None = None
         self._current_op_id: str | None = None
@@ -157,31 +176,25 @@ class ShellTab(QWidget):
         header_row = QHBoxLayout()
 
         self.mode_group = QButtonGroup(self)
-        self.radio_adb = QRadioButton("&ADB Command Console", self)
+        self.radio_adb = QRadioButton("ADB &Command Console", self)
         self.radio_adb.setAccessibleName("ADB Command Console mode")
-        self.radio_adb.setAccessibleDescription("Execute ADB commands against the host or device")
         self.radio_adb.setChecked(True)
-        self.mode_group.addButton(self.radio_adb)
+        self.mode_group.addButton(self.radio_adb, 0)
         header_row.addWidget(self.radio_adb)
 
-        self.radio_shell = QRadioButton("Android &Shell", self)
+        self.radio_shell = QRadioButton("Android S&hell", self)
         self.radio_shell.setAccessibleName("Android Shell mode")
-        self.radio_shell.setAccessibleDescription(
-            "Execute shell commands directly on the connected Android device"
-        )
-        self.mode_group.addButton(self.radio_shell)
+        self.mode_group.addButton(self.radio_shell, 1)
         header_row.addWidget(self.radio_shell)
 
-        self.mode_group.buttonToggled.connect(self._on_mode_toggled)
+        self.radio_adb.toggled.connect(self._on_mode_toggled)
+        self.radio_shell.toggled.connect(self._on_mode_toggled)
 
         header_row.addSpacing(20)
 
         # Advanced Mode Checkbox
-        self.chk_advanced = QCheckBox("&Advanced Mode (Allow compound shell commands)", self)
+        self.chk_advanced = QCheckBox("Adv&anced Mode (Allow compound shell commands)", self)
         self.chk_advanced.setAccessibleName("Advanced Mode")
-        self.chk_advanced.setAccessibleDescription(
-            "Enable compound commands, pipes, and redirection. Use caution."
-        )
         header_row.addWidget(self.chk_advanced)
         header_row.addStretch()
 
@@ -199,9 +212,6 @@ class ShellTab(QWidget):
 
         self.output_edit = AccessibleTextEditReadOnly(self)
         self.output_edit.set_accessible_name("Command Output Console")
-        self.output_edit.set_accessible_description(
-            "Displays execution output, standard output, errors, and exit codes."
-        )
         layout.addWidget(self.output_edit, stretch=1)
 
         # 3. Command Input Area
@@ -209,7 +219,11 @@ class ShellTab(QWidget):
         input_label.setAccessibleName("Command input label")
         layout.addWidget(input_label)
 
-        self.input_edit = CommandInputEdit(history=self.history, parent=self)
+        self.input_edit = CommandInputEdit(
+            history=self.history,
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
+            parent=self,
+        )
         self.input_edit.execute_requested.connect(self.on_execute_clicked)
         input_label.setBuddy(self.input_edit)
         layout.addWidget(self.input_edit)
@@ -219,32 +233,22 @@ class ShellTab(QWidget):
 
         self.btn_execute = QPushButton("&Execute", self)
         self.btn_execute.setAccessibleName("Execute command")
-        self.btn_execute.setAccessibleDescription(
-            "Execute the current command. Shortcut: Ctrl+Enter."
-        )
         self.btn_execute.clicked.connect(self.on_execute_clicked)
         btn_row.addWidget(self.btn_execute)
 
         self.btn_cancel = QPushButton("C&ancel", self)
         self.btn_cancel.setAccessibleName("Cancel running command")
-        self.btn_cancel.setAccessibleDescription("Cancel the currently executing command.")
         self.btn_cancel.setEnabled(False)
         self.btn_cancel.clicked.connect(self.on_cancel_clicked)
         btn_row.addWidget(self.btn_cancel)
 
         self.btn_clear_input = QPushButton("&Clear Input", self)
         self.btn_clear_input.setAccessibleName("Clear command input")
-        self.btn_clear_input.setAccessibleDescription(
-            "Clear text in the command input box. Shortcut: Ctrl+K."
-        )
         self.btn_clear_input.clicked.connect(self.on_clear_input_clicked)
         btn_row.addWidget(self.btn_clear_input)
 
         self.btn_clear_output = QPushButton("Clear &Output", self)
         self.btn_clear_output.setAccessibleName("Clear console output")
-        self.btn_clear_output.setAccessibleDescription(
-            "Clear all text in the output console. Shortcut: Ctrl+L."
-        )
         self.btn_clear_output.clicked.connect(self.on_clear_output_clicked)
         btn_row.addWidget(self.btn_clear_output)
 
@@ -256,7 +260,34 @@ class ShellTab(QWidget):
         self.status_label.setAccessibleName("Shell status")
         layout.addWidget(self.status_label)
 
+        self.apply_detailed_descriptions(self._enable_detailed_descriptions)
         self._update_ui_state()
+
+    def apply_detailed_descriptions(self, enabled: bool) -> None:
+        """Apply or clear detailed accessible descriptions for ShellTab controls."""
+        self._enable_detailed_descriptions = enabled
+
+        descriptions: dict[QWidget, str] = {
+            self: "Execute ADB commands and access Android device shell.",
+            self.radio_adb: "Execute ADB commands against the host or device",
+            self.radio_shell: "Execute shell commands directly on the connected Android device",
+            self.chk_advanced: "Enable compound commands, pipes, and redirection. Use caution.",
+            self.output_edit: "Displays execution output, standard output, errors, and exit codes.",
+            self.input_edit: (
+                "Enter command. Press Enter or Ctrl+Enter to execute, "
+                "Up/Down arrow keys to navigate history."
+            ),
+            self.btn_execute: "Execute the current command. Shortcut: Enter or Ctrl+Enter.",
+            self.btn_cancel: "Cancel the currently executing command.",
+            self.btn_clear_input: "Clear text in the command input box. Shortcut: Ctrl+K.",
+            self.btn_clear_output: "Clear all text in the output console. Shortcut: Ctrl+L.",
+        }
+
+        for widget, desc in descriptions.items():
+            widget.setAccessibleDescription(desc if enabled else "")
+            if QAccessible.isActive():
+                event = QAccessibleEvent(widget, QAccessible.Event.DescriptionChanged)
+                QAccessible.updateAccessibility(event)
 
     def _setup_shortcuts(self) -> None:
         """Register keyboard shortcuts."""
@@ -303,10 +334,16 @@ class ShellTab(QWidget):
         self.btn_execute.setEnabled(can_execute)
         self.btn_cancel.setEnabled(is_running)
 
-    def _on_mode_toggled(self) -> None:
+    def _on_mode_toggled(self, *args: Any) -> None:
         """Handle switching between ADB Console and Android Shell modes."""
+        if self.radio_adb.isChecked():
+            self._mode = CommandMode.ADB_CONSOLE
+        else:
+            self._mode = CommandMode.ANDROID_SHELL
         self._update_ui_state()
-        mode_name = "Android Shell" if self.radio_shell.isChecked() else "ADB Command Console"
+        mode_name = (
+            "ADB Command Console" if self._mode == CommandMode.ADB_CONSOLE else "Android Shell"
+        )
         self.status_label.setText(f"Switched to {mode_name} mode.")
 
     # EventBus Callbacks
@@ -410,7 +447,11 @@ class ShellTab(QWidget):
             self.status_label.setText("Another operation is currently running. Please wait.")
             return
 
-        is_shell = self.radio_shell.isChecked()
+        is_shell = (self._mode == CommandMode.ANDROID_SHELL) or (
+            self.radio_shell.isChecked() and not self.radio_adb.isChecked()
+        )
+        mode = CommandMode.ANDROID_SHELL if is_shell else CommandMode.ADB_CONSOLE
+        self._mode = mode
         serial = self._current_device.serial if self._current_device else None
 
         if is_shell and not serial:
@@ -424,7 +465,6 @@ class ShellTab(QWidget):
         self.input_edit.clear()
 
         advanced = self.chk_advanced.isChecked()
-        mode = CommandMode.ANDROID_SHELL if is_shell else CommandMode.ADB_CONSOLE
 
         op = self.operation_manager.create_operation(
             type="shell_command" if is_shell else "adb_command",

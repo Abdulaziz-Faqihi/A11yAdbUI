@@ -57,6 +57,7 @@ def test_settings_tab_initial_fields_and_accessibility(tmp_path: Path) -> None:
     assert tab.recording_dir_edit.text() == ""
     assert tab.save_dir_edit.text() == ""
     assert tab.confirm_destructive_check.isChecked() is True
+    assert tab.detailed_descriptions_check.isChecked() is True
     assert tab.logcat_buffer_spin.value() == 10000
 
 
@@ -115,6 +116,7 @@ def test_settings_tab_save_and_reset(tmp_path: Path) -> None:
     tab.recording_dir_edit.setText("D:\\SavedRecordings")
     tab.save_dir_edit.setText("D:\\SavedCaptures")
     tab.confirm_destructive_check.setChecked(False)
+    tab.detailed_descriptions_check.setChecked(False)
     tab.logcat_buffer_spin.setValue(35000)
 
     # 2. Click Save
@@ -129,6 +131,7 @@ def test_settings_tab_save_and_reset(tmp_path: Path) -> None:
     assert saved.recording_save_folder == "D:\\SavedRecordings"
     assert saved.default_save_folder == "D:\\SavedCaptures"
     assert saved.confirm_destructive_actions is False
+    assert saved.enable_detailed_accessible_descriptions is False
     assert saved.logcat_buffer_size == 35000
     assert "Settings saved successfully" in tab.status_label.text()
 
@@ -145,6 +148,7 @@ def test_settings_tab_save_and_reset(tmp_path: Path) -> None:
     assert tab.recording_dir_edit.text() == ""
     assert tab.save_dir_edit.text() == ""
     assert tab.confirm_destructive_check.isChecked() is True
+    assert tab.detailed_descriptions_check.isChecked() is True
     assert tab.logcat_buffer_spin.value() == 10000
     assert "Settings reset to defaults" in tab.status_label.text()
 

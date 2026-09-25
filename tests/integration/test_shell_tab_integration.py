@@ -8,14 +8,17 @@ from PySide6.QtWidgets import QApplication
 from a11yadbui.application.managers.command_manager import CommandManager
 from a11yadbui.application.managers.device_manager import DeviceManager
 from a11yadbui.application.managers.operation_manager import OperationManager
+from a11yadbui.application.managers.settings_manager import SettingsManager
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.events.event import CurrentDeviceChangedEvent
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.interfaces.adb import AdbResult
 from a11yadbui.core.models.device import Device
+from a11yadbui.core.models.settings import AppSettings
 from a11yadbui.core.state.application_state import ApplicationState
+from a11yadbui.infrastructure.settings.json_settings_repository import JsonSettingsRepository
 from a11yadbui.presentation.tabs.shell_tab import ShellTab
-from tests.mocks.fake_adb import FakeAdbClient
+from tests.mocks.fake_adb import FakeAdbClient, FakeAdbResolver, FakeProcessRunner
 
 
 def _get_qapp() -> QApplication:
@@ -287,12 +290,12 @@ def test_command_input_edit_tab_navigation_and_shortcuts() -> None:
     assert shift_tab_event.isAccepted()
     assert "\t" not in input_edit.toPlainText()
 
-    # 3. Ctrl+Enter emits execute_requested
-    executed = False
+    # 3. Ctrl+Enter and Enter emit execute_requested
+    executed_count = 0
 
     def on_exec() -> None:
-        nonlocal executed
-        executed = True
+        nonlocal executed_count
+        executed_count += 1
 
     input_edit.execute_requested.connect(on_exec)
     ctrl_enter_event = QKeyEvent(
@@ -303,7 +306,19 @@ def test_command_input_edit_tab_navigation_and_shortcuts() -> None:
     input_edit.keyPressEvent(ctrl_enter_event)
 
     assert ctrl_enter_event.isAccepted()
-    assert executed is True
+    assert executed_count == 1
+
+    # Enter alone (no modifier) also emits execute_requested
+    enter_event = QKeyEvent(
+        QEvent.Type.KeyPress,
+        Qt.Key.Key_Return,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    input_edit.keyPressEvent(enter_event)
+
+    assert enter_event.isAccepted()
+    assert executed_count == 2
+    assert "\n" not in input_edit.toPlainText()
 
     # 4. Up / Down history navigation
     input_edit.history.add("echo hello")
@@ -325,4 +340,204 @@ def test_command_input_edit_tab_navigation_and_shortcuts() -> None:
     )
     input_edit.keyPressEvent(down_event)
     assert input_edit.toPlainText() == ""
+    tab.close()
+
+
+def test_shell_tab_adb_console_executes_host_commands_without_adb_prefix(tmp_path: Path) -> None:
+    """Verify that in ADB Console mode, typing commands like 'devices' or 'version'
+    without 'adb ' prefix routes to host ADB.
+    """
+    _get_qapp()
+    responses = {
+        "devices": AdbResult(
+            exit_code=0,
+            stdout="List of devices attached\nemulator-5554   device",
+            stderr="",
+        ),
+        "version": AdbResult(
+            exit_code=0,
+            stdout="Android Debug Bridge version 1.0.41",
+            stderr="",
+        ),
+    }
+
+    state = ApplicationState()
+    event_bus = EventBus()
+    adb = FakeAdbClient(responses=responses)
+    op_manager = OperationManager(event_bus=event_bus, state=state)
+    cmd_manager = CommandManager(
+        adb_client=adb,
+        operation_manager=op_manager,
+        event_bus=event_bus,
+        state=state,
+    )
+    tab = ShellTab(
+        command_manager=cmd_manager,
+        device_manager=None,
+        operation_manager=op_manager,
+        event_bus=event_bus,
+    )
+
+    assert tab.radio_adb.isChecked()
+
+    # Test "devices" without "adb"
+    tab.input_edit.setPlainText("devices")
+    tab.on_execute_clicked()
+
+    start_time = time.time()
+    while op_manager.has_active_operation() and time.time() - start_time < 3.0:
+        _get_qapp().processEvents()
+        time.sleep(0.05)
+
+    _get_qapp().processEvents()
+
+    output_text = tab.output_edit.toPlainText()
+    assert "[ADB Console] devices" in output_text
+    assert "List of devices attached" in output_text
+
+    # Test "version" without "adb"
+    tab.input_edit.setPlainText("version")
+    tab.on_execute_clicked()
+
+    start_time = time.time()
+    while op_manager.has_active_operation() and time.time() - start_time < 3.0:
+        _get_qapp().processEvents()
+        time.sleep(0.05)
+
+    _get_qapp().processEvents()
+
+    output_text = tab.output_edit.toPlainText()
+    assert "[ADB Console] version" in output_text
+    assert "Android Debug Bridge version 1.0.41" in output_text
+    tab.close()
+
+
+def test_shell_tab_detailed_accessible_descriptions_enabled_on_startup() -> None:
+    """When enable_detailed_descriptions is True on startup, controls have full descriptions."""
+    _get_qapp()
+    tab = ShellTab(enable_detailed_descriptions=True)
+
+    # Accessible descriptions must be populated
+    assert tab.accessibleDescription() == "Execute ADB commands and access Android device shell."
+    assert (
+        tab.radio_adb.accessibleDescription() == "Execute ADB commands against the host or device"
+    )
+    assert tab.radio_shell.accessibleDescription() == (
+        "Execute shell commands directly on the connected Android device"
+    )
+    assert tab.chk_advanced.accessibleDescription() == (
+        "Enable compound commands, pipes, and redirection. Use caution."
+    )
+    assert tab.output_edit.accessibleDescription() == (
+        "Displays execution output, standard output, errors, and exit codes."
+    )
+    assert tab.input_edit.accessibleDescription() == (
+        "Enter command. Press Enter or Ctrl+Enter to execute, "
+        "Up/Down arrow keys to navigate history."
+    )
+    assert tab.btn_execute.accessibleDescription() == (
+        "Execute the current command. Shortcut: Enter or Ctrl+Enter."
+    )
+    assert tab.btn_cancel.accessibleDescription() == "Cancel the currently executing command."
+    assert tab.btn_clear_input.accessibleDescription() == (
+        "Clear text in the command input box. Shortcut: Ctrl+K."
+    )
+    assert tab.btn_clear_output.accessibleDescription() == (
+        "Clear all text in the output console. Shortcut: Ctrl+L."
+    )
+
+    # Accessible names must be set
+    assert tab.accessibleName() == "Shell Tab"
+    assert tab.radio_adb.accessibleName() == "ADB Command Console mode"
+    assert tab.radio_shell.accessibleName() == "Android Shell mode"
+    assert tab.chk_advanced.accessibleName() == "Advanced Mode"
+    assert tab.output_edit.accessibleName() == "Command Output Console"
+    assert tab.input_edit.accessibleName() == "Command input"
+    assert tab.btn_execute.accessibleName() == "Execute command"
+    assert tab.btn_cancel.accessibleName() == "Cancel running command"
+    assert tab.btn_clear_input.accessibleName() == "Clear command input"
+    assert tab.btn_clear_output.accessibleName() == "Clear console output"
+
+    # Mnemonics preserved
+    assert tab.radio_adb.text() == "ADB &Command Console"
+    assert tab.radio_shell.text() == "Android S&hell"
+    assert tab.chk_advanced.text() == "Adv&anced Mode (Allow compound shell commands)"
+    assert tab.btn_execute.text() == "&Execute"
+    assert tab.btn_cancel.text() == "C&ancel"
+    assert tab.btn_clear_input.text() == "&Clear Input"
+    assert tab.btn_clear_output.text() == "Clear &Output"
+    tab.close()
+
+
+def test_shell_tab_detailed_accessible_descriptions_disabled_on_startup() -> None:
+    """When enable_detailed_descriptions is False on startup, descriptions are absent/empty."""
+    _get_qapp()
+    tab = ShellTab(enable_detailed_descriptions=False)
+
+    # All accessible descriptions must be empty strings
+    assert tab.accessibleDescription() == ""
+    assert tab.radio_adb.accessibleDescription() == ""
+    assert tab.radio_shell.accessibleDescription() == ""
+    assert tab.chk_advanced.accessibleDescription() == ""
+    assert tab.output_edit.accessibleDescription() == ""
+    assert tab.input_edit.accessibleDescription() == ""
+    assert tab.btn_execute.accessibleDescription() == ""
+    assert tab.btn_cancel.accessibleDescription() == ""
+    assert tab.btn_clear_input.accessibleDescription() == ""
+    assert tab.btn_clear_output.accessibleDescription() == ""
+
+    # Accessible names MUST remain intact
+    assert tab.accessibleName() == "Shell Tab"
+    assert tab.radio_adb.accessibleName() == "ADB Command Console mode"
+    assert tab.radio_shell.accessibleName() == "Android Shell mode"
+    assert tab.chk_advanced.accessibleName() == "Advanced Mode"
+    assert tab.output_edit.accessibleName() == "Command Output Console"
+    assert tab.input_edit.accessibleName() == "Command input"
+    assert tab.btn_execute.accessibleName() == "Execute command"
+    assert tab.btn_cancel.accessibleName() == "Cancel running command"
+    assert tab.btn_clear_input.accessibleName() == "Clear command input"
+    assert tab.btn_clear_output.accessibleName() == "Clear console output"
+
+    # Mnemonics preserved
+    assert tab.radio_adb.text() == "ADB &Command Console"
+    assert tab.radio_shell.text() == "Android S&hell"
+    assert tab.chk_advanced.text() == "Adv&anced Mode (Allow compound shell commands)"
+    assert tab.btn_execute.text() == "&Execute"
+    assert tab.btn_cancel.text() == "C&ancel"
+    assert tab.btn_clear_input.text() == "&Clear Input"
+    assert tab.btn_clear_output.text() == "Clear &Output"
+    tab.close()
+
+
+def test_shell_tab_startup_from_settings_manager(tmp_path: Path) -> None:
+    """Verify ShellTab inherits enable_detailed_accessible_descriptions setting on startup."""
+    _get_qapp()
+    repo = JsonSettingsRepository(file_path=tmp_path / "settings.json")
+    repo.save(AppSettings(enable_detailed_accessible_descriptions=False))
+
+    manager = SettingsManager(
+        repository=repo,
+        adb_resolver=FakeAdbResolver(),
+        process_runner=FakeProcessRunner(),
+        event_bus=EventBus(),
+        state=ApplicationState(),
+    )
+
+    tab = ShellTab(settings_manager=manager)
+    assert tab.accessibleDescription() == ""
+    assert tab.btn_execute.accessibleDescription() == ""
+    assert tab.input_edit.accessibleDescription() == ""
+    assert tab.btn_execute.accessibleName() == "Execute command"
+
+    # Dynamic toggle
+    tab.apply_detailed_descriptions(True)
+    assert tab.accessibleDescription() == "Execute ADB commands and access Android device shell."
+    assert (
+        tab.btn_execute.accessibleDescription()
+        == "Execute the current command. Shortcut: Enter or Ctrl+Enter."
+    )
+
+    tab.apply_detailed_descriptions(False)
+    assert tab.accessibleDescription() == ""
+    assert tab.btn_execute.accessibleDescription() == ""
     tab.close()

@@ -5,7 +5,6 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QTimer, Signal
-from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -66,9 +65,9 @@ class LogcatTab(QWidget):
         self._signal_bridge.device_changed.connect(self._on_device_changed)
         self._signal_bridge.status_updated.connect(self._set_status)
 
-        # Batch UI flush timer (100ms) to ensure high-performance rendering under log flood
+        # Batch UI flush timer (250ms) to ensure high-performance rendering under log flood
         self._flush_timer = QTimer(self)
-        self._flush_timer.setInterval(100)
+        self._flush_timer.setInterval(250)
         self._flush_timer.timeout.connect(self._flush_incoming_queue)
 
         self._build_ui()
@@ -199,8 +198,9 @@ class LogcatTab(QWidget):
         self.log_edit.set_accessible_description(
             "Displays incoming device logcat entries. Use arrow keys to review lines."
         )
-        max_entries = self.logcat_manager.buffer.max_entries if self.logcat_manager else 5000
-        self.log_edit.setMaximumBlockCount(max_entries)
+        # Bound visible console lines to 1000 to maintain high screen reader responsiveness,
+        # while the backend LogcatManager buffer retains the full user-configured history.
+        self.log_edit.setMaximumBlockCount(1000)
         main_layout.addWidget(log_label)
         main_layout.addWidget(self.log_edit, stretch=1)
 
@@ -334,18 +334,26 @@ class LogcatTab(QWidget):
             search_text=search_text,
         )
 
+    def _scroll_to_bottom(self) -> None:
+        """Scroll log view to bottom without moving text caret, avoiding AT event floods."""
+        scrollbar = self.log_edit.verticalScrollBar()
+        if scrollbar is not None:
+            scrollbar.setValue(scrollbar.maximum())
+
     def _repopulate_view(self) -> None:
         self._is_repopulating = True
         entries = self._get_current_filtered_entries()
         lines = [entry.formatted() for entry in entries]
         self.log_edit.setPlainText("\n".join(lines))
         if self.autoscroll_cb.isChecked():
-            self.log_edit.moveCursor(QTextCursor.MoveOperation.End)
+            self._scroll_to_bottom()
         self._is_repopulating = False
 
     def _on_entries_received(self, batch: list[LogEntry]) -> None:
-        """Enqueue newly streamed entries thread-safely."""
+        """Enqueue newly streamed entries thread-safely with bounded queue size."""
         self._incoming_queue.extend(batch)
+        while len(self._incoming_queue) > 2000:
+            self._incoming_queue.popleft()
 
     def _matches_active_filter(self, entry: LogEntry) -> bool:
         selected_level: LogLevel = self.level_combo.currentData()
@@ -372,7 +380,7 @@ class LogcatTab(QWidget):
         return True
 
     def _flush_incoming_queue(self) -> None:
-        """Batch append queued entries to QPlainTextEdit without freezing UI."""
+        """Batch append queued entries to QPlainTextEdit without freezing UI or accessibility."""
         if not self._incoming_queue or self._is_repopulating:
             return
 
@@ -383,6 +391,11 @@ class LogcatTab(QWidget):
                 to_append.append(entry.formatted())
 
         if to_append:
-            self.log_edit.appendPlainText("\n".join(to_append))
+            self.log_edit.setUpdatesEnabled(False)
+            try:
+                self.log_edit.appendPlainText("\n".join(to_append))
+            finally:
+                self.log_edit.setUpdatesEnabled(True)
+
             if self.autoscroll_cb.isChecked():
-                self.log_edit.moveCursor(QTextCursor.MoveOperation.End)
+                self._scroll_to_bottom()

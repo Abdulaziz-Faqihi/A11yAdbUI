@@ -21,6 +21,7 @@ def test_app_settings_defaults() -> None:
     assert settings.recording_save_folder == ""
     assert settings.recording_save_directory == ""
     assert settings.confirm_destructive_actions is True
+    assert settings.enable_detailed_accessible_descriptions is True
     assert settings.logcat_buffer_size == 10000
     assert settings.logcat_buffer_capacity == 10000
 
@@ -36,6 +37,7 @@ def test_app_settings_to_from_dict_round_trip() -> None:
         screenshot_save_folder="D:\\A11yCaptures\\Screenshots",
         recording_save_folder="D:\\A11yCaptures\\Recordings",
         confirm_destructive_actions=False,
+        enable_detailed_accessible_descriptions=False,
         logcat_buffer_size=50000,
     )
     raw = original.to_dict()
@@ -50,6 +52,7 @@ def test_app_settings_to_from_dict_round_trip() -> None:
     assert raw["recording_save_folder"] == "D:\\A11yCaptures\\Recordings"
     assert raw["recording_save_directory"] == "D:\\A11yCaptures\\Recordings"
     assert raw["confirm_destructive_actions"] is False
+    assert raw["enable_detailed_accessible_descriptions"] is False
     assert raw["logcat_buffer_size"] == 50000
     assert raw["logcat_buffer_capacity"] == 50000
 

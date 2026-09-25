@@ -6,20 +6,22 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QAccessible, QAccessibleEvent, QGuiApplication, QKeyEvent
 from PySide6.QtWidgets import (
     QDialog,
-    QFormLayout,
     QHBoxLayout,
     QLabel,
-    QLineEdit,
     QPushButton,
     QVBoxLayout,
     QWidget,
 )
 
 from a11yadbui.core.models.package_info import PackageInfo
+from a11yadbui.presentation.widgets import AccessibleTextEditReadOnly
 
 
 class AppDetailsDialog(QDialog):
-    """Accessible dialog presenting detailed information about an installed application."""
+    """Accessible dialog presenting detailed information about an installed application.
+
+    Presents package metadata in a single continuous read-only text view.
+    """
 
     def __init__(self, package_info: PackageInfo, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -30,66 +32,32 @@ class AppDetailsDialog(QDialog):
         self.setModal(True)
         self.setAccessibleName(f"Application details for {package_info.display_name}")
         self.setAccessibleDescription(
-            "Dialog displaying package details. Tab through read-only fields or copy information."
+            "Dialog displaying package details. Read continuous details or copy information."
         )
         self.resize(520, 380)
 
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(12)
+        main_layout.setSpacing(10)
 
-        form_layout = QFormLayout()
-        form_layout.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        # Label buddy for details view
+        self.details_label = QLabel("&Application Details:", self)
+        main_layout.addWidget(self.details_label)
 
-        # Field dictionaries and controls
-        self._fields: dict[str, QLineEdit] = {}
-
-        self.name_edit = self._add_field(
-            form_layout, "Application &Name:", package_info.display_name, "Application name"
+        # Continuous read-only text edit
+        self.details_edit = AccessibleTextEditReadOnly(self)
+        self.details_edit.setAccessibleName(f"Application details for {package_info.display_name}")
+        self.details_edit.setAccessibleDescription(
+            "Continuous read-only details of the application. "
+            "Use arrow keys to navigate, Tab to move to action buttons."
         )
-        self.package_edit = self._add_field(
-            form_layout, "&Package ID:", package_info.package_name, "Package identifier"
-        )
-        self.version_edit = self._add_field(
-            form_layout,
-            "&Version:",
-            package_info.version_name or "Not available",
-            "Version name",
-        )
-        self.version_code_edit = self._add_field(
-            form_layout,
-            "Version &Code:",
-            str(package_info.version_code)
-            if package_info.version_code is not None
-            else "Not available",
-            "Version code number",
-        )
-        self.installer_edit = self._add_field(
-            form_layout,
-            "&Installer:",
-            package_info.installer or "Not available",
-            "Installer source package",
-        )
-        self.path_edit = self._add_field(
-            form_layout,
-            "APK &Path:",
-            package_info.code_path or "Not available",
-            "Filesystem path to APK",
-        )
-        self.type_edit = self._add_field(
-            form_layout, "&Type:", package_info.app_type_label, "Application type"
-        )
-        self.status_edit = self._add_field(
-            form_layout, "&Status:", package_info.state_label, "Application status"
-        )
-
-        main_layout.addLayout(form_layout)
+        self.details_label.setBuddy(self.details_edit)
+        self.details_edit.setPlainText(self.format_details_text())
+        main_layout.addWidget(self.details_edit)
 
         # Live status announcement label
         self.status_label = QLabel(self)
         self.status_label.setAccessibleName("Status announcement")
         main_layout.addWidget(self.status_label)
-
-        main_layout.addStretch()
 
         # Action buttons
         button_layout = QHBoxLayout()
@@ -115,23 +83,6 @@ class AppDetailsDialog(QDialog):
         main_layout.addLayout(button_layout)
 
         self.close_button.setFocus(Qt.FocusReason.OtherFocusReason)
-
-    def _add_field(
-        self,
-        layout: QFormLayout,
-        label_text: str,
-        value_text: str,
-        accessible_name: str,
-    ) -> QLineEdit:
-        label = QLabel(label_text, self)
-        line_edit = QLineEdit(value_text, self)
-        line_edit.setReadOnly(True)
-        line_edit.setAccessibleName(accessible_name)
-        line_edit.setAccessibleDescription(f"Read-only value: {value_text}")
-        label.setBuddy(line_edit)
-        layout.addRow(label, line_edit)
-        self._fields[accessible_name] = line_edit
-        return line_edit
 
     def format_details_text(self) -> str:
         """Format all displayed properties into structured text."""

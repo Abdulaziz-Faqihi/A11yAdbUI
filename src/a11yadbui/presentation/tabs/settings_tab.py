@@ -232,6 +232,20 @@ class SettingsTab(QWidget):
         self.confirm_destructive_check.setChecked(True)
         prefs_layout.addWidget(self.confirm_destructive_check)
 
+        # Enable detailed accessible descriptions checkbox
+        self.detailed_descriptions_check = QCheckBox(
+            "Enable &detailed accessible descriptions (requires restart)", prefs_group
+        )
+        self.detailed_descriptions_check.setAccessibleName(
+            "Enable detailed accessible descriptions, requires restart"
+        )
+        self.detailed_descriptions_check.setAccessibleDescription(
+            "When enabled, buttons and inputs provide extended guidance "
+            "descriptions for screen readers. Requires application restart."
+        )
+        self.detailed_descriptions_check.setChecked(True)
+        prefs_layout.addWidget(self.detailed_descriptions_check)
+
         # Logcat buffer size row
         logcat_layout = QHBoxLayout()
         self.logcat_buffer_label = QLabel("Buffer Si&ze (lines):", prefs_group)
@@ -328,6 +342,9 @@ class SettingsTab(QWidget):
 
         # Checkboxes and spinboxes
         self.confirm_destructive_check.setChecked(settings.confirm_destructive_actions)
+        self.detailed_descriptions_check.setChecked(
+            settings.enable_detailed_accessible_descriptions
+        )
         self.logcat_buffer_spin.setValue(settings.logcat_buffer_size)
 
         self._update_provider_fields_state()
@@ -439,6 +456,7 @@ class SettingsTab(QWidget):
         recording_folder = self.recording_dir_edit.text().strip()
         save_folder = self.save_dir_edit.text().strip()
         confirm_destructive = self.confirm_destructive_check.isChecked()
+        detailed_descriptions = self.detailed_descriptions_check.isChecked()
         buffer_size = self.logcat_buffer_spin.value()
 
         new_settings = AppSettings(
@@ -450,6 +468,7 @@ class SettingsTab(QWidget):
             screenshot_save_directory=screenshot_folder,
             recording_save_directory=recording_folder,
             confirm_destructive_actions=confirm_destructive,
+            enable_detailed_accessible_descriptions=detailed_descriptions,
             logcat_buffer_capacity=buffer_size,
         )
 

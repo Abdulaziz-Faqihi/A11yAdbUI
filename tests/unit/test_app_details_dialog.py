@@ -33,35 +33,22 @@ def sample_package() -> PackageInfo:
     )
 
 
-def test_dialog_fields_are_readonly_line_edits(
+def test_dialog_field_is_readonly_accessible_text_edit(
     qapp: QApplication, sample_package: PackageInfo
 ) -> None:
-    """Verify that all properties are displayed in read-only QLineEdit fields."""
+    """Verify that all properties are displayed in a continuous AccessibleTextEditReadOnly."""
     dialog = AppDetailsDialog(sample_package)
 
-    assert dialog.name_edit.isReadOnly()
-    assert dialog.name_edit.text() == "Accessible App"
-
-    assert dialog.package_edit.isReadOnly()
-    assert dialog.package_edit.text() == "com.example.accessibleapp"
-
-    assert dialog.version_edit.isReadOnly()
-    assert dialog.version_edit.text() == "2.1.0"
-
-    assert dialog.version_code_edit.isReadOnly()
-    assert dialog.version_code_edit.text() == "42"
-
-    assert dialog.installer_edit.isReadOnly()
-    assert dialog.installer_edit.text() == "com.android.vending"
-
-    assert dialog.path_edit.isReadOnly()
-    assert dialog.path_edit.text() == "/data/app/~~abc/com.example.accessibleapp-1/base.apk"
-
-    assert dialog.type_edit.isReadOnly()
-    assert dialog.type_edit.text() == "User"
-
-    assert dialog.status_edit.isReadOnly()
-    assert dialog.status_edit.text() == "Enabled"
+    assert dialog.details_edit.isReadOnly()
+    text = dialog.details_edit.toPlainText()
+    assert "Application Name: Accessible App" in text
+    assert "Package ID: com.example.accessibleapp" in text
+    assert "Version: 2.1.0" in text
+    assert "Version Code: 42" in text
+    assert "Installer: com.android.vending" in text
+    assert "APK Path: /data/app/~~abc/com.example.accessibleapp-1/base.apk" in text
+    assert "Type: User" in text
+    assert "Status: Enabled" in text
 
 
 def test_copy_information_copies_to_clipboard_and_announces(
