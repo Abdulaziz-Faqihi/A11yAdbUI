@@ -1,6 +1,8 @@
 """DeviceManager coordinating device discovery, tracking, and selection."""
 
+from a11yadbui.core.commands.adb_command import AdbCommand
 from a11yadbui.core.enums.device_state import DeviceState
+from a11yadbui.core.enums.settings_enums import RebootMode
 from a11yadbui.core.events.event import (
     CurrentDeviceChangedEvent,
     DeviceConnectedEvent,
@@ -11,6 +13,7 @@ from a11yadbui.core.events.event import (
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.interfaces.adb import AdbClient
 from a11yadbui.core.models.device import Device
+from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.core.state.application_state import ApplicationState
 
 
@@ -111,3 +114,34 @@ class DeviceManager:
                 self.event_bus.publish(CurrentDeviceChangedEvent(device=discovered[0]))
 
         return discovered
+
+    def reboot_device(self, serial: str, mode: RebootMode = RebootMode.SYSTEM) -> OperationResult:
+        """Reboot an Android device into the specified mode.
+
+        Args:
+            serial: Serial number of the target device.
+            mode: RebootMode enum (SYSTEM, RECOVERY, or BOOTLOADER).
+
+        Returns:
+            OperationResult indicating success or failure.
+        """
+        cmd = AdbCommand(
+            command="reboot",
+            arguments=list(mode.adb_args),
+            target_device=serial,
+        )
+        result = self.adb_client.execute_command(cmd, target_device=serial)
+        if result.success:
+            return OperationResult(
+                success=True,
+                data=f"Device {serial} rebooted to {mode.label}",
+            )
+        return OperationResult(
+            success=False,
+            error=OperationError(
+                message=f"Failed to reboot device {serial} to {mode.label}",
+                technical_details=result.stderr,
+                exit_code=result.exit_code,
+                stderr=result.stderr,
+            ),
+        )

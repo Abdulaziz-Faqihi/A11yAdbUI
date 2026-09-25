@@ -6,6 +6,7 @@ from a11yadbui.application.managers.logcat_manager import LogcatManager
 from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.package_manager import PackageManager
 from a11yadbui.application.managers.screen_manager import ScreenManager
+from a11yadbui.application.managers.settings_manager import SettingsManager
 
 __all__ = [
     "CommandManager",
@@ -14,4 +15,5 @@ __all__ = [
     "OperationManager",
     "PackageManager",
     "ScreenManager",
+    "SettingsManager",
 ]

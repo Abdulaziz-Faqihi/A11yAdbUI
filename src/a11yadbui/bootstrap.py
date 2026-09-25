@@ -12,14 +12,18 @@ from a11yadbui.application.managers.logcat_manager import LogcatManager
 from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.package_manager import PackageManager
 from a11yadbui.application.managers.screen_manager import ScreenManager
+from a11yadbui.application.managers.settings_manager import SettingsManager
 from a11yadbui.application.services.device_monitor import DeviceMonitor
 from a11yadbui.core.events.event_bus import EventBus
-from a11yadbui.core.interfaces.adb import AdbClient
+from a11yadbui.core.interfaces.adb import AdbClient, ProcessRunner
+from a11yadbui.core.interfaces.adb_resolver import AdbResolver
+from a11yadbui.core.interfaces.settings_repository import SettingsRepository
 from a11yadbui.core.state.application_state import ApplicationState
 from a11yadbui.infrastructure.adb.adb_client import StandardAdbClient
 from a11yadbui.infrastructure.adb.adb_resolver import DefaultAdbResolver
 from a11yadbui.infrastructure.adb.subprocess_transport import SubprocessAdbTransport
 from a11yadbui.infrastructure.processes.subprocess_runner import SubprocessProcessRunner
+from a11yadbui.infrastructure.settings.json_settings_repository import JsonSettingsRepository
 from a11yadbui.presentation.windows.main_window import MainWindow
 
 
@@ -36,6 +40,7 @@ class AppContext:
     screen_manager: ScreenManager
     command_manager: CommandManager
     logcat_manager: LogcatManager
+    settings_manager: SettingsManager
     adb_client: AdbClient
     main_window: MainWindow
     qapp: QApplication
@@ -44,6 +49,9 @@ class AppContext:
 def create_app(
     args: Sequence[str] | None = None,
     adb_client: AdbClient | None = None,
+    process_runner: ProcessRunner | None = None,
+    adb_resolver: AdbResolver | None = None,
+    settings_repository: SettingsRepository | None = None,
 ) -> AppContext:
     """Create and assemble the application components (Composition Root)."""
     # 1. Initialize Core
@@ -51,13 +59,25 @@ def create_app(
     event_bus = EventBus()
 
     # 2. Initialize Infrastructure
-    if adb_client is None:
+    if process_runner is None:
         process_runner = SubprocessProcessRunner()
+    if adb_resolver is None:
         adb_resolver = DefaultAdbResolver()
+    if settings_repository is None:
+        settings_repository = JsonSettingsRepository()
+
+    if adb_client is None:
         transport = SubprocessAdbTransport(process_runner, adb_resolver)
         adb_client = StandardAdbClient(transport)
 
     # 3. Initialize Application Managers & Services
+    settings_manager = SettingsManager(
+        repository=settings_repository,
+        adb_resolver=adb_resolver,
+        process_runner=process_runner,
+        event_bus=event_bus,
+        state=state,
+    )
     device_manager = DeviceManager(
         adb_client=adb_client,
         event_bus=event_bus,
@@ -111,6 +131,7 @@ def create_app(
         screen_manager=screen_manager,
         command_manager=command_manager,
         logcat_manager=logcat_manager,
+        settings_manager=settings_manager,
         event_bus=event_bus,
     )
 
@@ -124,6 +145,7 @@ def create_app(
         screen_manager=screen_manager,
         command_manager=command_manager,
         logcat_manager=logcat_manager,
+        settings_manager=settings_manager,
         adb_client=adb_client,
         main_window=main_window,
         qapp=qapp,

@@ -193,6 +193,12 @@ class FakeAdbResolver(AdbResolver):
 
     def __init__(self, fake_path: Path | None = None) -> None:
         self.fake_path = fake_path or Path("/fake/bin/adb")
+        self.custom_path: Path | None = None
+
+    def set_custom_path(self, path: Path | str | None) -> None:
+        self.custom_path = Path(path) if path else None
 
     def resolve_adb_path(self) -> Path | None:
+        if self.custom_path:
+            return self.custom_path
         return self.fake_path

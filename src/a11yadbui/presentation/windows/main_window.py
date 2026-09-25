@@ -9,6 +9,7 @@ from a11yadbui.application.managers.logcat_manager import LogcatManager
 from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.package_manager import PackageManager
 from a11yadbui.application.managers.screen_manager import ScreenManager
+from a11yadbui.application.managers.settings_manager import SettingsManager
 from a11yadbui.core.events.event import (
     CurrentDeviceChangedEvent,
     OperationCancelledEvent,
@@ -49,6 +50,7 @@ class MainWindow(QMainWindow):
         screen_manager: ScreenManager | None = None,
         command_manager: CommandManager | None = None,
         logcat_manager: LogcatManager | None = None,
+        settings_manager: SettingsManager | None = None,
         event_bus: EventBus | None = None,
         parent: QWidget | None = None,
     ) -> None:
@@ -59,6 +61,7 @@ class MainWindow(QMainWindow):
         self.screen_manager = screen_manager
         self.command_manager = command_manager
         self.logcat_manager = logcat_manager
+        self.settings_manager = settings_manager
         self.event_bus = event_bus
 
         self.setWindowTitle("A11yAdbUI")
@@ -118,7 +121,11 @@ class MainWindow(QMainWindow):
             event_bus=self.event_bus,
             parent=self,
         )
-        self.settings_tab = SettingsTab(self)
+        self.settings_tab = SettingsTab(
+            settings_manager=self.settings_manager,
+            event_bus=self.event_bus,
+            parent=self,
+        )
 
         self.tabs.addTab(self.devices_tab, "&Devices")
         self.tabs.addTab(self.apps_tab, "&Apps")

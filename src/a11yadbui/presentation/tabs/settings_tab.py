@@ -1,18 +1,409 @@
-"""Settings tab placeholder."""
+"""Settings tab providing accessible application preferences and ADB provider configuration."""
 
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+import sys
+import threading
+from pathlib import Path
+
+from PySide6.QtCore import QObject, Signal
+from PySide6.QtWidgets import (
+    QButtonGroup,
+    QCheckBox,
+    QComboBox,
+    QFileDialog,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QRadioButton,
+    QScrollArea,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
+)
+
+from a11yadbui.application.managers.settings_manager import SettingsManager
+from a11yadbui.core.enums.settings_enums import AdbProviderType, ThemeMode
+from a11yadbui.core.events.event_bus import EventBus
+from a11yadbui.core.models.settings import AppSettings
+
+
+class SettingsTabSignalBridge(QObject):
+    """Bridge for cross-thread signals in SettingsTab."""
+
+    adb_test_completed = Signal(bool, str)
+    settings_saved = Signal(str)
 
 
 class SettingsTab(QWidget):
     """Tab providing application preferences and ADB path configuration."""
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        settings_manager: SettingsManager | None = None,
+        event_bus: EventBus | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
-        self.setAccessibleName("Settings Tab")
-        self.setAccessibleDescription("Configure application settings, language, and ADB provider.")
+        self.settings_manager = settings_manager
+        self.event_bus = event_bus
 
-        layout = QVBoxLayout(self)
-        self.placeholder_label = QLabel("Settings view placeholder.", self)
-        self.placeholder_label.setAccessibleName("Settings placeholder message")
-        layout.addWidget(self.placeholder_label)
+        self.setAccessibleName("Settings Tab")
+        self.setAccessibleDescription(
+            "Configure application preferences, theme, language, and ADB provider."
+        )
+
+        self._signal_bridge = SettingsTabSignalBridge()
+        self._signal_bridge.adb_test_completed.connect(self._on_adb_test_completed)
+        self._signal_bridge.settings_saved.connect(self._on_settings_saved)
+
+        self._init_ui()
+        self.load_settings()
+
+    def _init_ui(self) -> None:
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+
+        # Scrollable container for smaller screens / large font scaling
+        scroll = QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        content_widget = QWidget(scroll)
+        layout = QVBoxLayout(content_widget)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(12)
+
+        # --- ADB Provider Group ---
+        provider_group = QGroupBox("ADB Provider", content_widget)
+        provider_group.setAccessibleName("ADB Provider configuration")
+        provider_group.setAccessibleDescription(
+            "Select whether to use the bundled ADB executable or a custom ADB binary."
+        )
+        provider_layout = QVBoxLayout(provider_group)
+        provider_layout.setSpacing(8)
+
+        self.provider_btn_group = QButtonGroup(self)
+        self.bundled_radio = QRadioButton("&Bundled / System PATH", provider_group)
+        self.bundled_radio.setAccessibleDescription(
+            "Use bundled Android platform tools or adb found in system PATH."
+        )
+        self.bundled_radio.setChecked(True)
+        self.bundled_radio.toggled.connect(self._on_provider_changed)
+        self.provider_btn_group.addButton(self.bundled_radio)
+        provider_layout.addWidget(self.bundled_radio)
+
+        self.custom_radio = QRadioButton("&Custom Executable", provider_group)
+        self.custom_radio.setAccessibleDescription(
+            "Use a custom user-specified ADB binary on disk."
+        )
+        self.provider_btn_group.addButton(self.custom_radio)
+        provider_layout.addWidget(self.custom_radio)
+
+        # Custom path row
+        path_layout = QHBoxLayout()
+        self.custom_path_label = QLabel("ADB Executable &Path:", provider_group)
+        self.custom_path_edit = QLineEdit(provider_group)
+        self.custom_path_edit.setAccessibleName("Custom ADB Executable Path")
+        self.custom_path_edit.setAccessibleDescription(
+            "Full path to the custom adb.exe or adb binary on disk."
+        )
+        self.custom_path_label.setBuddy(self.custom_path_edit)
+
+        self.browse_adb_btn = QPushButton("Browse &ADB...", provider_group)
+        self.browse_adb_btn.setAccessibleName("Browse for ADB executable")
+        self.browse_adb_btn.setAccessibleDescription(
+            "Open file dialog to locate custom ADB binary."
+        )
+        self.browse_adb_btn.clicked.connect(self._on_browse_adb)
+
+        self.test_adb_btn = QPushButton("&Test ADB", provider_group)
+        self.test_adb_btn.setAccessibleName("Test ADB Executable")
+        self.test_adb_btn.setAccessibleDescription(
+            "Verify the selected ADB executable by checking its version."
+        )
+        self.test_adb_btn.clicked.connect(self._on_test_adb)
+
+        path_layout.addWidget(self.custom_path_label)
+        path_layout.addWidget(self.custom_path_edit)
+        path_layout.addWidget(self.browse_adb_btn)
+        path_layout.addWidget(self.test_adb_btn)
+        provider_layout.addLayout(path_layout)
+
+        layout.addWidget(provider_group)
+
+        # --- General Preferences Group ---
+        prefs_group = QGroupBox("General Preferences", content_widget)
+        prefs_group.setAccessibleName("General Application Preferences")
+        prefs_layout = QVBoxLayout(prefs_group)
+        prefs_layout.setSpacing(8)
+
+        # Language row
+        lang_layout = QHBoxLayout()
+        self.lang_label = QLabel("&Language:", prefs_group)
+        self.language_combo = QComboBox(prefs_group)
+        self.language_combo.setAccessibleName("Application Language")
+        self.language_combo.addItem("English", "en")
+        self.language_combo.addItem("العربية (Arabic)", "ar")
+        self.lang_label.setBuddy(self.language_combo)
+        lang_layout.addWidget(self.lang_label)
+        lang_layout.addWidget(self.language_combo)
+        lang_layout.addStretch()
+        prefs_layout.addLayout(lang_layout)
+
+        # Theme row
+        theme_layout = QHBoxLayout()
+        self.theme_label = QLabel("T&heme:", prefs_group)
+        self.theme_combo = QComboBox(prefs_group)
+        self.theme_combo.setAccessibleName("Application Theme")
+        self.theme_combo.addItem("System Default", ThemeMode.SYSTEM.value)
+        self.theme_combo.addItem("Light", ThemeMode.LIGHT.value)
+        self.theme_combo.addItem("Dark", ThemeMode.DARK.value)
+        self.theme_label.setBuddy(self.theme_combo)
+        theme_layout.addWidget(self.theme_label)
+        theme_layout.addWidget(self.theme_combo)
+        theme_layout.addStretch()
+        prefs_layout.addLayout(theme_layout)
+
+        # Default save directory row
+        save_dir_layout = QHBoxLayout()
+        self.save_dir_label = QLabel("Default Sa&ve Directory:", prefs_group)
+        self.save_dir_edit = QLineEdit(prefs_group)
+        self.save_dir_edit.setAccessibleName("Default Save Directory")
+        self.save_dir_edit.setPlaceholderText("Default: Documents/A11yAdbUI")
+        self.save_dir_label.setBuddy(self.save_dir_edit)
+
+        self.browse_save_dir_btn = QPushButton("Bro&wse Folder...", prefs_group)
+        self.browse_save_dir_btn.setAccessibleName("Browse Default Save Directory")
+        self.browse_save_dir_btn.setAccessibleDescription(
+            "Select default folder for captured screenshots and recordings."
+        )
+        self.browse_save_dir_btn.clicked.connect(self._on_browse_save_dir)
+
+        save_dir_layout.addWidget(self.save_dir_label)
+        save_dir_layout.addWidget(self.save_dir_edit)
+        save_dir_layout.addWidget(self.browse_save_dir_btn)
+        prefs_layout.addLayout(save_dir_layout)
+
+        # Confirm destructive actions checkbox
+        self.confirm_destructive_check = QCheckBox(
+            "Confirm &destructive actions (e.g. app uninstall, device reboot)", prefs_group
+        )
+        self.confirm_destructive_check.setAccessibleDescription(
+            "Prompt for confirmation before performing irreversible operations."
+        )
+        self.confirm_destructive_check.setChecked(True)
+        prefs_layout.addWidget(self.confirm_destructive_check)
+
+        # Logcat buffer size row
+        logcat_layout = QHBoxLayout()
+        self.logcat_buffer_label = QLabel("Buffer Si&ze (lines):", prefs_group)
+        self.logcat_buffer_spin = QSpinBox(prefs_group)
+        self.logcat_buffer_spin.setAccessibleName("Logcat Buffer Capacity")
+        self.logcat_buffer_spin.setAccessibleDescription(
+            "Maximum number of Logcat entries kept in memory."
+        )
+        self.logcat_buffer_spin.setRange(1000, 200000)
+        self.logcat_buffer_spin.setSingleStep(1000)
+        self.logcat_buffer_spin.setValue(10000)
+        self.logcat_buffer_label.setBuddy(self.logcat_buffer_spin)
+
+        logcat_layout.addWidget(self.logcat_buffer_label)
+        logcat_layout.addWidget(self.logcat_buffer_spin)
+        logcat_layout.addStretch()
+        prefs_layout.addLayout(logcat_layout)
+
+        layout.addWidget(prefs_group)
+
+        # --- Action Buttons Row ---
+        actions_layout = QHBoxLayout()
+        self.save_btn = QPushButton("&Save Settings", content_widget)
+        self.save_btn.setAccessibleName("Save Settings")
+        self.save_btn.setAccessibleDescription("Persist and apply the updated settings.")
+        self.save_btn.clicked.connect(self._on_save_settings)
+
+        self.reset_btn = QPushButton("&Reset to Defaults", content_widget)
+        self.reset_btn.setAccessibleName("Reset to Defaults")
+        self.reset_btn.setAccessibleDescription("Restore all settings to their default values.")
+        self.reset_btn.clicked.connect(self._on_reset_defaults)
+
+        actions_layout.addWidget(self.save_btn)
+        actions_layout.addWidget(self.reset_btn)
+        actions_layout.addStretch()
+        layout.addLayout(actions_layout)
+
+        # --- Status Label ---
+        self.status_label = QLabel("", content_widget)
+        self.status_label.setAccessibleName("Settings Status")
+        self.status_label.setAccessibleDescription("Status messages for settings actions.")
+        self.status_label.setWordWrap(True)
+        layout.addWidget(self.status_label)
+
         layout.addStretch()
+
+        scroll.setWidget(content_widget)
+        main_layout.addWidget(scroll)
+
+        self._update_provider_fields_state()
+
+    def _update_provider_fields_state(self) -> None:
+        """Enable or disable custom ADB path fields based on selected provider."""
+        is_custom = self.custom_radio.isChecked()
+        self.custom_path_label.setEnabled(is_custom)
+        self.custom_path_edit.setEnabled(is_custom)
+        self.browse_adb_btn.setEnabled(is_custom)
+        self.test_adb_btn.setEnabled(is_custom)
+
+    def _on_provider_changed(self) -> None:
+        self._update_provider_fields_state()
+
+    def load_settings(self) -> None:
+        """Load settings from SettingsManager and populate UI controls."""
+        if self.settings_manager is None:
+            return
+
+        settings = self.settings_manager.get_settings()
+        self._populate_fields(settings)
+
+    def _populate_fields(self, settings: AppSettings) -> None:
+        """Populate UI widgets with values from an AppSettings instance."""
+        if settings.adb_provider == AdbProviderType.CUSTOM:
+            self.custom_radio.setChecked(True)
+        else:
+            self.bundled_radio.setChecked(True)
+
+        self.custom_path_edit.setText(settings.custom_adb_path or "")
+
+        # Language
+        idx = self.language_combo.findData(settings.language)
+        if idx >= 0:
+            self.language_combo.setCurrentIndex(idx)
+
+        # Theme
+        theme_idx = self.theme_combo.findData(settings.theme.value)
+        if theme_idx >= 0:
+            self.theme_combo.setCurrentIndex(theme_idx)
+
+        # Save directory
+        self.save_dir_edit.setText(settings.default_save_folder or "")
+
+        # Checkboxes and spinboxes
+        self.confirm_destructive_check.setChecked(settings.confirm_destructive_actions)
+        self.logcat_buffer_spin.setValue(settings.logcat_buffer_size)
+
+        self._update_provider_fields_state()
+
+    def _on_browse_adb(self) -> None:
+        """Open file dialog to pick an ADB executable."""
+        file_filter = (
+            "Executable Files (*.exe);;All Files (*)"
+            if sys.platform == "win32"
+            else "All Files (*)"
+        )
+        current = self.custom_path_edit.text().strip()
+        start_dir = str(Path(current).parent) if current and Path(current).parent.exists() else ""
+        chosen, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select ADB Executable",
+            dir=start_dir,
+            filter=file_filter,
+        )
+        if chosen:
+            self.custom_path_edit.setText(chosen)
+
+    def _on_browse_save_dir(self) -> None:
+        """Open directory dialog to pick default save folder."""
+        current = self.save_dir_edit.text().strip()
+        start_dir = current if current and Path(current).exists() else ""
+        chosen = QFileDialog.getExistingDirectory(
+            self,
+            "Select Default Save Directory",
+            dir=start_dir,
+        )
+        if chosen:
+            self.save_dir_edit.setText(chosen)
+
+    def _on_test_adb(self) -> None:
+        """Validate the custom ADB path asynchronously."""
+        path = self.custom_path_edit.text().strip()
+        if not path:
+            self._show_status("Please specify an ADB executable path to test.", is_error=True)
+            return
+
+        if self.settings_manager is None:
+            self._show_status("Settings manager unavailable.", is_error=True)
+            return
+
+        self.test_adb_btn.setEnabled(False)
+        self._show_status("Testing ADB executable...", is_error=False)
+
+        def _worker() -> None:
+            assert self.settings_manager is not None
+            success, message = self.settings_manager.test_adb_path(path)
+            self._signal_bridge.adb_test_completed.emit(success, message)
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_adb_test_completed(self, success: bool, message: str) -> None:
+        """Handle completion of ADB executable test."""
+        self.test_adb_btn.setEnabled(True)
+        if success:
+            self._show_status(f"ADB Test Succeeded: {message}", is_error=False)
+        else:
+            self._show_status(f"ADB Test Failed: {message}", is_error=True)
+
+    def _on_save_settings(self) -> None:
+        """Collect form values, update settings, and persist."""
+        if self.settings_manager is None:
+            self._show_status("Settings manager unavailable.", is_error=True)
+            return
+
+        provider = (
+            AdbProviderType.CUSTOM if self.custom_radio.isChecked() else AdbProviderType.BUNDLED
+        )
+        custom_path = self.custom_path_edit.text().strip()
+        lang_data = self.language_combo.currentData()
+        lang = str(lang_data) if lang_data else "en"
+
+        theme_data = self.theme_combo.currentData()
+        theme_val = str(theme_data) if theme_data else "system"
+        try:
+            theme = ThemeMode(theme_val)
+        except ValueError:
+            theme = ThemeMode.SYSTEM
+
+        save_folder = self.save_dir_edit.text().strip()
+        confirm_destructive = self.confirm_destructive_check.isChecked()
+        buffer_size = self.logcat_buffer_spin.value()
+
+        new_settings = AppSettings(
+            adb_provider=provider,
+            custom_adb_path=custom_path,
+            language=lang,
+            theme=theme,
+            default_save_directory=save_folder,
+            confirm_destructive_actions=confirm_destructive,
+            logcat_buffer_capacity=buffer_size,
+        )
+
+        self.settings_manager.save_settings(new_settings)
+        self._show_status("Settings saved successfully.", is_error=False)
+
+    def _on_reset_defaults(self) -> None:
+        """Reset settings to default values and update UI."""
+        if self.settings_manager is None:
+            self._show_status("Settings manager unavailable.", is_error=True)
+            return
+
+        defaults = self.settings_manager.reset_to_defaults()
+        self._populate_fields(defaults)
+        self._show_status("Settings reset to defaults.", is_error=False)
+
+    def _on_settings_saved(self, message: str) -> None:
+        self._show_status(message, is_error=False)
+
+    def _show_status(self, message: str, is_error: bool = False) -> None:
+        """Update status label and announce to screen reader."""
+        prefix = "Error: " if is_error else ""
+        full_text = f"{prefix}{message}"
+        self.status_label.setText(full_text)
+        self.status_label.setAccessibleName(full_text)

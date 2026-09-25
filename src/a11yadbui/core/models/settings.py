@@ -1,0 +1,134 @@
+"""AppSettings domain model representing persistent user preferences."""
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from a11yadbui.core.enums.settings_enums import AdbProviderType, ThemeMode
+
+
+@dataclass(frozen=True)
+class AppSettings:
+    """Immutable domain model holding application preferences and configurations."""
+
+    adb_provider: AdbProviderType = AdbProviderType.BUNDLED
+    custom_adb_path: str = ""
+    language: str = "en"
+    theme: ThemeMode = ThemeMode.SYSTEM
+    default_save_directory: str = ""
+    confirm_destructive_actions: bool = True
+    logcat_buffer_capacity: int = 10000
+
+    def __init__(
+        self,
+        adb_provider: AdbProviderType = AdbProviderType.BUNDLED,
+        custom_adb_path: str | None = "",
+        language: str = "en",
+        theme: ThemeMode = ThemeMode.SYSTEM,
+        default_save_directory: str | None = None,
+        confirm_destructive_actions: bool = True,
+        logcat_buffer_capacity: int | None = None,
+        *,
+        default_save_folder: str | None = None,
+        logcat_buffer_size: int | None = None,
+    ) -> None:
+        save_dir = (
+            default_save_folder
+            if default_save_folder is not None
+            else (default_save_directory or "")
+        )
+        capacity = (
+            logcat_buffer_size
+            if logcat_buffer_size is not None
+            else (logcat_buffer_capacity if logcat_buffer_capacity is not None else 10000)
+        )
+        object.__setattr__(self, "adb_provider", adb_provider)
+        object.__setattr__(self, "custom_adb_path", custom_adb_path or "")
+        object.__setattr__(self, "language", language)
+        object.__setattr__(self, "theme", theme)
+        object.__setattr__(self, "default_save_directory", save_dir)
+        object.__setattr__(self, "confirm_destructive_actions", confirm_destructive_actions)
+        object.__setattr__(self, "logcat_buffer_capacity", capacity)
+
+    @property
+    def default_save_folder(self) -> str:
+        """Alias for default_save_directory."""
+        return self.default_save_directory
+
+    @property
+    def logcat_buffer_size(self) -> int:
+        """Alias for logcat_buffer_capacity."""
+        return self.logcat_buffer_capacity
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize settings to dictionary for JSON persistence."""
+        return {
+            "adb_provider": self.adb_provider.value,
+            "custom_adb_path": self.custom_adb_path,
+            "language": self.language,
+            "theme": self.theme.value,
+            "default_save_directory": self.default_save_directory,
+            "default_save_folder": self.default_save_directory,
+            "confirm_destructive_actions": self.confirm_destructive_actions,
+            "logcat_buffer_capacity": self.logcat_buffer_capacity,
+            "logcat_buffer_size": self.logcat_buffer_capacity,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "AppSettings":
+        """Deserialize settings from dictionary with resilient fallback to defaults."""
+        provider_raw = str(data.get("adb_provider", "bundled")).lower()
+        if provider_raw in ("bundled", "system"):
+            adb_provider = AdbProviderType.BUNDLED
+        elif provider_raw == "custom":
+            adb_provider = AdbProviderType.CUSTOM
+        else:
+            adb_provider = AdbProviderType.BUNDLED
+
+        theme_raw = str(data.get("theme", "system")).lower()
+        try:
+            theme = ThemeMode(theme_raw)
+        except ValueError:
+            theme = ThemeMode.SYSTEM
+
+        raw_capacity = data.get("logcat_buffer_size")
+        if raw_capacity is None:
+            raw_capacity = data.get("logcat_buffer_capacity", 10000)
+
+        try:
+            capacity = int(raw_capacity)
+            if capacity < 100 or capacity > 200000:
+                capacity = 10000
+        except (ValueError, TypeError):
+            capacity = 10000
+
+        language = str(data.get("language", "en")).strip()
+        if language not in {"en", "ar"}:
+            language = "en"
+
+        raw_save_dir = (
+            data.get("default_save_folder")
+            if data.get("default_save_folder") is not None
+            else data.get("default_save_directory", "")
+        )
+        save_dir = raw_save_dir.strip() if isinstance(raw_save_dir, str) else ""
+
+        raw_custom_path = data.get("custom_adb_path", "")
+        custom_path = raw_custom_path.strip() if isinstance(raw_custom_path, str) else ""
+
+        return cls(
+            adb_provider=adb_provider,
+            custom_adb_path=custom_path,
+            language=language,
+            theme=theme,
+            default_save_directory=save_dir,
+            confirm_destructive_actions=bool(data.get("confirm_destructive_actions", True)),
+            logcat_buffer_capacity=capacity,
+        )
+
+    def get_effective_save_directory(self) -> Path:
+        """Return the effective save directory, falling back to Documents/A11yAdbUI if not set."""
+        if self.default_save_directory:
+            candidate = Path(self.default_save_directory)
+            return candidate
+        return Path.home() / "Documents" / "A11yAdbUI"
