@@ -5,7 +5,6 @@ from typing import Any
 
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import (
-    QAbstractItemView,
     QComboBox,
     QFileDialog,
     QHBoxLayout,
@@ -125,13 +124,10 @@ class AppsTab(QWidget):
         self.table = AccessibleTableWidget(self)
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["Application / Package", "Type", "Status", "Version"])
-        self.table.setAccessibleName("Installed Android Applications")
-        self.table.setAccessibleDescription(
+        self.table.set_accessible_name("Installed Android Applications")
+        self.table.set_accessible_description(
             "List of installed applications. Navigate with Up and Down arrow keys."
         )
-        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.table.horizontalHeader().setSectionResizeMode(
             1, QHeaderView.ResizeMode.ResizeToContents

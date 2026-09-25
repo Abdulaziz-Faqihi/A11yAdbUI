@@ -14,7 +14,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QPlainTextEdit,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -28,6 +27,7 @@ from a11yadbui.core.events.event import CurrentDeviceChangedEvent, DeviceDisconn
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.log_entry import LogEntry
+from a11yadbui.presentation.widgets import AccessibleTextEditReadOnly
 
 
 class LogcatSignalBridge(QObject):
@@ -193,11 +193,10 @@ class LogcatTab(QWidget):
 
         # 4. Log Display Console
         log_label = QLabel("Log &Output:", self)
-        self.log_edit = QPlainTextEdit(self)
+        self.log_edit = AccessibleTextEditReadOnly(self)
         log_label.setBuddy(self.log_edit)
-        self.log_edit.setReadOnly(True)
-        self.log_edit.setAccessibleName("Logcat output console")
-        self.log_edit.setAccessibleDescription(
+        self.log_edit.set_accessible_name("Logcat output console")
+        self.log_edit.set_accessible_description(
             "Displays incoming device logcat entries. Use arrow keys to review lines."
         )
         max_entries = self.logcat_manager.buffer.max_entries if self.logcat_manager else 5000

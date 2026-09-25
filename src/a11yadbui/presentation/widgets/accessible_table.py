@@ -6,7 +6,7 @@ from typing import Any
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeyEvent
-from PySide6.QtWidgets import QTableWidget
+from PySide6.QtWidgets import QAbstractItemView, QTableWidget
 
 
 class AccessibleTableWidget(QTableWidget):
@@ -18,11 +18,28 @@ class AccessibleTableWidget(QTableWidget):
     keyboard and screen reader users to move focus seamlessly to adjacent controls outside
     the table, while arrow keys, Home, End, PageUp, and PageDown remain available for
     cell and row navigation.
+
+    Accessible defaults:
+    - Row-level selection behavior (SelectRows)
+    - Single selection mode (SingleSelection)
+    - Direct cell editing disabled (NoEditTriggers)
+    - Helper methods for accessible name and description
     """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.setTabKeyNavigation(False)
+        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+
+    def set_accessible_name(self, name: str) -> None:
+        """Set accessible name for assistive technologies."""
+        self.setAccessibleName(name)
+
+    def set_accessible_description(self, desc: str) -> None:
+        """Set accessible description for assistive technologies."""
+        self.setAccessibleDescription(desc)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         """Handle key events to allow Tab and Shift+Tab to move focus out of the table."""

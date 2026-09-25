@@ -11,7 +11,6 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QHBoxLayout,
     QLabel,
-    QPlainTextEdit,
     QPushButton,
     QRadioButton,
     QVBoxLayout,
@@ -34,6 +33,7 @@ from a11yadbui.core.events.event import (
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.command_models import CommandExecutionResult
 from a11yadbui.core.models.device import Device
+from a11yadbui.presentation.widgets import AccessibleTextEdit, AccessibleTextEditReadOnly
 
 
 class ShellSignalBridge(QObject):
@@ -46,35 +46,23 @@ class ShellSignalBridge(QObject):
     command_finished = Signal(object)
 
 
-class CommandInputEdit(QPlainTextEdit):
+class CommandInputEdit(AccessibleTextEdit):
     """Accessible multi-line command input with history navigation and Ctrl+Enter execution."""
 
     execute_requested = Signal()
 
     def __init__(self, history: CommandHistory, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
+        super().__init__(parent=parent, read_only=False, tab_changes_focus=True)
         self.history = history
-        self.setTabChangesFocus(True)
         self.setMaximumHeight(80)
         self.setPlaceholderText("Enter command here... (Press Ctrl+Enter to execute)")
-        self.setAccessibleName("Command input")
-        self.setAccessibleDescription(
+        self.set_accessible_name("Command input")
+        self.set_accessible_description(
             "Enter command. Press Ctrl+Enter to execute, Up/Down arrow keys to navigate history."
         )
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         """Handle keyboard shortcuts for history navigation, focus movement, and execution."""
-        # Tab and Shift+Tab move focus to adjacent widgets rather than inserting literal tab
-        is_shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
-        if event.key() == Qt.Key.Key_Tab and not is_shift:
-            if self.focusNextPrevChild(True):
-                event.accept()
-                return
-        elif event.key() == Qt.Key.Key_Backtab or (event.key() == Qt.Key.Key_Tab and is_shift):
-            if self.focusNextPrevChild(False):
-                event.accept()
-                return
-
         # Ctrl+Enter or Ctrl+Return executes command
         if event.modifiers() & Qt.KeyboardModifier.ControlModifier and event.key() in (
             Qt.Key.Key_Return,
@@ -209,10 +197,9 @@ class ShellTab(QWidget):
         output_label.setAccessibleName("Output section header")
         layout.addWidget(output_label)
 
-        self.output_edit = QPlainTextEdit(self)
-        self.output_edit.setReadOnly(True)
-        self.output_edit.setAccessibleName("Command Output Console")
-        self.output_edit.setAccessibleDescription(
+        self.output_edit = AccessibleTextEditReadOnly(self)
+        self.output_edit.set_accessible_name("Command Output Console")
+        self.output_edit.set_accessible_description(
             "Displays execution output, standard output, errors, and exit codes."
         )
         layout.addWidget(self.output_edit, stretch=1)

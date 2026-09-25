@@ -2,7 +2,6 @@
 
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import (
-    QAbstractItemView,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -81,13 +80,10 @@ class DevicesTab(QWidget):
         self.table = AccessibleTableWidget(self)
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["Serial", "State", "Model", "Connection"])
-        self.table.setAccessibleName("Connected Android Devices")
-        self.table.setAccessibleDescription(
+        self.table.set_accessible_name("Connected Android Devices")
+        self.table.set_accessible_description(
             "Table of detected Android devices. Use Up and Down arrow keys to navigate and select."
         )
-        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.itemSelectionChanged.connect(self._on_selection_changed)
 
