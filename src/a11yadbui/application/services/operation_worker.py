@@ -55,6 +55,7 @@ class OperationWorker:
 
     def run_async(self) -> threading.Thread:
         """Start task execution in a background daemon thread."""
+        self.operation_manager.register_worker(self.operation.id, self)
         self._thread = threading.Thread(
             target=self._execute,
             daemon=True,
@@ -70,25 +71,28 @@ class OperationWorker:
 
     def _execute(self) -> None:
         try:
-            self.operation_manager.start_operation(self.operation)
-        except Exception:
-            # Operation could not be started (e.g. concurrency violation)
-            return
+            try:
+                self.operation_manager.start_operation(self.operation)
+            except Exception:
+                # Operation could not be started (e.g. concurrency violation)
+                return
 
-        context = OperationTaskContext(
-            operation_id=self.operation.id,
-            cancellation_token=self.cancellation_token,
-            _manager=self.operation_manager,
-        )
+            context = OperationTaskContext(
+                operation_id=self.operation.id,
+                cancellation_token=self.cancellation_token,
+                _manager=self.operation_manager,
+            )
 
-        try:
-            result = self.task(context)
-            if context.is_cancelled:
-                self.operation_manager.cancel_operation(self.operation.id)
-            else:
-                self.operation_manager.complete_operation(self.operation.id, result=result)
-        except Exception as e:
-            if context.is_cancelled:
-                self.operation_manager.cancel_operation(self.operation.id)
-            else:
-                self.operation_manager.fail_operation(self.operation.id, error=str(e))
+            try:
+                result = self.task(context)
+                if context.is_cancelled:
+                    self.operation_manager.cancel_operation(self.operation.id)
+                else:
+                    self.operation_manager.complete_operation(self.operation.id, result=result)
+            except Exception as e:
+                if context.is_cancelled:
+                    self.operation_manager.cancel_operation(self.operation.id)
+                else:
+                    self.operation_manager.fail_operation(self.operation.id, error=str(e))
+        finally:
+            self.operation_manager.unregister_worker(self.operation.id)

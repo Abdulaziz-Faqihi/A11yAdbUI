@@ -82,6 +82,9 @@ class FakeProcessRunner(ProcessRunner):
                 break
             yield line
 
+    def close(self) -> None:
+        self.recorded_calls.append({"close": True})
+
 
 class FakeAdbTransport(AdbTransport):
     """Fake ADB transport recording commands and returning stubbed results."""
@@ -119,6 +122,9 @@ class FakeAdbTransport(AdbTransport):
             if cancellation_token and cancellation_token.is_cancelled:
                 break
             yield line
+
+    def close(self) -> None:
+        pass
 
 
 class FakeAdbClient(AdbClient):
@@ -186,6 +192,9 @@ class FakeAdbClient(AdbClient):
             if cancellation_token and cancellation_token.is_cancelled:
                 break
             yield line
+
+    def close(self) -> None:
+        pass
 
 
 class FakeAdbResolver(AdbResolver):

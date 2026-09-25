@@ -66,6 +66,10 @@ class ProcessRunner(Protocol):
         """Execute a process and stream stdout lines incrementally."""
         ...
 
+    def close(self) -> None:
+        """Terminate all active processes and release runner resources."""
+        ...
+
 
 class AdbTransport(Protocol):
     """Protocol for low-level ADB command execution transport."""
@@ -88,6 +92,10 @@ class AdbTransport(Protocol):
         cancellation_token: CancellationToken | None = None,
     ) -> Iterator[str]:
         """Stream output lines of an ADB command across the transport."""
+        ...
+
+    def close(self) -> None:
+        """Close transport and terminate underlying process resources."""
         ...
 
 
@@ -120,4 +128,8 @@ class AdbClient(Protocol):
         cancellation_token: CancellationToken | None = None,
     ) -> Iterator[str]:
         """Stream an ADB command's output lines against the target device."""
+        ...
+
+    def close(self) -> None:
+        """Close ADB client and associated transport/processes."""
         ...

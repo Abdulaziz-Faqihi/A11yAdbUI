@@ -80,3 +80,8 @@ class SubprocessAdbTransport(AdbTransport):
             args=args,
             cancellation_token=cancellation_token,
         )
+
+    def close(self) -> None:
+        """Close transport and terminate runner resources."""
+        if hasattr(self.process_runner, "close"):
+            self.process_runner.close()

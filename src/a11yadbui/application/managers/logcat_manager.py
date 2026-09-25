@@ -241,20 +241,32 @@ class LogcatManager:
         worker.run_async()
         return OperationResult(success=True, data=op.id)
 
-    def stop_logcat(self, serial: str | None = None) -> OperationResult:
-        """Stop active logcat streaming by cancelling its operation."""
+    def stop_logcat(self, serial: str | None = None, timeout: float = 2.0) -> OperationResult:
+        """Stop active logcat streaming by cancelling its operation and joining worker."""
+        worker_to_join: OperationWorker | None = None
         with self._lock:
             if serial and self._current_serial != serial:
                 return OperationResult(success=True)
 
             op_id = self._active_operation_id
+            worker_to_join = self._active_worker
             if op_id:
                 self.operation_manager.request_cancellation(op_id)
             self._active_operation_id = None
             self._active_worker = None
             self._current_serial = None
 
+        if worker_to_join is not None:
+            try:
+                worker_to_join.join(timeout=timeout)
+            except Exception:
+                pass
+
         return OperationResult(success=True)
+
+    def shutdown(self, timeout: float = 2.0) -> None:
+        """Gracefully terminate logcat streaming and worker thread."""
+        self.stop_logcat(timeout=timeout)
 
     def clear_device_buffer(self, serial: str) -> OperationResult:
         """Clear the device-side ring buffer using 'adb logcat -c'."""

@@ -349,3 +349,12 @@ class ScreenManager:
                 target_device=serial,
             )
             self.adb_client.execute_command(cmd_kill, target_device=serial)
+
+    def shutdown(self) -> None:
+        """Gracefully terminate any active screen recording sessions."""
+        for serial in list(self._active_recordings.keys()):
+            try:
+                self.stop_screen_recording(serial)
+            except Exception:
+                pass
+        self._active_recordings.clear()

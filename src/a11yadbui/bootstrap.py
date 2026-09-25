@@ -1,7 +1,9 @@
 """Application bootstrap and composition root."""
 
+import os
 import sys
-from dataclasses import dataclass
+import threading
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Sequence
 
@@ -43,8 +45,56 @@ class AppContext:
     logcat_manager: LogcatManager
     settings_manager: SettingsManager
     adb_client: AdbClient
+    process_runner: ProcessRunner
     main_window: MainWindow
     qapp: QApplication
+    _is_shutdown: bool = False
+    _shutdown_lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def shutdown(self, timeout: float = 3.0) -> None:
+        """Gracefully shut down all application services, active operations, and processes."""
+        with self._shutdown_lock:
+            if self._is_shutdown:
+                return
+            self._is_shutdown = True
+
+        # 1. Stop background device monitoring
+        try:
+            self.device_monitor.stop(timeout=1.0)
+        except Exception:
+            pass
+
+        # 2. Stop streaming logcat operations and join worker
+        try:
+            self.logcat_manager.shutdown(timeout=1.0)
+        except Exception:
+            pass
+
+        # 3. Cancel all active operations and join running workers
+        try:
+            self.operation_manager.shutdown(timeout=1.0)
+        except Exception:
+            pass
+
+        # 4. Stop any active screen recordings
+        try:
+            self.screen_manager.shutdown()
+        except Exception:
+            pass
+
+        # 5. Close ADB client and transport
+        try:
+            if hasattr(self.adb_client, "close"):
+                self.adb_client.close()
+        except Exception:
+            pass
+
+        # 6. Terminate any remaining child processes owned by ProcessRunner
+        try:
+            if hasattr(self.process_runner, "close"):
+                self.process_runner.close()
+        except Exception:
+            pass
 
 
 def create_app(
@@ -140,7 +190,7 @@ def create_app(
         event_bus=event_bus,
     )
 
-    return AppContext(
+    context = AppContext(
         state=state,
         event_bus=event_bus,
         device_manager=device_manager,
@@ -152,15 +202,33 @@ def create_app(
         logcat_manager=logcat_manager,
         settings_manager=settings_manager,
         adb_client=adb_client,
+        process_runner=process_runner,
         main_window=main_window,
         qapp=qapp,
     )
+
+    # Wire graceful shutdown callback to main window
+    main_window.set_shutdown_callback(context.shutdown)
+
+    return context
 
 
 def bootstrap(args: Sequence[str] | None = None) -> int:
     """Bootstrap and start the graphical application."""
     context = create_app(args)
     context.device_monitor.start()
-    context.qapp.aboutToQuit.connect(context.device_monitor.stop)
+    context.qapp.aboutToQuit.connect(context.shutdown)
     context.main_window.show()
+
+    # Support non-interactive smoke testing and controlled lifecycle validation
+    exit_after = os.environ.get("A11YADBUI_EXIT_AFTER_MS")
+    if exit_after is not None:
+        try:
+            delay_ms = int(exit_after)
+            from PySide6.QtCore import QTimer
+
+            QTimer.singleShot(delay_ms, context.qapp.quit)
+        except ValueError:
+            pass
+
     return int(context.qapp.exec())

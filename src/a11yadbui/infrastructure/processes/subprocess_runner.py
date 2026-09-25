@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -14,8 +15,70 @@ class SubprocessProcessRunner(ProcessRunner):
     """Executes external processes using Python's subprocess module.
 
     Ensures no shell=True is used, suppresses console popups on Windows,
-    and supports timeouts and cooperative cancellation with process termination.
+    tracks running child processes for deterministic cleanup, supports timeouts,
+    cooperative cancellation with process termination, and scoped process-tree
+    cleanup on Windows.
     """
+
+    def __init__(self) -> None:
+        self._active_processes: set[subprocess.Popen[Any]] = set()
+        self._lock = threading.Lock()
+
+    @property
+    def active_process_count(self) -> int:
+        """Return the count of actively running child processes."""
+        with self._lock:
+            return len(self._active_processes)
+
+    @staticmethod
+    def _terminate_process(process: subprocess.Popen[Any], timeout: float = 1.0) -> None:
+        """Terminate a process safely, using process-tree termination on Windows if needed."""
+        if process.poll() is not None:
+            return
+
+        try:
+            if sys.platform == "win32":
+                # Attempt direct kill first
+                try:
+                    process.kill()
+                except Exception:
+                    pass
+                # Check if still running; if so, terminate process tree via taskkill /F /T /PID
+                try:
+                    process.wait(timeout=0.2)
+                except (subprocess.TimeoutExpired, Exception):
+                    if process.poll() is None:
+                        try:
+                            subprocess.run(
+                                ["taskkill", "/F", "/T", "/PID", str(process.pid)],
+                                capture_output=True,
+                                creationflags=subprocess.CREATE_NO_WINDOW,
+                                timeout=timeout,
+                            )
+                        except Exception:
+                            pass
+            else:
+                process.kill()
+
+            try:
+                process.wait(timeout=timeout)
+            except Exception:
+                pass
+        except Exception:
+            pass
+
+    def terminate_all(self, timeout: float = 1.0) -> None:
+        """Terminate all currently active processes spawned by this runner."""
+        with self._lock:
+            active = list(self._active_processes)
+        for proc in active:
+            self._terminate_process(proc, timeout=timeout)
+        with self._lock:
+            self._active_processes.clear()
+
+    def close(self) -> None:
+        """Terminate all active processes and release runner resources."""
+        self.terminate_all()
 
     def run(
         self,
@@ -68,13 +131,13 @@ class SubprocessProcessRunner(ProcessRunner):
                 stdout_bytes=b"",
             )
 
+        with self._lock:
+            self._active_processes.add(process)
+
         if cancellation_token:
 
             def _kill_on_cancel() -> None:
-                try:
-                    process.kill()
-                except Exception:
-                    pass
+                self._terminate_process(process)
 
             cancellation_token.add_callback(_kill_on_cancel)
 
@@ -119,7 +182,7 @@ class SubprocessProcessRunner(ProcessRunner):
                 stderr=str(raw_stderr or ""),
             )
         except subprocess.TimeoutExpired:
-            process.kill()
+            self._terminate_process(process)
             t_stdout, t_stderr = process.communicate()
             t_stderr_str = (
                 t_stderr.decode("utf-8", errors="replace")
@@ -138,6 +201,9 @@ class SubprocessProcessRunner(ProcessRunner):
                 stdout=str(t_stdout or ""),
                 stderr=f"Process timed out after {timeout} seconds. {t_stderr_str}".strip(),
             )
+        finally:
+            with self._lock:
+                self._active_processes.discard(process)
 
     def stream(
         self,
@@ -169,13 +235,13 @@ class SubprocessProcessRunner(ProcessRunner):
         except OSError:
             return
 
+        with self._lock:
+            self._active_processes.add(process)
+
         if cancellation_token:
 
             def _kill_on_cancel() -> None:
-                try:
-                    process.kill()
-                except Exception:
-                    pass
+                self._terminate_process(process)
 
             cancellation_token.add_callback(_kill_on_cancel)
 
@@ -187,10 +253,7 @@ class SubprocessProcessRunner(ProcessRunner):
                     yield line
         finally:
             try:
-                process.kill()
-            except Exception:
-                pass
-            try:
-                process.wait(timeout=1.0)
-            except Exception:
-                pass
+                self._terminate_process(process, timeout=1.0)
+            finally:
+                with self._lock:
+                    self._active_processes.discard(process)

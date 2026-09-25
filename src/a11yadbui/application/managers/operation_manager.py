@@ -29,6 +29,7 @@ class OperationManager:
         self._lock = threading.RLock()
         self._operations: dict[str, Operation] = {}
         self._tokens: dict[str, CancellationToken] = {}
+        self._active_workers: dict[str, Any] = {}
 
     def create_operation(
         self,
@@ -191,3 +192,46 @@ class OperationManager:
                 self.state.active_operations.remove(operation)
 
         self.event_bus.publish(OperationCancelledEvent(operation_id=operation_id))
+
+    def register_worker(self, operation_id: str, worker: Any) -> None:
+        """Register an active worker thread executing an operation."""
+        with self._lock:
+            self._active_workers[operation_id] = worker
+
+    def unregister_worker(self, operation_id: str) -> None:
+        """Unregister a finished worker thread."""
+        with self._lock:
+            self._active_workers.pop(operation_id, None)
+
+    def cancel_all_operations(self) -> None:
+        """Request cancellation for all currently pending or running operations."""
+        tokens_to_cancel: list[CancellationToken] = []
+        with self._lock:
+            for op_id, op in list(self._operations.items()):
+                if op.status in (OperationStatus.PENDING, OperationStatus.RUNNING):
+                    if op.request_cancellation():
+                        tok = self._tokens.get(op_id)
+                        if tok:
+                            tokens_to_cancel.append(tok)
+
+        for tok in tokens_to_cancel:
+            tok.cancel()
+
+    def shutdown(self, timeout: float = 2.0) -> None:
+        """Gracefully shut down all operations and join running worker threads."""
+        self.cancel_all_operations()
+
+        with self._lock:
+            workers = list(self._active_workers.values())
+
+        if workers:
+            per_worker_timeout = max(0.1, timeout / len(workers))
+            for worker in workers:
+                try:
+                    if hasattr(worker, "join"):
+                        worker.join(timeout=per_worker_timeout)
+                except Exception:
+                    pass
+
+        with self._lock:
+            self._active_workers.clear()

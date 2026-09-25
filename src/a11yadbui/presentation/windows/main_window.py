@@ -1,6 +1,7 @@
-"""Main application window for A11yAdbUI."""
+from collections.abc import Callable
 
 from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QMainWindow, QStatusBar, QTabWidget, QWidget
 
 from a11yadbui.application.managers.command_manager import CommandManager
@@ -52,6 +53,7 @@ class MainWindow(QMainWindow):
         logcat_manager: LogcatManager | None = None,
         settings_manager: SettingsManager | None = None,
         event_bus: EventBus | None = None,
+        shutdown_callback: Callable[[], None] | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -63,6 +65,7 @@ class MainWindow(QMainWindow):
         self.logcat_manager = logcat_manager
         self.settings_manager = settings_manager
         self.event_bus = event_bus
+        self._shutdown_callback = shutdown_callback
 
         self.setWindowTitle("A11yAdbUI")
         self.resize(900, 600)
@@ -207,3 +210,16 @@ class MainWindow(QMainWindow):
 
     def _on_operation_cancelled(self, op_id: str) -> None:
         self.status_bar.showMessage("Operation cancelled.")
+
+    def set_shutdown_callback(self, callback: Callable[[], None] | None) -> None:
+        """Set or update the shutdown callback invoked on window closure."""
+        self._shutdown_callback = callback
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        """Handle window close event by invoking graceful application shutdown."""
+        if self._shutdown_callback is not None:
+            try:
+                self._shutdown_callback()
+            except Exception:
+                pass
+        super().closeEvent(event)

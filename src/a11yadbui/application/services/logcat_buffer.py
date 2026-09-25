@@ -43,6 +43,10 @@ class LogcatBuffer:
         with self._lock:
             return len(self._buffer)
 
+    def __len__(self) -> int:
+        """Return the current number of stored entries."""
+        return self.count()
+
     def get_all(self) -> list[LogEntry]:
         """Return a snapshot list of all entries currently in the buffer."""
         with self._lock:

@@ -134,3 +134,8 @@ class StandardAdbClient(AdbClient):
             model=model,
             connection_type=connection_type,
         )
+
+    def close(self) -> None:
+        """Close ADB client and underlying transport/processes."""
+        if hasattr(self.transport, "close"):
+            self.transport.close()

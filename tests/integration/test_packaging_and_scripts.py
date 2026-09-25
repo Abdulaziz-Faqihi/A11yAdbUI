@@ -86,12 +86,32 @@ def test_default_settings_path_resolution() -> None:
         assert "settings.json" == config_path.name
 
 
+def _cleanly_terminate(proc: subprocess.Popen[str] | subprocess.Popen[bytes]) -> None:
+    """Ensure process and any spawned child tree are cleanly terminated."""
+    if proc.poll() is not None:
+        return
+    try:
+        if sys.platform == "win32":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                capture_output=True,
+                creationflags=subprocess.CREATE_NO_WINDOW,
+                timeout=3.0,
+            )
+        else:
+            proc.kill()
+        proc.wait(timeout=2.0)
+    except Exception:
+        pass
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows batch script test")
 def test_run_script_executes_successfully_in_offscreen_mode() -> None:
     """run.bat must find a11yadbui from src layout and launch without module import error."""
     repo_root = Path(__file__).resolve().parents[2]
     env = os.environ.copy()
     env["QT_QPA_PLATFORM"] = "offscreen"
+    env["A11YADBUI_EXIT_AFTER_MS"] = "1500"
 
     proc = subprocess.Popen(
         ["cmd.exe", "/c", str(repo_root / "scripts" / "run.bat")],
@@ -102,14 +122,16 @@ def test_run_script_executes_successfully_in_offscreen_mode() -> None:
         text=True,
     )
     try:
-        proc.wait(timeout=2.0)
-        assert proc.returncode == 0
+        stdout, stderr = proc.communicate(timeout=10.0)
+        assert proc.returncode == 0, (
+            f"run.bat failed with code {proc.returncode}.\nSTDOUT: {stdout}\nSTDERR: {stderr}"
+        )
+        assert "ModuleNotFoundError" not in stderr
     except subprocess.TimeoutExpired:
-        proc.terminate()
-        try:
-            proc.wait(timeout=3.0)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        _cleanly_terminate(proc)
+        pytest.fail("run.bat timed out after 10.0 seconds (hang during startup or event loop)")
+    finally:
+        _cleanly_terminate(proc)
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows batch script test")
@@ -132,22 +154,26 @@ def test_frozen_executable_launch() -> None:
 
     env = os.environ.copy()
     env["QT_QPA_PLATFORM"] = "offscreen"
+    env["A11YADBUI_EXIT_AFTER_MS"] = "1500"
 
     proc = subprocess.Popen(
         [str(exe_path)],
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
+        text=True,
     )
     try:
-        returncode = proc.wait(timeout=2.0)
-        assert returncode == 0, f"Executable failed immediately with exit code {returncode}"
+        stdout, stderr = proc.communicate(timeout=15.0)
+        assert proc.returncode == 0, (
+            f"Frozen executable failed with code {proc.returncode}.\n"
+            f"STDOUT: {stdout}\nSTDERR: {stderr}"
+        )
     except subprocess.TimeoutExpired:
-        proc.terminate()
-        try:
-            proc.wait(timeout=3.0)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        _cleanly_terminate(proc)
+        pytest.fail("A11yAdbUI.exe timed out after 15.0 seconds (application hung)")
+    finally:
+        _cleanly_terminate(proc)
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows batch script test")
