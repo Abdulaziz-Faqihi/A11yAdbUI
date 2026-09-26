@@ -65,7 +65,7 @@ def test_app_settings_from_dict_with_invalid_values() -> None:
     corrupted = {
         "adb_provider": "invalid_provider",
         "custom_adb_path": 12345,  # wrong type
-        "language": "fr",  # unsupported language
+        "language": 12345,  # invalid type
         "theme": "neon_blue",  # invalid theme
         "confirm_destructive_actions": "not_a_bool",
         "logcat_buffer_size": -500,  # below minimum

@@ -17,10 +17,12 @@ from a11yadbui.application.managers.package_manager import PackageManager
 from a11yadbui.application.managers.screen_manager import ScreenManager
 from a11yadbui.application.managers.settings_manager import SettingsManager
 from a11yadbui.application.services.device_monitor import DeviceMonitor
+from a11yadbui.application.services.language_service import LanguageService
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.interfaces.adb import AdbClient, ProcessRunner
 from a11yadbui.core.interfaces.adb_resolver import AdbResolver
 from a11yadbui.core.interfaces.settings_repository import SettingsRepository
+from a11yadbui.core.models.settings import AppSettings
 from a11yadbui.core.state.application_state import ApplicationState
 from a11yadbui.infrastructure.adb.adb_client import StandardAdbClient
 from a11yadbui.infrastructure.adb.adb_resolver import DefaultAdbResolver
@@ -45,6 +47,7 @@ class AppContext:
     command_manager: CommandManager
     logcat_manager: LogcatManager
     settings_manager: SettingsManager
+    language_service: LanguageService
     adb_client: AdbClient
     process_runner: ProcessRunner
     main_window: MainWindow
@@ -127,6 +130,7 @@ def create_app(
         adb_client = StandardAdbClient(transport)
 
     # 3. Initialize Application Managers & Services
+    language_service = LanguageService()
     settings_manager = SettingsManager(
         repository=settings_repository,
         adb_resolver=adb_resolver,
@@ -134,6 +138,30 @@ def create_app(
         event_bus=event_bus,
         state=state,
     )
+
+    # Reconcile saved language setting against discovered installed languages
+    available_languages = language_service.discover_languages()
+    current_settings = settings_manager.get_settings()
+    effective_lang = language_service.resolve_effective_language(
+        current_settings.language, available_languages
+    )
+    if effective_lang.code != current_settings.language:
+        reconciled = AppSettings(
+            adb_provider=current_settings.adb_provider,
+            custom_adb_path=current_settings.custom_adb_path,
+            language=effective_lang.code,
+            theme=current_settings.theme,
+            default_save_directory=current_settings.default_save_directory,
+            screenshot_save_directory=current_settings.screenshot_save_directory,
+            recording_save_directory=current_settings.recording_save_directory,
+            confirm_destructive_actions=current_settings.confirm_destructive_actions,
+            enable_detailed_accessible_descriptions=(
+                current_settings.enable_detailed_accessible_descriptions
+            ),
+            logcat_buffer_capacity=current_settings.logcat_buffer_capacity,
+        )
+        settings_manager.save_settings(reconciled)
+
     device_manager = DeviceManager(
         adb_client=adb_client,
         event_bus=event_bus,
@@ -189,6 +217,7 @@ def create_app(
         command_manager=command_manager,
         logcat_manager=logcat_manager,
         settings_manager=settings_manager,
+        language_service=language_service,
         event_bus=event_bus,
     )
 
@@ -203,6 +232,7 @@ def create_app(
         command_manager=command_manager,
         logcat_manager=logcat_manager,
         settings_manager=settings_manager,
+        language_service=language_service,
         adb_client=adb_client,
         process_runner=process_runner,
         main_window=main_window,

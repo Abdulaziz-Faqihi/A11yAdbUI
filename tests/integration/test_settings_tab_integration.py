@@ -277,3 +277,65 @@ def test_bootstrap_composition_root_with_settings(tmp_path: Path) -> None:
     assert context.main_window.settings_tab is not None
     assert context.main_window.settings_tab.settings_manager is context.settings_manager
     assert context.state.settings["language"] == "en"
+
+
+def test_settings_tab_dynamic_languages_populating(tmp_path: Path) -> None:
+    """SettingsTab language combo box dynamically discovers and lists all installed languages."""
+    from a11yadbui.application.services.language_service import LanguageService
+
+    lang_dir = tmp_path / "languages"
+    lang_dir.mkdir()
+    for code, name, native in [
+        ("en", "English", "English"),
+        ("ar", "Arabic", "العربية"),
+        ("fr", "French", "Français"),
+    ]:
+        pkg = lang_dir / code
+        pkg.mkdir()
+        (pkg / "language.json").write_text(
+            f'{{"code": "{code}", "name": "{name}", "native_name": "{native}"}}',
+            encoding="utf-8",
+        )
+
+    _get_qapp()
+    repo = JsonSettingsRepository(file_path=tmp_path / "settings.json")
+    manager = SettingsManager(
+        repository=repo,
+        adb_resolver=FakeAdbResolver(),
+        process_runner=FakeProcessRunner(),
+        event_bus=EventBus(),
+        state=ApplicationState(),
+    )
+    lang_service = LanguageService(languages_dir=lang_dir)
+    tab = SettingsTab(settings_manager=manager, language_service=lang_service)
+
+    # Verify all 3 discovered languages are in combo box
+    combo_data = [tab.language_combo.itemData(i) for i in range(tab.language_combo.count())]
+    assert "ar" in combo_data
+    assert "en" in combo_data
+    assert "fr" in combo_data
+
+    # Select French and save
+    fr_idx = tab.language_combo.findData("fr")
+    assert fr_idx >= 0
+    tab.language_combo.setCurrentIndex(fr_idx)
+    tab.save_btn.click()
+
+    assert manager.get_settings().language == "fr"
+
+
+def test_bootstrap_reconciles_missing_language(tmp_path: Path) -> None:
+    """If saved language no longer exists on disk, bootstrap reconciles and falls back to en."""
+    _get_qapp()
+    repo = JsonSettingsRepository(file_path=tmp_path / "settings.json")
+    # Save nonexistent language "xyz"
+    repo.save(AppSettings(language="xyz"))
+
+    context = create_app(
+        adb_client=FakeAdbClient(),
+        settings_repository=repo,
+    )
+
+    # Saved language "xyz" was reconciled to installed fallback "en"
+    assert context.settings_manager.get_settings().language == "en"
+    assert context.state.settings["language"] == "en"

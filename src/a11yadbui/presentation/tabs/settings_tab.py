@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from a11yadbui.application.managers.settings_manager import SettingsManager
+from a11yadbui.application.services.language_service import LanguageService
 from a11yadbui.core.enums.settings_enums import AdbProviderType, ThemeMode
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.settings import AppSettings
@@ -42,12 +43,16 @@ class SettingsTab(QWidget):
     def __init__(
         self,
         settings_manager: SettingsManager | None = None,
+        language_service: LanguageService | None = None,
         event_bus: EventBus | None = None,
         enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.settings_manager = settings_manager
+        self.language_service = (
+            language_service if language_service is not None else LanguageService()
+        )
         self.event_bus = event_bus
 
         if enable_detailed_descriptions is not None:
@@ -129,11 +134,10 @@ class SettingsTab(QWidget):
 
         # Language row
         lang_layout = QHBoxLayout()
-        self.lang_label = QLabel("&Language:", prefs_group)
+        self.lang_label = QLabel("&Language (requires restart):", prefs_group)
         self.language_combo = QComboBox(prefs_group)
-        self.language_combo.setAccessibleName("Application Language")
-        self.language_combo.addItem("English", "en")
-        self.language_combo.addItem("العربية (Arabic)", "ar")
+        self.language_combo.setAccessibleName("Application Language, requires restart")
+        self._populate_language_combo()
         self.lang_label.setBuddy(self.language_combo)
         lang_layout.addWidget(self.lang_label)
         lang_layout.addWidget(self.language_combo)
@@ -270,6 +274,13 @@ class SettingsTab(QWidget):
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
         self._update_provider_fields_state()
 
+    def _populate_language_combo(self) -> None:
+        """Populate language combo box dynamically from discovered language packages."""
+        self.language_combo.clear()
+        languages = self.language_service.discover_languages()
+        for lang in languages:
+            self.language_combo.addItem(lang.display_name, lang.code)
+
     def apply_detailed_descriptions(self, enabled: bool) -> None:
         """Apply or clear detailed accessible descriptions for SettingsTab controls."""
         self._enable_detailed_descriptions = enabled
@@ -283,6 +294,10 @@ class SettingsTab(QWidget):
             self.custom_path_edit: "Full path to the custom adb.exe or adb binary on disk.",
             self.browse_adb_btn: "Open file dialog to locate custom ADB binary.",
             self.test_adb_btn: "Verify the selected ADB executable by checking its version.",
+            self.language_combo: (
+                "Select application user interface language. "
+                "Changing language requires application restart to take effect."
+            ),
             self.browse_screenshot_btn: "Select folder for saved screenshots.",
             self.browse_recording_btn: "Select folder for saved screen recordings.",
             self.browse_save_dir_btn: "Select default general folder for application files.",
@@ -332,6 +347,8 @@ class SettingsTab(QWidget):
         idx = self.language_combo.findData(settings.language)
         if idx >= 0:
             self.language_combo.setCurrentIndex(idx)
+        elif self.language_combo.count() > 0:
+            self.language_combo.setCurrentIndex(0)
 
         # Theme
         theme_idx = self.theme_combo.findData(settings.theme.value)

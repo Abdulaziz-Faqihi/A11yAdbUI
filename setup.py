@@ -25,7 +25,9 @@ try:
             "ruff",
             "mypy",
         ],
-        "include_files": [],
+        "include_files": [
+            ("languages", "languages"),
+        ],
     }
 
     executables = [

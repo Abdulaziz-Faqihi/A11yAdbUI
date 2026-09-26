@@ -144,8 +144,9 @@ class AppSettings:
         except (ValueError, TypeError):
             capacity = 10000
 
-        language = str(data.get("language", "en")).strip()
-        if language not in {"en", "ar"}:
+        raw_lang = data.get("language")
+        language = str(raw_lang).strip().lower() if isinstance(raw_lang, str) else "en"
+        if not language:
             language = "en"
 
         raw_save_dir = (

@@ -11,6 +11,7 @@ from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.package_manager import PackageManager
 from a11yadbui.application.managers.screen_manager import ScreenManager
 from a11yadbui.application.managers.settings_manager import SettingsManager
+from a11yadbui.application.services.language_service import LanguageService
 from a11yadbui.core.events.event import (
     CurrentDeviceChangedEvent,
     OperationCancelledEvent,
@@ -57,6 +58,7 @@ class MainWindow(QMainWindow):
         command_manager: CommandManager | None = None,
         logcat_manager: LogcatManager | None = None,
         settings_manager: SettingsManager | None = None,
+        language_service: LanguageService | None = None,
         event_bus: EventBus | None = None,
         shutdown_callback: Callable[[], None] | None = None,
         enable_detailed_descriptions: bool | None = None,
@@ -70,6 +72,7 @@ class MainWindow(QMainWindow):
         self.command_manager = command_manager
         self.logcat_manager = logcat_manager
         self.settings_manager = settings_manager
+        self.language_service = language_service
         self.event_bus = event_bus
         self._shutdown_callback = shutdown_callback
 
@@ -145,6 +148,7 @@ class MainWindow(QMainWindow):
         )
         self.settings_tab = SettingsTab(
             settings_manager=self.settings_manager,
+            language_service=self.language_service,
             event_bus=self.event_bus,
             enable_detailed_descriptions=self._enable_detailed_descriptions,
             parent=self,
