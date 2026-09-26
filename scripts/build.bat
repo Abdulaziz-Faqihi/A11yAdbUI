@@ -43,6 +43,18 @@ if errorlevel 1 (
     )
 )
 
+:: Verify source language packages exist
+if not exist "%REPO_ROOT%\languages\en\language.json" (
+    echo [ERROR] Required language file missing: languages\en\language.json
+    popd
+    exit /b 1
+)
+if not exist "%REPO_ROOT%\languages\ar\language.json" (
+    echo [ERROR] Required language file missing: languages\ar\language.json
+    popd
+    exit /b 1
+)
+
 :: Check if A11yAdbUI.exe is currently running and locking previous build output
 tasklist /FI "IMAGENAME eq A11yAdbUI.exe" 2>nul | find /I "A11yAdbUI.exe" >nul 2>&1
 if not errorlevel 1 (
@@ -81,9 +93,71 @@ if not exist "%REPO_ROOT%\dist\A11yAdbUI\A11yAdbUI.exe" (
     exit /b 1
 )
 
+:: Ensure languages directory is prepared in the distribution folder
+if not exist "%REPO_ROOT%\dist\A11yAdbUI\languages\en\language.json" (
+    echo [INFO] Copying languages directory to distribution output ...
+    xcopy /E /I /Y "%REPO_ROOT%\languages" "%REPO_ROOT%\dist\A11yAdbUI\languages" >nul
+)
+
+if not exist "%REPO_ROOT%\dist\A11yAdbUI\languages\en\language.json" (
+    echo [ERROR] Distribution missing required language files: dist\A11yAdbUI\languages\en\language.json
+    popd
+    exit /b 1
+)
+if not exist "%REPO_ROOT%\dist\A11yAdbUI\languages\ar\language.json" (
+    echo [ERROR] Distribution missing required language files: dist\A11yAdbUI\languages\ar\language.json
+    popd
+    exit /b 1
+)
+
 echo ========================================================
-echo Build succeeded!
-echo Executable located at: dist\A11yAdbUI\A11yAdbUI.exe
+echo Standalone distribution prepared successfully.
+echo Output directory: dist\A11yAdbUI
+echo ========================================================
+:: Locate Inno Setup compiler (ISCC.exe)
+set "ISCC_EXE="
+if exist "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" set "ISCC_EXE=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
+if not defined ISCC_EXE if exist "%ProgramFiles%\Inno Setup 6\ISCC.exe" set "ISCC_EXE=%ProgramFiles%\Inno Setup 6\ISCC.exe"
+if not defined ISCC_EXE if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" set "ISCC_EXE=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
+if not defined ISCC_EXE (
+    for /f "delims=" %%i in ('where iscc.exe 2^>nul') do set "ISCC_EXE=%%i"
+)
+
+if not defined ISCC_EXE (
+    echo [ERROR] Inno Setup compiler ISCC.exe not found.
+    echo Please install Inno Setup 6 or add ISCC.exe to system PATH.
+    popd
+    exit /b 1
+)
+
+echo ========================================================
+echo Compiling Inno Setup installer with:
+echo "%ISCC_EXE%"
+echo ========================================================
+
+if not exist "%REPO_ROOT%\installer\A11yAdbUI.iss" (
+    echo [ERROR] Inno Setup script not found at: installer\A11yAdbUI.iss
+    popd
+    exit /b 1
+)
+
+"%ISCC_EXE%" "%REPO_ROOT%\installer\A11yAdbUI.iss"
+if errorlevel 1 (
+    echo [ERROR] Inno Setup installer compilation failed.
+    popd
+    exit /b 1
+)
+
+if not exist "%REPO_ROOT%\dist\installer\A11yAdbUI_Setup.exe" (
+    echo [ERROR] Installer compilation completed but output not found at: dist\installer\A11yAdbUI_Setup.exe
+    popd
+    exit /b 1
+)
+
+echo ========================================================
+echo Build and Installer compilation succeeded!
+echo Standalone App: dist\A11yAdbUI\A11yAdbUI.exe
+echo Installer Setup: dist\installer\A11yAdbUI_Setup.exe
 echo ========================================================
 
 popd

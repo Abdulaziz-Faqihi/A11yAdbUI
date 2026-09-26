@@ -1,0 +1,205 @@
+; Inno Setup Script for A11yAdbUI
+; Accessible Graphical User Interface for Android Debug Bridge (ADB)
+
+#define MyAppName "A11yAdbUI"
+#define MyAppVersion "0.1.0"
+#define MyAppPublisher "A11yAdbUI Contributors"
+#define MyAppURL "https://github.com/MesterPerfect/A11yAdbUI"
+#define MyAppExeName "A11yAdbUI.exe"
+#define SourceDistDir "..\dist\A11yAdbUI"
+
+[Setup]
+AppId={{C626A3B9-93C0-4F54-95C4-70EB846C7E20}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+AppPublisher={#MyAppPublisher}
+AppPublisherURL={#MyAppURL}
+AppSupportURL={#MyAppURL}
+AppUpdatesURL={#MyAppURL}
+DefaultDirName={autopf}\{#MyAppName}
+DefaultGroupName={#MyAppName}
+DisableProgramGroupPage=no
+OutputDir=..\dist\installer
+OutputBaseFilename=A11yAdbUI_Setup
+Compression=lzma2/max
+SolidCompression=yes
+ArchitecturesInstallIn64BitMode=x64compatible
+PrivilegesRequired=admin
+
+
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "ar"; MessagesFile: "compiler:Languages\Arabic.isl"
+
+[CustomMessages]
+en.OpenAppDir=Open Application Directory
+ar.OpenAppDir=فتح مجلد تثبيت التطبيق
+en.LaunchProgram=Launch A11yAdbUI
+ar.LaunchProgram=تشغيل A11yAdbUI
+en.VisitWebsite=Visit A11yAdbUI website
+ar.VisitWebsite=زيارة موقع A11yAdbUI
+en.RemoveSettings=Remove A11yAdbUI settings and user data
+ar.RemoveSettings=إزالة إعدادات وبيانات مستخدم A11yAdbUI
+en.ConfirmUninstallPrompt=Are you sure you want to completely remove A11yAdbUI and all of its components?
+ar.ConfirmUninstallPrompt=هل أنت متأكد من رغبتك في إزالة A11yAdbUI وكافة مكوناته بالكامل؟
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+
+[Files]
+Source: "{#SourceDistDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\{cm:OpenAppDir}"; Filename: "{app}"
+Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram}"; Flags: postinstall nowait skipifsilent unchecked
+Filename: "{#MyAppURL}"; Description: "{cm:VisitWebsite}"; Flags: postinstall shellexec skipifsilent unchecked
+
+[Code]
+var
+  ShouldRemoveSettings: Boolean;
+
+procedure PersistSelectedLanguage(LangCode: String);
+var
+  ConfigDir, ConfigFile: String;
+  Lines: TArrayOfString;
+  I: Integer;
+  Found: Boolean;
+  Content: String;
+begin
+  ConfigDir := ExpandConstant('{userappdata}\tecwindow\a11yAdbUI\config');
+  ConfigFile := ConfigDir + '\settings.json';
+
+  if not ForceDirectories(ConfigDir) then
+    Exit;
+
+  if FileExists(ConfigFile) then
+  begin
+    if LoadStringsFromFile(ConfigFile, Lines) then
+    begin
+      Found := False;
+      for I := 0 to GetArrayLength(Lines) - 1 do
+      begin
+        if Pos('"language"', Lines[I]) > 0 then
+        begin
+          Lines[I] := '  "language": "' + LangCode + '",';
+          Found := True;
+          Break;
+        end;
+      end;
+      if Found then
+      begin
+        SaveStringsToFile(ConfigFile, Lines, False);
+        Exit;
+      end;
+    end;
+  end;
+
+  Content := '{' + #13#10 +
+             '  "language": "' + LangCode + '"' + #13#10 +
+             '}';
+  SaveStringToFile(ConfigFile, Content, False);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+  begin
+    PersistSelectedLanguage(ActiveLanguage);
+  end;
+end;
+
+function InitializeUninstall(): Boolean;
+var
+  ConfirmForm: TSetupForm;
+  PromptLabel: TLabel;
+  RemoveSettingsCheck: TNewCheckBox;
+  YesBtn, NoBtn: TNewButton;
+  ResultCode: Integer;
+begin
+  ShouldRemoveSettings := False;
+
+  ConfirmForm := CreateCustomForm(ScaleX(440), ScaleY(180), False, True);
+  try
+    ConfirmForm.Caption := SetupMessage(msgUninstallAppTitle);
+    ConfirmForm.Position := poScreenCenter;
+
+    PromptLabel := TLabel.Create(ConfirmForm);
+    PromptLabel.Parent := ConfirmForm;
+    PromptLabel.Left := ScaleX(20);
+    PromptLabel.Top := ScaleY(20);
+    PromptLabel.Width := ScaleX(400);
+    PromptLabel.Height := ScaleY(50);
+    PromptLabel.AutoSize := False;
+    PromptLabel.WordWrap := True;
+    PromptLabel.Caption := CustomMessage('ConfirmUninstallPrompt');
+
+    RemoveSettingsCheck := TNewCheckBox.Create(ConfirmForm);
+    RemoveSettingsCheck.Parent := ConfirmForm;
+    RemoveSettingsCheck.Left := ScaleX(20);
+    RemoveSettingsCheck.Top := ScaleY(85);
+    RemoveSettingsCheck.Width := ScaleX(400);
+    RemoveSettingsCheck.Height := ScaleY(24);
+    RemoveSettingsCheck.Caption := CustomMessage('RemoveSettings');
+    RemoveSettingsCheck.Checked := False;
+
+    YesBtn := TNewButton.Create(ConfirmForm);
+    YesBtn.Parent := ConfirmForm;
+    YesBtn.Left := ScaleX(240);
+    YesBtn.Top := ScaleY(130);
+    YesBtn.Width := ScaleX(85);
+    YesBtn.Height := ScaleY(30);
+    YesBtn.Caption := SetupMessage(msgButtonYes);
+    YesBtn.ModalResult := mrOk;
+    YesBtn.Default := True;
+
+    NoBtn := TNewButton.Create(ConfirmForm);
+    NoBtn.Parent := ConfirmForm;
+    NoBtn.Left := ScaleX(335);
+    NoBtn.Top := ScaleY(130);
+    NoBtn.Width := ScaleX(85);
+    NoBtn.Height := ScaleY(30);
+    NoBtn.Caption := SetupMessage(msgButtonNo);
+    NoBtn.ModalResult := mrCancel;
+    NoBtn.Cancel := True;
+
+    ResultCode := ConfirmForm.ShowModal;
+    if ResultCode = mrOk then
+    begin
+      ShouldRemoveSettings := RemoveSettingsCheck.Checked;
+      Result := True;
+    end
+    else
+    begin
+      Result := False;
+    end;
+  finally
+    ConfirmForm.Free;
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  AppDataDir, ParentDir: String;
+begin
+  if CurUninstallStep = usPostUninstall then
+  begin
+    if ShouldRemoveSettings then
+    begin
+      AppDataDir := ExpandConstant('{userappdata}\tecwindow\a11yAdbUI');
+      if DirExists(AppDataDir) then
+      begin
+        DelTree(AppDataDir, True, True, True);
+      end;
+      ParentDir := ExpandConstant('{userappdata}\tecwindow');
+      if DirExists(ParentDir) then
+      begin
+        RemoveDir(ParentDir);
+      end;
+    end;
+  end;
+end;
