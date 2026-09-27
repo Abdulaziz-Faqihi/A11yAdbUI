@@ -3,7 +3,9 @@
 
 #define MyAppName "A11yAdbUI"
 #define MyAppVersion "0.1.0"
-#define MyAppPublisher "A11yAdbUI Contributors"
+#define MyAppPublisher "tecwindow"
+#define MyAppCopyright "Copyright (C) 2026 tecwindow & A11yAdbUI Contributors"
+#define MyAppDescription "Accessible Graphical User Interface for Android Debug Bridge (ADB)"
 #define MyAppURL "https://github.com/MesterPerfect/A11yAdbUI"
 #define MyAppExeName "A11yAdbUI.exe"
 #define SourceDistDir "..\dist\A11yAdbUI"
@@ -13,19 +15,30 @@ AppId={{C626A3B9-93C0-4F54-95C4-70EB846C7E20}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
+AppCopyright={#MyAppCopyright}
 AppPublisherURL={#MyAppURL}
-AppSupportURL={#MyAppURL}
-AppUpdatesURL={#MyAppURL}
-DefaultDirName={autopf}\{#MyAppName}
-DefaultGroupName={#MyAppName}
+AppSupportURL={#MyAppURL}/issues
+AppUpdatesURL={#MyAppURL}/releases
+AppComments={#MyAppDescription}
+DefaultDirName={autopf}\tecwindow\{#MyAppName}
+DefaultGroupName=tecwindow\{#MyAppName}
 DisableProgramGroupPage=no
 OutputDir=..\dist\installer
 OutputBaseFilename=A11yAdbUI_Setup
 Compression=lzma2/max
 SolidCompression=yes
+WizardStyle=modern
+MinVersion=10.0.10240
+ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
 
+VersionInfoCompany={#MyAppPublisher}
+VersionInfoDescription={#MyAppDescription}
+VersionInfoProductName={#MyAppName}
+VersionInfoProductVersion={#MyAppVersion}
+VersionInfoVersion={#MyAppVersion}.0
+VersionInfoCopyright={#MyAppCopyright}
 
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
