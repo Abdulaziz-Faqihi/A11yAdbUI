@@ -1,0 +1,716 @@
+# English translations for A11yAdbUI.
+# Copyright (C) 2026 tecwindow & A11yAdbUI Contributors
+# This file is distributed under the same license as the A11yAdbUI project.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: A11yAdbUI 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/MesterPerfect/A11yAdbUI/issues\n"
+"POT-Creation-Date: 2026-09-28 19:43+0300\n"
+"PO-Revision-Date: 2026-09-28 19:43+0300\n"
+"Last-Translator: A11yAdbUI Contributors\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/a11yadbui/presentation/windows/main_window.py:171
+msgid "&Devices"
+msgstr "&Devices"
+
+#: src/a11yadbui/presentation/windows/main_window.py:172
+msgid "&Apps"
+msgstr "&Apps"
+
+#: src/a11yadbui/presentation/windows/main_window.py:173
+msgid "&Shell"
+msgstr "&Shell"
+
+#: src/a11yadbui/presentation/windows/main_window.py:174
+msgid "&Logcat"
+msgstr "&Logcat"
+
+#: src/a11yadbui/presentation/windows/main_window.py:175
+msgid "S&creen"
+msgstr "S&creen"
+
+#: src/a11yadbui/presentation/windows/main_window.py:176
+msgid "S&ettings"
+msgstr "S&ettings"
+
+#: src/a11yadbui/presentation/windows/main_window.py:177
+msgid "&About"
+msgstr "&About"
+
+#: src/a11yadbui/presentation/windows/main_window.py:182
+msgid "Status bar"
+msgstr "Status bar"
+
+#: src/a11yadbui/presentation/windows/main_window.py:184
+msgid "Ready"
+msgstr "Ready"
+
+#: src/a11yadbui/presentation/windows/main_window.py:190
+msgid "Main application window containing navigation tabs and device status."
+msgstr "Main application window containing navigation tabs and device status."
+
+#: src/a11yadbui/presentation/windows/main_window.py:191
+msgid "Use Left and Right arrow keys or Control Tab to switch between application sections."
+msgstr "Use Left and Right arrow keys or Control Tab to switch between application sections."
+
+#: src/a11yadbui/presentation/windows/main_window.py:195
+msgid "Displays current application and device status messages."
+msgstr "Displays current application and device status messages."
+
+#: src/a11yadbui/presentation/windows/main_window.py:246
+msgid "Ready - No active device"
+msgstr "Ready - No active device"
+
+#: src/a11yadbui/presentation/windows/main_window.py:248
+msgid "Active Device:"
+msgstr "Active Device:"
+
+#: src/a11yadbui/presentation/windows/main_window.py:251
+msgid "Operation in progress:"
+msgstr "Operation in progress:"
+
+#: src/a11yadbui/presentation/windows/main_window.py:259
+msgid "Progress:"
+msgstr "Progress:"
+
+#: src/a11yadbui/presentation/windows/main_window.py:265
+msgid "Operation completed successfully."
+msgstr "Operation completed successfully."
+
+#: src/a11yadbui/presentation/windows/main_window.py:268
+msgid "Operation failed:"
+msgstr "Operation failed:"
+
+#: src/a11yadbui/presentation/windows/main_window.py:271
+msgid "Operation cancelled."
+msgstr "Operation cancelled."
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:53
+msgid "About Tab"
+msgstr "About Tab"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:68
+msgid "Application Information"
+msgstr "Application Information"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:72
+msgid "Application &Metadata:"
+msgstr "Application &Metadata:"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:74
+msgid "Application Information Details"
+msgstr "Application Information Details"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:81
+msgid "&Copy Application Information"
+msgstr "&Copy Application Information"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:82
+msgid "Copy Application Information"
+msgstr "Copy Application Information"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:89
+msgid "ADB Information"
+msgstr "ADB Information"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:93
+msgid "ADB &Environment Details:"
+msgstr "ADB &Environment Details:"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:95
+msgid "ADB Environment Information Details"
+msgstr "ADB Environment Information Details"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:102
+msgid "Copy &ADB Information"
+msgstr "Copy &ADB Information"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:103
+msgid "Copy ADB Information"
+msgstr "Copy ADB Information"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:121
+msgid "Accessible Graphical User Interface for Android Debug Bridge (ADB)"
+msgstr "Accessible Graphical User Interface for Android Debug Bridge (ADB)"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:133
+msgid "Unavailable"
+msgstr "Unavailable"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:149
+msgid "No ADB output available."
+msgstr "No ADB output available."
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:186
+msgid "View application version, license, repository details, and ADB environment information."
+msgstr "View application version, license, repository details, and ADB environment information."
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:189
+msgid "Read-only text displaying application metadata, license, and repository URL."
+msgstr "Read-only text displaying application metadata, license, and repository URL."
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:192
+msgid "Copy complete application metadata to clipboard. Keyboard shortcut: Alt+C."
+msgstr "Copy complete application metadata to clipboard. Keyboard shortcut: Alt+C."
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:195
+msgid "Read-only text displaying ADB version, resolved path, and host environment."
+msgstr "Read-only text displaying ADB version, resolved path, and host environment."
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:198
+msgid "Copy complete ADB environment details to clipboard. Keyboard shortcut: Alt+A."
+msgstr "Copy complete ADB environment details to clipboard. Keyboard shortcut: Alt+A."
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:47
+msgid "Devices Tab"
+msgstr "Devices Tab"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:65
+msgid "No devices detected."
+msgstr "No devices detected."
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:66
+msgid "Device status summary"
+msgstr "Device status summary"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:71
+msgid "&Refresh Devices"
+msgstr "&Refresh Devices"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:72
+msgid "Refresh Devices"
+msgstr "Refresh Devices"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:81
+msgid "Serial"
+msgstr "Serial"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:81
+msgid "State"
+msgstr "State"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:81
+msgid "Model"
+msgstr "Model"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:81
+msgid "Connection"
+msgstr "Connection"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:82
+msgid "Connected Android Devices"
+msgstr "Connected Android Devices"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:93
+msgid "View connected Android devices, refresh connections, and select active device."
+msgstr "View connected Android devices, refresh connections, and select active device."
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:94
+msgid "Scan for connected Android devices. Keyboard shortcut: Alt+R."
+msgstr "Scan for connected Android devices. Keyboard shortcut: Alt+R."
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:96
+msgid "Table of detected Android devices. Use Up and Down arrow keys to navigate and select."
+msgstr "Table of detected Android devices. Use Up and Down arrow keys to navigate and select."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:70
+msgid "Applications Tab"
+msgstr "Applications Tab"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:91
+msgid "Initializing applications view..."
+msgstr "Initializing applications view..."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:92
+msgid "Application list summary"
+msgstr "Application list summary"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:99
+msgid "Search:"
+msgstr "Search:"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:103
+msgid "Filter packages by name or package ID..."
+msgstr "Filter packages by name or package ID..."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:104
+msgid "Search applications"
+msgstr "Search applications"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:108
+msgid "Show:"
+msgstr "Show:"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:112
+msgid "All Applications"
+msgstr "All Applications"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:112
+msgid "User Applications"
+msgstr "User Applications"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:112
+msgid "System Applications"
+msgstr "System Applications"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:113
+msgid "Filter application type"
+msgstr "Filter application type"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:117
+msgid "&Refresh"
+msgstr "&Refresh"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:118
+msgid "Refresh applications list"
+msgstr "Refresh applications list"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:127
+msgid "Application / Package"
+msgstr "Application / Package"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:127
+msgid "Type"
+msgstr "Type"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:127
+msgid "Status"
+msgstr "Status"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:127
+msgid "Version"
+msgstr "Version"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:128
+msgid "Installed Android Applications"
+msgstr "Installed Android Applications"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:148
+msgid "&Install APK..."
+msgstr "&Install APK..."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:149
+msgid "Install APK"
+msgstr "Install APK"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:153
+msgid "&Launch"
+msgstr "&Launch"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:154
+msgid "Launch selected application"
+msgstr "Launch selected application"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:158
+msgid "&Force Stop"
+msgstr "&Force Stop"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:159
+msgid "Force stop selected application"
+msgstr "Force stop selected application"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:163
+msgid "&View Details"
+msgstr "&View Details"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:164
+msgid "View application details"
+msgstr "View application details"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:168
+msgid "Clear &Data"
+msgstr "Clear &Data"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:169
+msgid "Clear application data"
+msgstr "Clear application data"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:173
+msgid "&Disable"
+msgstr "&Disable"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:173
+msgid "&Enable"
+msgstr "&Enable"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:174
+msgid "Enable or disable application"
+msgstr "Enable or disable application"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:178
+msgid "&Uninstall"
+msgstr "&Uninstall"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:179
+msgid "Uninstall application"
+msgstr "Uninstall application"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:191
+msgid "Manage installed Android applications, install APKs, uninstall, and view details."
+msgstr "Manage installed Android applications, install APKs, uninstall, and view details."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:193
+msgid "Type text to filter the applications table."
+msgstr "Type text to filter the applications table."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:194
+msgid "Reload installed packages from active device."
+msgstr "Reload installed packages from active device."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:195
+msgid "List of installed applications. Navigate with Up and Down arrow keys."
+msgstr "List of installed applications. Navigate with Up and Down arrow keys."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:196
+msgid "Select and install an APK file onto the device."
+msgstr "Select and install an APK file onto the device."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:197
+msgid "Launch selected application on the active device."
+msgstr "Launch selected application on the active device."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:198
+msgid "Force stop selected application processes."
+msgstr "Force stop selected application processes."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:199
+msgid "View application details dialog."
+msgstr "View application details dialog."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:200
+msgid "Destructive action. Deletes application data and cache."
+msgstr "Destructive action. Deletes application data and cache."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:201
+msgid "Enable or disable selected application."
+msgstr "Enable or disable selected application."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:202
+msgid "Destructive action. Removes the application from the device."
+msgstr "Destructive action. Removes the application from the device."
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:26
+msgid "Shell Tab"
+msgstr "Shell Tab"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:67
+msgid "Command input"
+msgstr "Command input"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:70
+msgid "Enter command. Press Enter or Ctrl+Enter to execute, Up/Down arrow keys to navigate history."
+msgstr "Enter command. Press Enter or Ctrl+Enter to execute, Up/Down arrow keys to navigate history."
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:118
+msgid "ADB Command Console & Terminal"
+msgstr "ADB Command Console & Terminal"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:126
+msgid "&Command Mode:"
+msgstr "&Command Mode:"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:130
+msgid "Command Mode"
+msgstr "Command Mode"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:145
+msgid "&Execute"
+msgstr "&Execute"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:146
+msgid "Execute Command"
+msgstr "Execute Command"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:151
+msgid "C&lear Output"
+msgstr "C&lear Output"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:152
+msgid "Clear Output"
+msgstr "Clear Output"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:160
+msgid "Shell Output Console"
+msgstr "Shell Output Console"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:60
+msgid "Logcat Tab"
+msgstr "Logcat Tab"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:112
+msgid "Filter Logcat by tag, process, or message..."
+msgstr "Filter Logcat by tag, process, or message..."
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:114
+msgid "Filter logcat messages"
+msgstr "Filter logcat messages"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:120
+msgid "Log Level"
+msgstr "Log Level"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:129
+msgid "&Start Streaming"
+msgstr "&Start Streaming"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:130
+msgid "&Stop Streaming"
+msgstr "&Stop Streaming"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:136
+msgid "C&lear Logs"
+msgstr "C&lear Logs"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:142
+msgid "S&ave Logcat..."
+msgstr "S&ave Logcat..."
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:154
+msgid "Logcat Output Console"
+msgstr "Logcat Output Console"
+
+#: src/a11yadbui/presentation/tabs/screen_tab.py:77
+msgid "Screen Tab"
+msgstr "Screen Tab"
+
+#: src/a11yadbui/presentation/tabs/screen_tab.py:116
+msgid "Take &Screenshot"
+msgstr "Take &Screenshot"
+
+#: src/a11yadbui/presentation/tabs/screen_tab.py:123
+msgid "Start &Recording"
+msgstr "Start &Recording"
+
+#: src/a11yadbui/presentation/tabs/screen_tab.py:124
+msgid "Stop &Recording"
+msgstr "Stop &Recording"
+
+#: src/a11yadbui/presentation/tabs/screen_tab.py:135
+msgid "Screen Capture & Recording Output"
+msgstr "Screen Capture & Recording Output"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:67
+msgid "Settings Tab"
+msgstr "Settings Tab"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:90
+msgid "ADB Provider"
+msgstr "ADB Provider"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:91
+msgid "ADB Provider configuration"
+msgstr "ADB Provider configuration"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:96
+msgid "&Bundled / System PATH"
+msgstr "&Bundled / System PATH"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:102
+msgid "&Custom Executable"
+msgstr "&Custom Executable"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:108
+msgid "ADB Executable &Path:"
+msgstr "ADB Executable &Path:"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:110
+msgid "Custom ADB Executable Path"
+msgstr "Custom ADB Executable Path"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:113
+msgid "Browse &ADB..."
+msgstr "Browse &ADB..."
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:114
+msgid "Browse for ADB executable"
+msgstr "Browse for ADB executable"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:117
+msgid "&Test ADB"
+msgstr "&Test ADB"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:118
+msgid "Test ADB Executable"
+msgstr "Test ADB Executable"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:130
+msgid "General Preferences"
+msgstr "General Preferences"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:131
+msgid "General Application Preferences"
+msgstr "General Application Preferences"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:137
+msgid "&Language (requires restart):"
+msgstr "&Language (requires restart):"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:139
+msgid "Application Language, requires restart"
+msgstr "Application Language, requires restart"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:149
+msgid "T&heme:"
+msgstr "T&heme:"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:151
+msgid "Application Theme"
+msgstr "Application Theme"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:152
+msgid "System Default"
+msgstr "System Default"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:153
+msgid "Light"
+msgstr "Light"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:154
+msgid "Dark"
+msgstr "Dark"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:155
+msgid "High Contrast"
+msgstr "High Contrast"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:164
+msgid "Screenshot &Folder:"
+msgstr "Screenshot &Folder:"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:166
+msgid "Screenshot Save Folder"
+msgstr "Screenshot Save Folder"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:170
+msgid "Browse Screensh&ots..."
+msgstr "Browse Screensh&ots..."
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:171
+msgid "Browse Screenshot Save Folder"
+msgstr "Browse Screenshot Save Folder"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:182
+msgid "Recordin&g Folder:"
+msgstr "Recordin&g Folder:"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:184
+msgid "Recording Save Folder"
+msgstr "Recording Save Folder"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:188
+msgid "Browse R&ecordings..."
+msgstr "Browse R&ecordings..."
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:189
+msgid "Browse Recording Save Folder"
+msgstr "Browse Recording Save Folder"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:199
+msgid "General Sa&ve Directory:"
+msgstr "General Sa&ve Directory:"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:201
+msgid "General Save Directory"
+msgstr "General Save Directory"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:205
+msgid "Bro&wse Folder..."
+msgstr "Bro&wse Folder..."
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:206
+msgid "Browse General Save Directory"
+msgstr "Browse General Save Directory"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:216
+msgid "Confirm &destructive actions (e.g. app uninstall, device reboot)"
+msgstr "Confirm &destructive actions (e.g. app uninstall, device reboot)"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:223
+msgid "Enable &detailed accessible descriptions (requires restart)"
+msgstr "Enable &detailed accessible descriptions (requires restart)"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:226
+msgid "Enable detailed accessible descriptions, requires restart"
+msgstr "Enable detailed accessible descriptions, requires restart"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:233
+msgid "Buffer Si&ze (lines):"
+msgstr "Buffer Si&ze (lines):"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:235
+msgid "Logcat Buffer Capacity"
+msgstr "Logcat Buffer Capacity"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:250
+msgid "&Save Settings"
+msgstr "&Save Settings"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:251
+msgid "Save Settings"
+msgstr "Save Settings"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:256
+msgid "&Reset to Defaults"
+msgstr "&Reset to Defaults"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:257
+msgid "Reset to Defaults"
+msgstr "Reset to Defaults"
+
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:48
+msgid "Application Details"
+msgstr "Application Details"
+
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:64
+msgid "&Close"
+msgstr "&Close"
+
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:70
+msgid "Copy &All Details"
+msgstr "Copy &All Details"
+
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:71
+msgid "Copy Details"
+msgstr "Copy Details"
+
+#: src/a11yadbui/presentation/dialogs/confirmation_dialog.py:51
+msgid "&Cancel"
+msgstr "&Cancel"
+
+#: src/a11yadbui/presentation/dialogs/confirmation_dialog.py:56
+msgid "Confirm"
+msgstr "Confirm"
+
+#: installer/A11yAdbUI.iss:48
+msgid "Create a desktop shortcut"
+msgstr "Create a desktop shortcut"
+
+#: installer/A11yAdbUI.iss:50
+msgid "Create a Start Menu folder"
+msgstr "Create a Start Menu folder"
+
+#: installer/A11yAdbUI.iss:52
+msgid "Open Application Directory"
+msgstr "Open Application Directory"
+
+#: installer/A11yAdbUI.iss:54
+msgid "Launch A11yAdbUI"
+msgstr "Launch A11yAdbUI"
+
+#: installer/A11yAdbUI.iss:56
+msgid "Visit A11yAdbUI website"
+msgstr "Visit A11yAdbUI website"
+
+#: installer/A11yAdbUI.iss:58
+msgid "Remove A11yAdbUI settings and user data"
+msgstr "Remove A11yAdbUI settings and user data"
+
+#: installer/A11yAdbUI.iss:60
+msgid "Are you sure you want to completely remove A11yAdbUI and all of its components?"
+msgstr "Are you sure you want to completely remove A11yAdbUI and all of its components?"

@@ -139,3 +139,9 @@ class LanguageService:
 
         # 4. Built-in default
         return DEFAULT_LANGUAGE
+
+    def load_language(self, code: str) -> None:
+        """Load and activate translations for the given language code."""
+        from a11yadbui.localization import set_language
+
+        set_language(code, self.get_languages_directory())

@@ -1,0 +1,716 @@
+# Arabic translations for A11yAdbUI.
+# Copyright (C) 2026 tecwindow & A11yAdbUI Contributors
+# This file is distributed under the same license as the A11yAdbUI project.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: A11yAdbUI 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/MesterPerfect/A11yAdbUI/issues\n"
+"POT-Creation-Date: 2026-09-28 19:43+0300\n"
+"PO-Revision-Date: 2026-09-28 19:43+0300\n"
+"Last-Translator: A11yAdbUI Contributors\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/a11yadbui/presentation/windows/main_window.py:171
+msgid "&Devices"
+msgstr "الأ&جهزة"
+
+#: src/a11yadbui/presentation/windows/main_window.py:172
+msgid "&Apps"
+msgstr "الت&طبيقات"
+
+#: src/a11yadbui/presentation/windows/main_window.py:173
+msgid "&Shell"
+msgstr "ال&طرفية"
+
+#: src/a11yadbui/presentation/windows/main_window.py:174
+msgid "&Logcat"
+msgstr "س&جل النظام"
+
+#: src/a11yadbui/presentation/windows/main_window.py:175
+msgid "S&creen"
+msgstr "ال&شاشة"
+
+#: src/a11yadbui/presentation/windows/main_window.py:176
+msgid "S&ettings"
+msgstr "الإ&عدادات"
+
+#: src/a11yadbui/presentation/windows/main_window.py:177
+msgid "&About"
+msgstr "&حول"
+
+#: src/a11yadbui/presentation/windows/main_window.py:182
+msgid "Status bar"
+msgstr "شريط الحالة"
+
+#: src/a11yadbui/presentation/windows/main_window.py:184
+msgid "Ready"
+msgstr "جاهز"
+
+#: src/a11yadbui/presentation/windows/main_window.py:190
+msgid "Main application window containing navigation tabs and device status."
+msgstr "نافذة التطبيق الرئيسية التي تحتوي على تبويبات التنقل وحالة الجهاز."
+
+#: src/a11yadbui/presentation/windows/main_window.py:191
+msgid "Use Left and Right arrow keys or Control Tab to switch between application sections."
+msgstr "استخدم مفتاحي السهمين الأيمن والأيسر أو مفتاحي Control وTab للتنقل بين أقسام التطبيق."
+
+#: src/a11yadbui/presentation/windows/main_window.py:195
+msgid "Displays current application and device status messages."
+msgstr "يعرض رسائل حالة التطبيق والجهاز الحالية."
+
+#: src/a11yadbui/presentation/windows/main_window.py:246
+msgid "Ready - No active device"
+msgstr "جاهز - لا يوجد جهاز نشط"
+
+#: src/a11yadbui/presentation/windows/main_window.py:248
+msgid "Active Device:"
+msgstr "الجهاز النشط:"
+
+#: src/a11yadbui/presentation/windows/main_window.py:251
+msgid "Operation in progress:"
+msgstr "العملية قيد التنفيذ:"
+
+#: src/a11yadbui/presentation/windows/main_window.py:259
+msgid "Progress:"
+msgstr "التقدم:"
+
+#: src/a11yadbui/presentation/windows/main_window.py:265
+msgid "Operation completed successfully."
+msgstr "تمت العملية بنجاح."
+
+#: src/a11yadbui/presentation/windows/main_window.py:268
+msgid "Operation failed:"
+msgstr "فشلت العملية:"
+
+#: src/a11yadbui/presentation/windows/main_window.py:271
+msgid "Operation cancelled."
+msgstr "تم إلغاء العملية."
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:53
+msgid "About Tab"
+msgstr "تبويب حول التطبيق"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:68
+msgid "Application Information"
+msgstr "معلومات التطبيق"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:72
+msgid "Application &Metadata:"
+msgstr "بيانات الت&طبيق:"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:74
+msgid "Application Information Details"
+msgstr "تفاصيل معلومات التطبيق"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:81
+msgid "&Copy Application Information"
+msgstr "&نسخ معلومات التطبيق"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:82
+msgid "Copy Application Information"
+msgstr "نسخ معلومات التطبيق"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:89
+msgid "ADB Information"
+msgstr "معلومات ADB"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:93
+msgid "ADB &Environment Details:"
+msgstr "تفاصيل بيئة &ADB:"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:95
+msgid "ADB Environment Information Details"
+msgstr "تفاصيل معلومات بيئة ADB"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:102
+msgid "Copy &ADB Information"
+msgstr "نسخ معلومات &ADB"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:103
+msgid "Copy ADB Information"
+msgstr "نسخ معلومات ADB"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:121
+msgid "Accessible Graphical User Interface for Android Debug Bridge (ADB)"
+msgstr "واجهة مستخدم رسومية سهلة الوصول لأداة جسر تصحيح أخطاء أندرويد (ADB)"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:133
+msgid "Unavailable"
+msgstr "غير متوفر"
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:149
+msgid "No ADB output available."
+msgstr "لا يوجد مخرجات متوفرة من ADB."
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:186
+msgid "View application version, license, repository details, and ADB environment information."
+msgstr "عرض إصدار التطبيق، والترخيص، وتفاصيل المستودع، ومعلومات بيئة ADB."
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:189
+msgid "Read-only text displaying application metadata, license, and repository URL."
+msgstr "نص للقراءة فقط يعرض بيانات التطبيق، والترخيص، ورابط المستودع."
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:192
+msgid "Copy complete application metadata to clipboard. Keyboard shortcut: Alt+C."
+msgstr "نسخ بيانات التطبيق بالكامل إلى الحافظة. اختصار لوحة المفاتيح: Alt+C."
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:195
+msgid "Read-only text displaying ADB version, resolved path, and host environment."
+msgstr "نص للقراءة فقط يعرض إصدار ADB، والمسار المكتشف، وبيئة النظام المضيف."
+
+#: src/a11yadbui/presentation/tabs/about_tab.py:198
+msgid "Copy complete ADB environment details to clipboard. Keyboard shortcut: Alt+A."
+msgstr "نسخ تفاصيل بيئة ADB بالكامل إلى الحافظة. اختصار لوحة المفاتيح: Alt+A."
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:47
+msgid "Devices Tab"
+msgstr "تبويب الأجهزة"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:65
+msgid "No devices detected."
+msgstr "لم يتم العثور على أجهزة."
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:66
+msgid "Device status summary"
+msgstr "ملخص حالة الأجهزة"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:71
+msgid "&Refresh Devices"
+msgstr "ت&حديث الأجهزة"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:72
+msgid "Refresh Devices"
+msgstr "تحديث الأجهزة"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:81
+msgid "Serial"
+msgstr "الرقم التسلسلي"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:81
+msgid "State"
+msgstr "الحالة"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:81
+msgid "Model"
+msgstr "الطراز"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:81
+msgid "Connection"
+msgstr "نوع الاتصال"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:82
+msgid "Connected Android Devices"
+msgstr "أجهزة أندرويد المتصلة"
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:93
+msgid "View connected Android devices, refresh connections, and select active device."
+msgstr "عرض أجهزة أندرويد المتصلة، وتحديث الاتصالات، واختيار الجهاز النشط."
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:94
+msgid "Scan for connected Android devices. Keyboard shortcut: Alt+R."
+msgstr "البحث عن أجهزة أندرويد المتصلة. اختصار لوحة المفاتيح: Alt+R."
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:96
+msgid "Table of detected Android devices. Use Up and Down arrow keys to navigate and select."
+msgstr "جدول أجهزة أندرويد المكتشفة. استخدم مفتاحي السهم للأعلى وللأسفل للتنقل والاختيار."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:70
+msgid "Applications Tab"
+msgstr "تبويب التطبيقات"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:91
+msgid "Initializing applications view..."
+msgstr "جاري تهيئة عرض التطبيقات..."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:92
+msgid "Application list summary"
+msgstr "ملخص قائمة التطبيقات"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:99
+msgid "Search:"
+msgstr "البحث:"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:103
+msgid "Filter packages by name or package ID..."
+msgstr "تصفية الحزم بالاسم أو معرف الحزمة..."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:104
+msgid "Search applications"
+msgstr "البحث في التطبيقات"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:108
+msgid "Show:"
+msgstr "عرض:"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:112
+msgid "All Applications"
+msgstr "كافة التطبيقات"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:112
+msgid "User Applications"
+msgstr "تطبيقات المستخدم"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:112
+msgid "System Applications"
+msgstr "تطبيقات النظام"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:113
+msgid "Filter application type"
+msgstr "تصفية نوع التطبيق"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:117
+msgid "&Refresh"
+msgstr "ت&حديث"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:118
+msgid "Refresh applications list"
+msgstr "تحديث قائمة التطبيقات"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:127
+msgid "Application / Package"
+msgstr "التطبيق / الحزمة"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:127
+msgid "Type"
+msgstr "النوع"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:127
+msgid "Status"
+msgstr "الحالة"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:127
+msgid "Version"
+msgstr "الإصدار"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:128
+msgid "Installed Android Applications"
+msgstr "تطبيقات أندرويد المثبتة"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:148
+msgid "&Install APK..."
+msgstr "ت&ثبيت حزمة APK..."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:149
+msgid "Install APK"
+msgstr "تثبيت حزمة APK"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:153
+msgid "&Launch"
+msgstr "ت&شغيل"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:154
+msgid "Launch selected application"
+msgstr "تشغيل التطبيق المحدد"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:158
+msgid "&Force Stop"
+msgstr "إ&يقاف إجباري"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:159
+msgid "Force stop selected application"
+msgstr "إيقاف التطبيق المحدد إجبارياً"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:163
+msgid "&View Details"
+msgstr "عرض ال&تفاصيل"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:164
+msgid "View application details"
+msgstr "عرض تفاصيل التطبيق"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:168
+msgid "Clear &Data"
+msgstr "مسح ال&بيانات"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:169
+msgid "Clear application data"
+msgstr "مسح بيانات التطبيق"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:173
+msgid "&Disable"
+msgstr "ت&عطيل"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:173
+msgid "&Enable"
+msgstr "ت&مكين"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:174
+msgid "Enable or disable application"
+msgstr "تمكين أو تعطيل التطبيق"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:178
+msgid "&Uninstall"
+msgstr "إ&لغاء التثبيت"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:179
+msgid "Uninstall application"
+msgstr "إلغاء تثبيت التطبيق"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:191
+msgid "Manage installed Android applications, install APKs, uninstall, and view details."
+msgstr "إدارة تطبيقات أندرويد المثبتة، وتثبيت حزم APK، وإلغاء التثبيت، وعرض التفاصيل."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:193
+msgid "Type text to filter the applications table."
+msgstr "اكتب نصاً لتصفية جدول التطبيقات."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:194
+msgid "Reload installed packages from active device."
+msgstr "إعادة تحميل الحزم المثبتة من الجهاز النشط."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:195
+msgid "List of installed applications. Navigate with Up and Down arrow keys."
+msgstr "قائمة بالتطبيقات المثبتة. تنقل باستخدام مفتاحي السهمين لأعلى ولأسفل."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:196
+msgid "Select and install an APK file onto the device."
+msgstr "اختر وثبت ملف APK على الجهاز."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:197
+msgid "Launch selected application on the active device."
+msgstr "تشغيل التطبيق المحدد على الجهاز النشط."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:198
+msgid "Force stop selected application processes."
+msgstr "إيقاف عمليات التطبيق المحدد بالقوة."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:199
+msgid "View application details dialog."
+msgstr "عرض نافذة تفاصيل التطبيق."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:200
+msgid "Destructive action. Deletes application data and cache."
+msgstr "إجراء تدميري. يحذف بيانات التطبيق وذاكرة التخزين المؤقت."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:201
+msgid "Enable or disable selected application."
+msgstr "تمكين أو تعطيل التطبيق المحدد."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:202
+msgid "Destructive action. Removes the application from the device."
+msgstr "إجراء تدميري. يزيل التطبيق من الجهاز."
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:26
+msgid "Shell Tab"
+msgstr "تبويب الطرفية"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:67
+msgid "Command input"
+msgstr "حقل إدخال الأوامر"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:70
+msgid "Enter command. Press Enter or Ctrl+Enter to execute, Up/Down arrow keys to navigate history."
+msgstr "أدخل الأمر. اضغط Enter أو Ctrl+Enter للتنفيذ، ومفتاحي السهم للأعلى وللأسفل للتنقل في السجل."
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:118
+msgid "ADB Command Console & Terminal"
+msgstr "وحدة تحكم وأوامر ADB والطرفية"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:126
+msgid "&Command Mode:"
+msgstr "وضع الأ&مر:"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:130
+msgid "Command Mode"
+msgstr "وضع الأمر"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:145
+msgid "&Execute"
+msgstr "ت&نفيذ"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:146
+msgid "Execute Command"
+msgstr "تنفيذ الأمر"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:151
+msgid "C&lear Output"
+msgstr "مس&ح المخرجات"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:152
+msgid "Clear Output"
+msgstr "مسح المخرجات"
+
+#: src/a11yadbui/presentation/tabs/shell_tab.py:160
+msgid "Shell Output Console"
+msgstr "وحدة عرض مخرجات الطرفية"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:60
+msgid "Logcat Tab"
+msgstr "تبويب سجل النظام"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:112
+msgid "Filter Logcat by tag, process, or message..."
+msgstr "تصفية سجل النظام حسب الوسم أو العملية أو الرسالة..."
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:114
+msgid "Filter logcat messages"
+msgstr "تصفية رسائل سجل النظام"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:120
+msgid "Log Level"
+msgstr "مستوى السجل"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:129
+msgid "&Start Streaming"
+msgstr "&بدء البث"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:130
+msgid "&Stop Streaming"
+msgstr "إ&يقاف البث"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:136
+msgid "C&lear Logs"
+msgstr "مس&ح السجلات"
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:142
+msgid "S&ave Logcat..."
+msgstr "ح&فظ السجل..."
+
+#: src/a11yadbui/presentation/tabs/logcat_tab.py:154
+msgid "Logcat Output Console"
+msgstr "شاشة مخرجات سجل النظام"
+
+#: src/a11yadbui/presentation/tabs/screen_tab.py:77
+msgid "Screen Tab"
+msgstr "تبويب الشاشة"
+
+#: src/a11yadbui/presentation/tabs/screen_tab.py:116
+msgid "Take &Screenshot"
+msgstr "التقاط &لقطة شاشة"
+
+#: src/a11yadbui/presentation/tabs/screen_tab.py:123
+msgid "Start &Recording"
+msgstr "بدء ال&تسجيل"
+
+#: src/a11yadbui/presentation/tabs/screen_tab.py:124
+msgid "Stop &Recording"
+msgstr "إيقاف ال&تسجيل"
+
+#: src/a11yadbui/presentation/tabs/screen_tab.py:135
+msgid "Screen Capture & Recording Output"
+msgstr "مخرجات التقاط الشاشة والتسجيل"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:67
+msgid "Settings Tab"
+msgstr "تبويب الإعدادات"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:90
+msgid "ADB Provider"
+msgstr "مزود ADB"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:91
+msgid "ADB Provider configuration"
+msgstr "إعدادات مزود ADB"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:96
+msgid "&Bundled / System PATH"
+msgstr "المضمن / مسار النظام PATH"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:102
+msgid "&Custom Executable"
+msgstr "ملف تنفيذي &مخصص"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:108
+msgid "ADB Executable &Path:"
+msgstr "مسار ملف &ADB التنفيذي:"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:110
+msgid "Custom ADB Executable Path"
+msgstr "مسار ملف ADB التنفيذي المخصص"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:113
+msgid "Browse &ADB..."
+msgstr "استعراض &ADB..."
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:114
+msgid "Browse for ADB executable"
+msgstr "استعراض لاختيار ملف ADB التنفيذي"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:117
+msgid "&Test ADB"
+msgstr "ا&ختبار ADB"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:118
+msgid "Test ADB Executable"
+msgstr "اختبار ملف ADB التنفيذي"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:130
+msgid "General Preferences"
+msgstr "التفضيلات العامة"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:131
+msgid "General Application Preferences"
+msgstr "تفضيلات التطبيق العامة"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:137
+msgid "&Language (requires restart):"
+msgstr "ال&لغة (تتطلب إعادة التشغيل):"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:139
+msgid "Application Language, requires restart"
+msgstr "لغة التطبيق، تتطلب إعادة التشغيل"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:149
+msgid "T&heme:"
+msgstr "ال&سمة:"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:151
+msgid "Application Theme"
+msgstr "سمة التطبيق"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:152
+msgid "System Default"
+msgstr "الافتراضي للنظام"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:153
+msgid "Light"
+msgstr "فاتح"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:154
+msgid "Dark"
+msgstr "داكن"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:155
+msgid "High Contrast"
+msgstr "تباين عالي"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:164
+msgid "Screenshot &Folder:"
+msgstr "مجلد لقطات ال&شاشة:"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:166
+msgid "Screenshot Save Folder"
+msgstr "مجلد حفظ لقطات الشاشة"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:170
+msgid "Browse Screensh&ots..."
+msgstr "استعراض لقطات ال&شاشة..."
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:171
+msgid "Browse Screenshot Save Folder"
+msgstr "استعراض مجلد حفظ لقطات الشاشة"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:182
+msgid "Recordin&g Folder:"
+msgstr "مجلد الت&سجيل:"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:184
+msgid "Recording Save Folder"
+msgstr "مجلد حفظ التسجيلات"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:188
+msgid "Browse R&ecordings..."
+msgstr "استعراض الت&سجيلات..."
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:189
+msgid "Browse Recording Save Folder"
+msgstr "استعراض مجلد حفظ تسجيلات الشاشة"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:199
+msgid "General Sa&ve Directory:"
+msgstr "دليل الح&فظ العام:"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:201
+msgid "General Save Directory"
+msgstr "دليل الحفظ العام"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:205
+msgid "Bro&wse Folder..."
+msgstr "است&عراض المجلد..."
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:206
+msgid "Browse General Save Directory"
+msgstr "استعراض دليل الحفظ العام"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:216
+msgid "Confirm &destructive actions (e.g. app uninstall, device reboot)"
+msgstr "تأكيد الإجراءات الت&دميرية (مثل إلغاء تثبيت التطبيقات، إعادة تشغيل الجهاز)"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:223
+msgid "Enable &detailed accessible descriptions (requires restart)"
+msgstr "تمكين الأوصاف التوضيحية الم&فصلة لقارئات الشاشة (يتطلب إعادة التشغيل)"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:226
+msgid "Enable detailed accessible descriptions, requires restart"
+msgstr "تمكين الأوصاف التوضيحية المفصلة لقارئات الشاشة، يتطلب إعادة التشغيل"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:233
+msgid "Buffer Si&ze (lines):"
+msgstr "حجم ال&ذاكرة المؤقتة (بالأسطر):"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:235
+msgid "Logcat Buffer Capacity"
+msgstr "سعة الذاكرة المؤقتة لسجل النظام"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:250
+msgid "&Save Settings"
+msgstr "&حفظ الإعدادات"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:251
+msgid "Save Settings"
+msgstr "حفظ الإعدادات"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:256
+msgid "&Reset to Defaults"
+msgstr "إ&عادة التعيين للافتراضي"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:257
+msgid "Reset to Defaults"
+msgstr "إعادة التعيين للافتراضي"
+
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:48
+msgid "Application Details"
+msgstr "تفاصيل التطبيق"
+
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:64
+msgid "&Close"
+msgstr "إ&غلاق"
+
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:70
+msgid "Copy &All Details"
+msgstr "نسخ &كافة التفاصيل"
+
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:71
+msgid "Copy Details"
+msgstr "نسخ التفاصيل"
+
+#: src/a11yadbui/presentation/dialogs/confirmation_dialog.py:51
+msgid "&Cancel"
+msgstr "إل&غاء"
+
+#: src/a11yadbui/presentation/dialogs/confirmation_dialog.py:56
+msgid "Confirm"
+msgstr "تأكيد"
+
+#: installer/A11yAdbUI.iss:48
+msgid "Create a desktop shortcut"
+msgstr "إنشاء اختصار على سطح المكتب"
+
+#: installer/A11yAdbUI.iss:50
+msgid "Create a Start Menu folder"
+msgstr "إنشاء مجلد في قائمة ابدأ"
+
+#: installer/A11yAdbUI.iss:52
+msgid "Open Application Directory"
+msgstr "فتح مجلد تثبيت التطبيق"
+
+#: installer/A11yAdbUI.iss:54
+msgid "Launch A11yAdbUI"
+msgstr "تشغيل A11yAdbUI"
+
+#: installer/A11yAdbUI.iss:56
+msgid "Visit A11yAdbUI website"
+msgstr "زيارة موقع A11yAdbUI"
+
+#: installer/A11yAdbUI.iss:58
+msgid "Remove A11yAdbUI settings and user data"
+msgstr "إزالة إعدادات وبيانات مستخدم A11yAdbUI"
+
+#: installer/A11yAdbUI.iss:60
+msgid "Are you sure you want to completely remove A11yAdbUI and all of its components?"
+msgstr "هل أنت متأكد من رغبتك في إزالة A11yAdbUI وكافة مكوناته بالكامل؟"
