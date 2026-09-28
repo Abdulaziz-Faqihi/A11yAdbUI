@@ -45,6 +45,10 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "ar"; MessagesFile: "compiler:Languages\Arabic.isl"
 
 [CustomMessages]
+en.CreateDesktopShortcut=Create a desktop shortcut
+ar.CreateDesktopShortcut=إنشاء اختصار على سطح المكتب
+en.CreateStartMenuFolder=Create a Start Menu folder
+ar.CreateStartMenuFolder=إنشاء مجلد في قائمة ابدأ
 en.OpenAppDir=Open Application Directory
 ar.OpenAppDir=فتح مجلد تثبيت التطبيق
 en.LaunchProgram=Launch A11yAdbUI
@@ -57,15 +61,16 @@ en.ConfirmUninstallPrompt=Are you sure you want to completely remove A11yAdbUI a
 ar.ConfirmUninstallPrompt=هل أنت متأكد من رغبتك في إزالة A11yAdbUI وكافة مكوناته بالكامل؟
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "desktopicon"; Description: "{cm:CreateDesktopShortcut}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "startmenufolder"; Description: "{cm:CreateStartMenuFolder}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
 Source: "{#SourceDistDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{group}\{cm:OpenAppDir}"; Filename: "{app}"
-Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: startmenufolder
+Name: "{group}\{cm:OpenAppDir}"; Filename: "{app}"; Tasks: startmenufolder
+Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"; Tasks: startmenufolder
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
