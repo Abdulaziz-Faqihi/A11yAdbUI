@@ -145,6 +145,7 @@ def create_app(
     effective_lang = language_service.resolve_effective_language(
         current_settings.language, available_languages
     )
+    language_service.load_language(effective_lang.code)
     if effective_lang.code != current_settings.language:
         reconciled = AppSettings(
             adb_provider=current_settings.adb_provider,
@@ -218,6 +219,8 @@ def create_app(
         logcat_manager=logcat_manager,
         settings_manager=settings_manager,
         language_service=language_service,
+        adb_client=adb_client,
+        adb_resolver=adb_resolver,
         event_bus=event_bus,
     )
 

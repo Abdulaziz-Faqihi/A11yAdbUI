@@ -135,6 +135,7 @@ class FakeAdbClient(AdbClient):
         devices: list[Device] | None = None,
         responses: dict[str, AdbResult] | None = None,
         stream_lines: list[str] | None = None,
+        version_info: AdbVersion | None = None,
     ) -> None:
         self.devices: list[Device] = (
             devices
@@ -153,14 +154,15 @@ class FakeAdbClient(AdbClient):
         )
         self.responses = responses or {}
         self.stream_lines = stream_lines or []
-        self.executed_commands: list[AdbCommand] = []
-
-    def get_version(self) -> AdbVersion:
-        return AdbVersion(
+        self.version_info = version_info or AdbVersion(
             raw="Android Debug Bridge version 1.0.41",
             version_string="1.0.41",
             installed_path="/fake/path/adb",
         )
+        self.executed_commands: list[AdbCommand] = []
+
+    def get_version(self) -> AdbVersion:
+        return self.version_info
 
     def get_devices(self) -> list[Device]:
         return list(self.devices)

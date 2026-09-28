@@ -22,9 +22,13 @@ from a11yadbui.core.events.event import (
     SettingsChangedEvent,
 )
 from a11yadbui.core.events.event_bus import EventBus
+from a11yadbui.core.interfaces.adb import AdbClient
+from a11yadbui.core.interfaces.adb_resolver import AdbResolver
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.settings import AppSettings
+from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.tabs.about_tab import AboutTab
 from a11yadbui.presentation.tabs.apps_tab import AppsTab
 from a11yadbui.presentation.tabs.devices_tab import DevicesTab
 from a11yadbui.presentation.tabs.logcat_tab import LogcatTab
@@ -59,6 +63,8 @@ class MainWindow(QMainWindow):
         logcat_manager: LogcatManager | None = None,
         settings_manager: SettingsManager | None = None,
         language_service: LanguageService | None = None,
+        adb_client: AdbClient | None = None,
+        adb_resolver: AdbResolver | None = None,
         event_bus: EventBus | None = None,
         shutdown_callback: Callable[[], None] | None = None,
         enable_detailed_descriptions: bool | None = None,
@@ -73,6 +79,8 @@ class MainWindow(QMainWindow):
         self.logcat_manager = logcat_manager
         self.settings_manager = settings_manager
         self.language_service = language_service
+        self.adb_client = adb_client
+        self.adb_resolver = adb_resolver
         self.event_bus = event_bus
         self._shutdown_callback = shutdown_callback
 
@@ -153,21 +161,30 @@ class MainWindow(QMainWindow):
             enable_detailed_descriptions=self._enable_detailed_descriptions,
             parent=self,
         )
+        self.about_tab = AboutTab(
+            adb_client=self.adb_client,
+            adb_resolver=self.adb_resolver,
+            settings_manager=self.settings_manager,
+            event_bus=self.event_bus,
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
+            parent=self,
+        )
 
-        self.tabs.addTab(self.devices_tab, "&Devices")
-        self.tabs.addTab(self.apps_tab, "&Apps")
-        self.tabs.addTab(self.shell_tab, "&Shell")
-        self.tabs.addTab(self.logcat_tab, "&Logcat")
-        self.tabs.addTab(self.screen_tab, "S&creen")
-        self.tabs.addTab(self.settings_tab, "S&ettings")
+        self.tabs.addTab(self.devices_tab, _("&Devices"))
+        self.tabs.addTab(self.apps_tab, _("&Apps"))
+        self.tabs.addTab(self.shell_tab, _("&Shell"))
+        self.tabs.addTab(self.logcat_tab, _("&Logcat"))
+        self.tabs.addTab(self.screen_tab, _("S&creen"))
+        self.tabs.addTab(self.settings_tab, _("S&ettings"))
+        self.tabs.addTab(self.about_tab, _("&About"))
 
         self.setCentralWidget(self.tabs)
 
         # Status bar
         self.status_bar = QStatusBar(self)
-        self.status_bar.setAccessibleName("Status bar")
+        self.status_bar.setAccessibleName(_("Status bar"))
         self.setStatusBar(self.status_bar)
-        self.status_bar.showMessage("Ready")
+        self.status_bar.showMessage(_("Ready"))
 
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
         self._subscribe_events()
@@ -176,12 +193,12 @@ class MainWindow(QMainWindow):
         """Apply or clear detailed accessible descriptions for MainWindow and tabs."""
         self._enable_detailed_descriptions = enabled
         descriptions = {
-            self: "Main application window containing navigation tabs and device status.",
-            self.tabs: (
+            self: _("Main application window containing navigation tabs and device status."),
+            self.tabs: _(
                 "Use Left and Right arrow keys or Control Tab to "
                 "switch between application sections."
             ),
-            self.status_bar: "Displays current application and device status messages.",
+            self.status_bar: _("Displays current application and device status messages."),
         }
         apply_accessible_descriptions(descriptions, enabled=enabled)
         for tab in (
@@ -191,6 +208,7 @@ class MainWindow(QMainWindow):
             getattr(self, "logcat_tab", None),
             getattr(self, "screen_tab", None),
             getattr(self, "settings_tab", None),
+            getattr(self, "about_tab", None),
         ):
             if tab is not None and hasattr(tab, "apply_detailed_descriptions"):
                 tab.apply_detailed_descriptions(enabled)

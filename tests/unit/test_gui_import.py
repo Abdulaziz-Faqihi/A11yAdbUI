@@ -6,6 +6,7 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from a11yadbui.bootstrap import create_app
+from a11yadbui.presentation.tabs.about_tab import AboutTab
 from a11yadbui.presentation.tabs.apps_tab import AppsTab
 from a11yadbui.presentation.tabs.devices_tab import DevicesTab
 from a11yadbui.presentation.tabs.logcat_tab import LogcatTab
@@ -27,11 +28,11 @@ def qapp() -> QApplication:
 
 
 def test_main_window_structure(qapp: QApplication) -> None:
-    """Verify MainWindow initializes with 6 accessible tabs and a status bar."""
+    """Verify MainWindow initializes with 7 accessible tabs and a status bar."""
     window = MainWindow()
 
     assert window.windowTitle() == "A11yAdbUI"
-    assert window.tabs.count() == 6
+    assert window.tabs.count() == 7
 
     # Verify tabs exist and have expected types
     tab_widgets = [window.tabs.widget(i) for i in range(window.tabs.count())]
@@ -41,6 +42,7 @@ def test_main_window_structure(qapp: QApplication) -> None:
     assert any(isinstance(w, LogcatTab) for w in tab_widgets)
     assert any(isinstance(w, ScreenTab) for w in tab_widgets)
     assert any(isinstance(w, SettingsTab) for w in tab_widgets)
+    assert any(isinstance(w, AboutTab) for w in tab_widgets)
 
     # Verify accessibility metadata
     assert window.accessibleName() == "A11yAdbUI Main Window"

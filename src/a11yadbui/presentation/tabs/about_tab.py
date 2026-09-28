@@ -1,0 +1,238 @@
+"""About tab displaying application metadata, license, repository info, and ADB environment."""
+
+from __future__ import annotations
+
+import platform
+import sys
+
+from PySide6.QtWidgets import (
+    QApplication,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
+
+from a11yadbui import __version__
+from a11yadbui.application.managers.settings_manager import SettingsManager
+from a11yadbui.core.events.event import SettingsChangedEvent
+from a11yadbui.core.events.event_bus import EventBus
+from a11yadbui.core.interfaces.adb import AdbClient
+from a11yadbui.core.interfaces.adb_resolver import AdbResolver
+from a11yadbui.localization import _
+from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.widgets.accessible_text_edit import AccessibleTextEditReadOnly
+
+
+class AboutTab(QWidget):
+    """Tab presenting application metadata and ADB environment diagnostics."""
+
+    def __init__(
+        self,
+        adb_client: AdbClient | None = None,
+        adb_resolver: AdbResolver | None = None,
+        settings_manager: SettingsManager | None = None,
+        event_bus: EventBus | None = None,
+        enable_detailed_descriptions: bool | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.adb_client = adb_client
+        self.adb_resolver = adb_resolver
+        self.settings_manager = settings_manager
+        self.event_bus = event_bus
+
+        if enable_detailed_descriptions is not None:
+            self._enable_detailed_descriptions = enable_detailed_descriptions
+        elif self.settings_manager is not None and hasattr(self.settings_manager, "get_settings"):
+            self._enable_detailed_descriptions = (
+                self.settings_manager.get_settings().enable_detailed_accessible_descriptions
+            )
+        else:
+            self._enable_detailed_descriptions = True
+
+        self.setAccessibleName(_("About Tab"))
+
+        self._init_ui()
+        self.refresh_information()
+        self._subscribe_events()
+
+    def _init_ui(self) -> None:
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+
+        scroll = QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        content_widget = QWidget(scroll)
+        layout = QVBoxLayout(content_widget)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(12)
+
+        # === Section A: Application Information ===
+        self.app_group = QGroupBox(_("Application Information"), content_widget)
+        self.app_group.setAccessibleName(_("Application Information"))
+        app_layout = QVBoxLayout(self.app_group)
+        app_layout.setSpacing(8)
+
+        self.app_info_label = QLabel(_("Application &Metadata:"), self.app_group)
+        self.app_info_edit = AccessibleTextEditReadOnly(self.app_group)
+        self.app_info_edit.set_accessible_name(_("Application Information Details"))
+        self.app_info_label.setBuddy(self.app_info_edit)
+        self.app_info_edit.setMinimumHeight(140)
+        app_layout.addWidget(self.app_info_label)
+        app_layout.addWidget(self.app_info_edit)
+
+        app_btn_layout = QHBoxLayout()
+        app_btn_layout.addStretch()
+        self.copy_app_btn = QPushButton(_("&Copy Application Information"), self.app_group)
+        self.copy_app_btn.setAccessibleName(_("Copy Application Information"))
+        self.copy_app_btn.clicked.connect(self._on_copy_app_info)
+        app_btn_layout.addWidget(self.copy_app_btn)
+        app_layout.addLayout(app_btn_layout)
+
+        layout.addWidget(self.app_group)
+
+        # === Section B: ADB Environment Information ===
+        self.adb_group = QGroupBox(_("ADB Information"), content_widget)
+        self.adb_group.setAccessibleName(_("ADB Information"))
+        adb_layout = QVBoxLayout(self.adb_group)
+        adb_layout.setSpacing(8)
+
+        self.adb_info_label = QLabel(_("ADB &Environment Details:"), self.adb_group)
+        self.adb_info_edit = AccessibleTextEditReadOnly(self.adb_group)
+        self.adb_info_edit.set_accessible_name(_("ADB Environment Information Details"))
+        self.adb_info_label.setBuddy(self.adb_info_edit)
+        self.adb_info_edit.setMinimumHeight(140)
+        adb_layout.addWidget(self.adb_info_label)
+        adb_layout.addWidget(self.adb_info_edit)
+
+        adb_btn_layout = QHBoxLayout()
+        adb_btn_layout.addStretch()
+        self.copy_adb_btn = QPushButton(_("Copy &ADB Information"), self.adb_group)
+        self.copy_adb_btn.setAccessibleName(_("Copy ADB Information"))
+        self.copy_adb_btn.clicked.connect(self._on_copy_adb_info)
+        adb_btn_layout.addWidget(self.copy_adb_btn)
+        adb_layout.addLayout(adb_btn_layout)
+
+        layout.addWidget(self.adb_group)
+        layout.addStretch()
+
+        scroll.setWidget(content_widget)
+        main_layout.addWidget(scroll)
+
+        self.apply_detailed_descriptions(self._enable_detailed_descriptions)
+
+    def refresh_information(self) -> None:
+        """Populate both Application Information and ADB Environment text sections."""
+        self.app_info_edit.set_text(self._build_app_info_text())
+        self.adb_info_edit.set_text(self._build_adb_info_text())
+
+    def _build_app_info_text(self) -> str:
+        """Format complete application metadata."""
+        app_desc = _("Accessible Graphical User Interface for Android Debug Bridge (ADB)")
+        lines = [
+            "Application: A11yAdbUI",
+            f"Version: {__version__}",
+            f"Description: {app_desc}",
+            "License: GNU General Public License v3.0 (GPL-3.0-or-later)",
+            "Copyright: Copyright (C) 2026 tecwindow & A11yAdbUI Contributors",
+            "Publisher: tecwindow & A11yAdbUI Contributors",
+            "GitHub Repository: https://github.com/MesterPerfect/A11yAdbUI",
+            "Issue Tracker: https://github.com/MesterPerfect/A11yAdbUI/issues",
+            f"Python Version: {sys.version.split()[0]}",
+            f"Platform: {platform.system()} {platform.release()} ({platform.machine()})",
+        ]
+        return "\n".join(lines)
+
+    def _build_adb_info_text(self) -> str:
+        """Format ADB runtime diagnostics and path resolution."""
+        resolved_path_str = _("Unavailable")
+        if self.adb_resolver is not None:
+            try:
+                resolved_path = self.adb_resolver.resolve_adb_path()
+                if resolved_path:
+                    resolved_path_str = str(resolved_path)
+            except Exception:
+                pass
+
+        provider_str = "Bundled / System PATH"
+        if self.settings_manager is not None:
+            try:
+                settings = self.settings_manager.get_settings()
+                provider_str = getattr(settings.adb_provider, "value", str(settings.adb_provider))
+            except Exception:
+                pass
+
+        adb_version_str = _("Unavailable")
+        adb_raw_output = _("No ADB output available.")
+        if self.adb_client is not None:
+            try:
+                version_info = self.adb_client.get_version()
+                adb_version_str = version_info.version_string or _("Unavailable")
+                adb_raw_output = version_info.raw or _("No ADB output available.")
+                if version_info.installed_path and resolved_path_str == _("Unavailable"):
+                    resolved_path_str = version_info.installed_path
+            except Exception as e:
+                adb_raw_output = f"Error querying ADB version: {e}"
+
+        lines = [
+            f"ADB Version: {adb_version_str}",
+            f"ADB Executable Path: {resolved_path_str}",
+            f"ADB Provider: {provider_str}",
+            f"Host Architecture: {platform.machine()} ({platform.architecture()[0]})",
+            f"Operating System: {platform.system()} {platform.release()}",
+            "",
+            "--- ADB Version Output ---",
+            adb_raw_output,
+        ]
+        return "\n".join(lines)
+
+    def _on_copy_app_info(self) -> None:
+        """Copy the full application information text to clipboard."""
+        text = self.app_info_edit.toPlainText()
+        clipboard = QApplication.clipboard()
+        if clipboard is not None:
+            clipboard.setText(text)
+
+    def _on_copy_adb_info(self) -> None:
+        """Copy the full ADB information text to clipboard."""
+        text = self.adb_info_edit.toPlainText()
+        clipboard = QApplication.clipboard()
+        if clipboard is not None:
+            clipboard.setText(text)
+
+    def apply_detailed_descriptions(self, enabled: bool) -> None:
+        """Apply or clear detailed accessible descriptions for AboutTab controls."""
+        self._enable_detailed_descriptions = enabled
+        descriptions = {
+            self: _(
+                "View application version, license, repository details, "
+                "and ADB environment information."
+            ),
+            self.app_info_edit: _(
+                "Read-only text displaying application metadata, license, and repository URL."
+            ),
+            self.copy_app_btn: _(
+                "Copy complete application metadata to clipboard. Keyboard shortcut: Alt+C."
+            ),
+            self.adb_info_edit: _(
+                "Read-only text displaying ADB version, resolved path, and host environment."
+            ),
+            self.copy_adb_btn: _(
+                "Copy complete ADB environment details to clipboard. Keyboard shortcut: Alt+A."
+            ),
+        }
+        apply_accessible_descriptions(descriptions, enabled=enabled)
+
+    def _subscribe_events(self) -> None:
+        if self.event_bus is None:
+            return
+
+        def handle_settings_changed(event: SettingsChangedEvent) -> None:
+            self.refresh_information()
+
+        self.event_bus.subscribe(SettingsChangedEvent, handle_settings_changed)
