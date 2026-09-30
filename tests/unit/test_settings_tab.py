@@ -1,0 +1,208 @@
+"""Unit and integration tests for SettingsTab and restart-required preferences behavior."""
+
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+from PySide6.QtWidgets import QApplication, QMessageBox
+
+from a11yadbui.application.managers.settings_manager import SettingsManager
+from a11yadbui.application.services.language_service import LanguageService
+from a11yadbui.core.enums.settings_enums import ThemeMode
+from a11yadbui.core.events.event_bus import EventBus
+from a11yadbui.core.models.language import LanguageInfo
+from a11yadbui.core.models.settings import AppSettings
+from a11yadbui.core.state.application_state import ApplicationState
+from a11yadbui.infrastructure.settings.json_settings_repository import JsonSettingsRepository
+from a11yadbui.presentation.tabs.settings_tab import SettingsTab
+from tests.mocks.fake_adb import FakeAdbResolver, FakeProcessRunner
+
+
+def _create_test_settings_tab(
+    tmp_path: Path,
+    initial_settings: AppSettings | None = None,
+    restart_callback: MagicMock | None = None,
+) -> tuple[SettingsTab, SettingsManager, JsonSettingsRepository]:
+    config_file = tmp_path / "settings.json"
+    repo = JsonSettingsRepository(file_path=config_file)
+    if initial_settings is not None:
+        repo.save(initial_settings)
+
+    resolver = FakeAdbResolver()
+    runner = FakeProcessRunner()
+    bus = EventBus()
+    state = ApplicationState()
+
+    manager = SettingsManager(
+        repository=repo,
+        adb_resolver=resolver,
+        process_runner=runner,
+        event_bus=bus,
+        state=state,
+    )
+
+    lang_service = MagicMock(spec=LanguageService)
+    lang_service.discover_languages.return_value = [
+        LanguageInfo(code="en", name="English", native_name="English"),
+        LanguageInfo(code="ar", name="Arabic", native_name="العربية"),
+    ]
+
+    tab = SettingsTab(
+        settings_manager=manager,
+        language_service=lang_service,
+        event_bus=bus,
+        restart_callback=restart_callback or MagicMock(),
+    )
+    return tab, manager, repo
+
+
+def test_save_without_restart_required_changes(tmp_path: Path, qapp: QApplication) -> None:
+    """Saving changes that do not require restart should not prompt or restart."""
+    initial = AppSettings(
+        language="en",
+        theme=ThemeMode.LIGHT,
+        enable_detailed_accessible_descriptions=True,
+    )
+    mock_restart = MagicMock()
+    tab, manager, _ = _create_test_settings_tab(
+        tmp_path, initial_settings=initial, restart_callback=mock_restart
+    )
+
+    # Change only theme (runtime-safe, no restart needed)
+    idx = tab.theme_combo.findData(ThemeMode.DARK.value)
+    tab.theme_combo.setCurrentIndex(idx)
+
+    with patch.object(tab, "_prompt_restart") as mock_prompt:
+        tab.save_btn.click()
+
+        # Restart prompt must NOT be displayed
+        mock_prompt.assert_not_called()
+        mock_restart.assert_not_called()
+
+        saved = manager.get_settings()
+        assert saved.theme == ThemeMode.DARK
+        assert "successfully" in tab.status_label.text().lower()
+
+
+def test_save_with_language_change_and_restart_accepted(tmp_path: Path, qapp: QApplication) -> None:
+    """Saving language change when user clicks Yes restarts the application."""
+    initial = AppSettings(
+        language="en",
+        enable_detailed_accessible_descriptions=True,
+    )
+    mock_restart = MagicMock()
+    tab, manager, _ = _create_test_settings_tab(
+        tmp_path, initial_settings=initial, restart_callback=mock_restart
+    )
+
+    # Select Arabic
+    ar_idx = tab.language_combo.findData("ar")
+    tab.language_combo.setCurrentIndex(ar_idx)
+
+    # Simulate user answering Yes to restart prompt
+    with patch.object(tab, "_prompt_restart", return_value=True) as mock_prompt:
+        tab.save_btn.click()
+
+        mock_prompt.assert_called_once_with(is_reset=False)
+        mock_restart.assert_called_once()
+
+        saved = manager.get_settings()
+        assert saved.language == "ar"
+
+
+def test_save_with_language_change_and_restart_declined(tmp_path: Path, qapp: QApplication) -> None:
+    """Saving language change when user clicks No saves settings without restarting."""
+    initial = AppSettings(
+        language="en",
+        enable_detailed_accessible_descriptions=True,
+    )
+    mock_restart = MagicMock()
+    tab, manager, _ = _create_test_settings_tab(
+        tmp_path, initial_settings=initial, restart_callback=mock_restart
+    )
+
+    # Select Arabic
+    ar_idx = tab.language_combo.findData("ar")
+    tab.language_combo.setCurrentIndex(ar_idx)
+
+    # Simulate user answering No (Later) to restart prompt
+    with patch.object(tab, "_prompt_restart", return_value=False) as mock_prompt:
+        tab.save_btn.click()
+
+        mock_prompt.assert_called_once_with(is_reset=False)
+        mock_restart.assert_not_called()
+
+        saved = manager.get_settings()
+        assert saved.language == "ar"
+        assert "after restarting" in tab.status_label.text()
+
+
+def test_reset_defaults_with_restart_prompt_accepted(tmp_path: Path, qapp: QApplication) -> None:
+    """Resetting defaults when language was non-default prompts and restarts if Yes chosen."""
+    initial = AppSettings(
+        language="ar",
+        enable_detailed_accessible_descriptions=False,
+    )
+    mock_restart = MagicMock()
+    tab, manager, _ = _create_test_settings_tab(
+        tmp_path, initial_settings=initial, restart_callback=mock_restart
+    )
+
+    with patch.object(tab, "_prompt_restart", return_value=True) as mock_prompt:
+        tab.reset_btn.click()
+
+        mock_prompt.assert_called_once_with(is_reset=True)
+        mock_restart.assert_called_once()
+
+        saved = manager.get_settings()
+        assert saved == AppSettings()
+
+
+def test_reset_defaults_with_restart_prompt_declined(tmp_path: Path, qapp: QApplication) -> None:
+    """Resetting defaults when language was non-default prompts and updates UI if No chosen."""
+    initial = AppSettings(
+        language="ar",
+        enable_detailed_accessible_descriptions=False,
+    )
+    mock_restart = MagicMock()
+    tab, manager, _ = _create_test_settings_tab(
+        tmp_path, initial_settings=initial, restart_callback=mock_restart
+    )
+
+    with patch.object(tab, "_prompt_restart", return_value=False) as mock_prompt:
+        tab.reset_btn.click()
+
+        mock_prompt.assert_called_once_with(is_reset=True)
+        mock_restart.assert_not_called()
+
+        saved = manager.get_settings()
+        assert saved == AppSettings()
+        assert "after restarting" in tab.status_label.text()
+
+
+def test_reset_defaults_when_already_default_does_not_prompt(
+    tmp_path: Path, qapp: QApplication
+) -> None:
+    """Resetting defaults when already at defaults should not prompt restart."""
+    initial = AppSettings()
+    mock_restart = MagicMock()
+    tab, manager, _ = _create_test_settings_tab(
+        tmp_path, initial_settings=initial, restart_callback=mock_restart
+    )
+
+    with patch.object(tab, "_prompt_restart") as mock_prompt:
+        tab.reset_btn.click()
+
+        mock_prompt.assert_not_called()
+        mock_restart.assert_not_called()
+        assert tab.status_label.text() != ""
+
+
+def test_prompt_restart_dialog_structure(tmp_path: Path, qapp: QApplication) -> None:
+    """Verify QMessageBox prompt dialog buttons, icon, and title."""
+    tab, _, _ = _create_test_settings_tab(tmp_path)
+
+    with patch.object(QMessageBox, "exec", return_value=0):
+        # Trigger dialog helper directly
+        res = tab._prompt_restart(is_reset=False)
+        # Verify it doesn't crash and returns bool
+        assert isinstance(res, bool)

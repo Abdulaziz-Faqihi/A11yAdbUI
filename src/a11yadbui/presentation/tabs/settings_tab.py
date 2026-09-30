@@ -1,11 +1,14 @@
 """Settings tab providing accessible application preferences and ADB provider configuration."""
 
+import subprocess
 import sys
 import threading
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import (
+    QApplication,
     QButtonGroup,
     QCheckBox,
     QComboBox,
@@ -14,6 +17,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMessageBox,
     QPushButton,
     QRadioButton,
     QScrollArea,
@@ -29,6 +33,27 @@ from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.settings import AppSettings
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+
+
+def restart_application() -> None:
+    """Spawn a new instance of the application and terminate current instance."""
+    if getattr(sys, "frozen", False):
+        args = [sys.executable, *sys.argv[1:]]
+    else:
+        args = [sys.executable, *sys.argv]
+
+    creationflags = 0
+    if sys.platform == "win32":
+        creationflags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+
+    try:
+        subprocess.Popen(args, creationflags=creationflags, close_fds=True)
+    except Exception:
+        pass
+
+    qapp = QApplication.instance()
+    if qapp is not None:
+        qapp.quit()
 
 
 class SettingsTabSignalBridge(QObject):
@@ -47,6 +72,7 @@ class SettingsTab(QWidget):
         language_service: LanguageService | None = None,
         event_bus: EventBus | None = None,
         enable_detailed_descriptions: bool | None = None,
+        restart_callback: Callable[[], None] | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -55,6 +81,7 @@ class SettingsTab(QWidget):
             language_service if language_service is not None else LanguageService()
         )
         self.event_bus = event_bus
+        self._restart_callback = restart_callback or restart_application
 
         if enable_detailed_descriptions is not None:
             self._enable_detailed_descriptions = enable_detailed_descriptions
@@ -461,11 +488,38 @@ class SettingsTab(QWidget):
                 _("ADB Test Failed: {message}").format(message=message), is_error=True
             )
 
+    def _prompt_restart(self, is_reset: bool = False) -> bool:
+        """Prompt user whether to restart now. Returns True if Yes was chosen."""
+        if is_reset:
+            msg = _(
+                "Resetting settings restored values that require restarting "
+                "A11yAdbUI to take effect.\n\n"
+                "Would you like to restart the application now?"
+            )
+        else:
+            msg = _(
+                "One or more settings you changed require restarting "
+                "A11yAdbUI to take effect.\n\n"
+                "Would you like to restart the application now?"
+            )
+        box = QMessageBox(self)
+        box.setWindowTitle(_("Restart Required"))
+        box.setText(msg)
+        box.setIcon(QMessageBox.Icon.Question)
+        yes_btn = box.addButton(_("&Restart Now"), QMessageBox.ButtonRole.YesRole)
+        no_btn = box.addButton(_("&Later"), QMessageBox.ButtonRole.NoRole)
+        box.setDefaultButton(yes_btn)
+        box.setEscapeButton(no_btn)
+        box.exec()
+        return box.clickedButton() == yes_btn
+
     def _on_save_settings(self) -> None:
         """Collect form values, update settings, and persist."""
         if self.settings_manager is None:
             self._show_status(_("Settings manager unavailable."), is_error=True)
             return
+
+        current_saved = self.settings_manager.get_settings()
 
         provider = (
             AdbProviderType.CUSTOM if self.custom_radio.isChecked() else AdbProviderType.BUNDLED
@@ -501,8 +555,25 @@ class SettingsTab(QWidget):
             logcat_buffer_capacity=buffer_size,
         )
 
-        self.settings_manager.save_settings(new_settings)
-        self._show_status(_("Settings saved successfully."), is_error=False)
+        needs_restart = current_saved.has_restart_required_changes(new_settings)
+
+        if needs_restart:
+            if self._prompt_restart(is_reset=False):
+                self.settings_manager.save_settings(new_settings)
+                self._restart_callback()
+                return
+            else:
+                self.settings_manager.save_settings(new_settings)
+                self._show_status(
+                    _(
+                        "Settings saved. Some changes will take effect after "
+                        "restarting the application."
+                    ),
+                    is_error=False,
+                )
+        else:
+            self.settings_manager.save_settings(new_settings)
+            self._show_status(_("Settings saved successfully."), is_error=False)
 
     def _on_reset_defaults(self) -> None:
         """Reset settings to default values and update UI."""
@@ -510,9 +581,30 @@ class SettingsTab(QWidget):
             self._show_status(_("Settings manager unavailable."), is_error=True)
             return
 
-        defaults = self.settings_manager.reset_to_defaults()
-        self._populate_fields(defaults)
-        self._show_status(_("Settings reset to defaults."), is_error=False)
+        current_saved = self.settings_manager.get_settings()
+        default_settings = AppSettings()
+        needs_restart = current_saved.has_restart_required_changes(default_settings)
+
+        if needs_restart:
+            if self._prompt_restart(is_reset=True):
+                defaults = self.settings_manager.reset_to_defaults()
+                self._populate_fields(defaults)
+                self._restart_callback()
+                return
+            else:
+                defaults = self.settings_manager.reset_to_defaults()
+                self._populate_fields(defaults)
+                self._show_status(
+                    _(
+                        "Settings reset to defaults. Some changes will take effect after "
+                        "restarting the application."
+                    ),
+                    is_error=False,
+                )
+        else:
+            defaults = self.settings_manager.reset_to_defaults()
+            self._populate_fields(defaults)
+            self._show_status(_("Settings reset to defaults."), is_error=False)
 
     def _on_settings_saved(self, message: str) -> None:
         self._show_status(message, is_error=False)

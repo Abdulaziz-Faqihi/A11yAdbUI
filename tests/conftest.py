@@ -1,12 +1,23 @@
 """Global pytest fixtures and configuration."""
 
-from __future__ import annotations
-
+import os
 from collections.abc import Generator
 
 import pytest
+from PySide6.QtWidgets import QApplication
 
 from a11yadbui.localization import set_language
+
+
+@pytest.fixture(scope="session")
+def qapp() -> QApplication:
+    """Fixture providing a QApplication instance in offscreen mode."""
+    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    app = QApplication.instance()
+    if app is None:
+        return QApplication(["--platform", "offscreen"])
+    assert isinstance(app, QApplication)
+    return app
 
 
 @pytest.fixture(autouse=True)
