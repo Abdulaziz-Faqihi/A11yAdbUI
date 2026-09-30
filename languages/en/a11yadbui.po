@@ -34,7 +34,7 @@ msgstr "&Apps"
 msgid "&Auto-scroll"
 msgstr "&Auto-scroll"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:97
+#: src/a11yadbui/presentation/tabs/settings_tab.py:124
 msgid "&Bundled / System PATH"
 msgstr "&Bundled / System PATH"
 
@@ -62,7 +62,7 @@ msgstr "&Copy Application Information"
 msgid "&Copy Information"
 msgstr "&Copy Information"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:103
+#: src/a11yadbui/presentation/tabs/settings_tab.py:130
 msgid "&Custom Executable"
 msgstr "&Custom Executable"
 
@@ -94,9 +94,13 @@ msgstr "&Force Stop"
 msgid "&Install APK..."
 msgstr "&Install APK..."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:138
+#: src/a11yadbui/presentation/tabs/settings_tab.py:165
 msgid "&Language (requires restart):"
 msgstr "&Language (requires restart):"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:510
+msgid "&Later"
+msgstr "&Later"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:158 src/a11yadbui/presentation/tabs/apps_tab.py:421
 msgid "&Launch"
@@ -122,15 +126,19 @@ msgstr "&Refresh"
 msgid "&Refresh Devices"
 msgstr "&Refresh Devices"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:257
+#: src/a11yadbui/presentation/tabs/settings_tab.py:284
 msgid "&Reset to Defaults"
 msgstr "&Reset to Defaults"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:509
+msgid "&Restart Now"
+msgstr "&Restart Now"
 
 #: src/a11yadbui/presentation/tabs/screen_tab.py:132
 msgid "&Save Screenshot..."
 msgstr "&Save Screenshot..."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:253
+#: src/a11yadbui/presentation/tabs/settings_tab.py:280
 msgid "&Save Settings"
 msgstr "&Save Settings"
 
@@ -150,7 +158,7 @@ msgstr "&Start Recording..."
 msgid "&Take Screenshot"
 msgstr "&Take Screenshot"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:118
+#: src/a11yadbui/presentation/tabs/settings_tab.py:145
 msgid "&Test ADB"
 msgstr "&Test ADB"
 
@@ -194,7 +202,7 @@ msgstr "ADB Console"
 msgid "ADB Environment Information Details"
 msgstr "ADB Environment Information Details"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:109
+#: src/a11yadbui/presentation/tabs/settings_tab.py:136
 msgid "ADB Executable &Path:"
 msgstr "ADB Executable &Path:"
 
@@ -202,19 +210,19 @@ msgstr "ADB Executable &Path:"
 msgid "ADB Information"
 msgstr "ADB Information"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:91
+#: src/a11yadbui/presentation/tabs/settings_tab.py:118
 msgid "ADB Provider"
 msgstr "ADB Provider"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:92
+#: src/a11yadbui/presentation/tabs/settings_tab.py:119
 msgid "ADB Provider configuration"
 msgstr "ADB Provider configuration"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:461
+#: src/a11yadbui/presentation/tabs/settings_tab.py:488
 msgid "ADB Test Failed: {message}"
 msgstr "ADB Test Failed: {message}"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:457
+#: src/a11yadbui/presentation/tabs/settings_tab.py:484
 msgid "ADB Test Succeeded: {message}"
 msgstr "ADB Test Succeeded: {message}"
 
@@ -270,7 +278,7 @@ msgstr "All (Verbose)"
 msgid "All Applications"
 msgstr "All Applications"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:382
+#: src/a11yadbui/presentation/tabs/settings_tab.py:409
 msgid "All Files (*)"
 msgstr "All Files (*)"
 
@@ -322,7 +330,7 @@ msgstr "Application Information"
 msgid "Application Information Details"
 msgstr "Application Information Details"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:140
+#: src/a11yadbui/presentation/tabs/settings_tab.py:167
 msgid "Application Language, requires restart"
 msgstr "Application Language, requires restart"
 
@@ -334,7 +342,7 @@ msgstr "Application Name: {name}"
 msgid "Application Sections"
 msgstr "Application Sections"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:152
+#: src/a11yadbui/presentation/tabs/settings_tab.py:179
 msgid "Application Theme"
 msgstr "Application Theme"
 
@@ -398,39 +406,39 @@ msgstr "Begin streaming logcat output from the active device."
 msgid "Bootloader / Fastboot"
 msgstr "Bootloader / Fastboot"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:208
+#: src/a11yadbui/presentation/tabs/settings_tab.py:235
 msgid "Bro&wse Folder..."
 msgstr "Bro&wse Folder..."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:114
+#: src/a11yadbui/presentation/tabs/settings_tab.py:141
 msgid "Browse &ADB..."
 msgstr "Browse &ADB..."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:209
+#: src/a11yadbui/presentation/tabs/settings_tab.py:236
 msgid "Browse General Save Directory"
 msgstr "Browse General Save Directory"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:191
+#: src/a11yadbui/presentation/tabs/settings_tab.py:218
 msgid "Browse R&ecordings..."
 msgstr "Browse R&ecordings..."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:192
+#: src/a11yadbui/presentation/tabs/settings_tab.py:219
 msgid "Browse Recording Save Folder"
 msgstr "Browse Recording Save Folder"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:171
+#: src/a11yadbui/presentation/tabs/settings_tab.py:198
 msgid "Browse Screensh&ots..."
 msgstr "Browse Screensh&ots..."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:172
+#: src/a11yadbui/presentation/tabs/settings_tab.py:199
 msgid "Browse Screenshot Save Folder"
 msgstr "Browse Screenshot Save Folder"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:115
+#: src/a11yadbui/presentation/tabs/settings_tab.py:142
 msgid "Browse for ADB executable"
 msgstr "Browse for ADB executable"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:236
+#: src/a11yadbui/presentation/tabs/settings_tab.py:263
 msgid "Buffer Si&ze (lines):"
 msgstr "Buffer Si&ze (lines):"
 
@@ -610,7 +618,7 @@ msgstr "Command:"
 msgid "Completed"
 msgstr "Completed"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:291
+#: src/a11yadbui/presentation/tabs/settings_tab.py:318
 msgid "Configure application preferences, theme, language, and ADB provider."
 msgstr "Configure application preferences, theme, language, and ADB provider."
 
@@ -618,7 +626,7 @@ msgstr "Configure application preferences, theme, language, and ADB provider."
 msgid "Confirm"
 msgstr "Confirm"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:219
+#: src/a11yadbui/presentation/tabs/settings_tab.py:246
 msgid "Confirm &destructive actions (e.g. app uninstall, device reboot)"
 msgstr "Confirm &destructive actions (e.g. app uninstall, device reboot)"
 
@@ -722,7 +730,7 @@ msgstr "Create a desktop shortcut"
 msgid "Current target device"
 msgstr "Current target device"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:111
+#: src/a11yadbui/presentation/tabs/settings_tab.py:138
 msgid "Custom ADB Executable Path"
 msgstr "Custom ADB Executable Path"
 
@@ -730,7 +738,7 @@ msgstr "Custom ADB Executable Path"
 msgid "Custom Executable"
 msgstr "Custom Executable"
 
-#: src/a11yadbui/core/enums/settings_enums.py:35 src/a11yadbui/presentation/tabs/settings_tab.py:155
+#: src/a11yadbui/core/enums/settings_enums.py:35 src/a11yadbui/presentation/tabs/settings_tab.py:182
 msgid "Dark"
 msgstr "Dark"
 
@@ -738,15 +746,15 @@ msgstr "Dark"
 msgid "Debug"
 msgstr "Debug"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:205
+#: src/a11yadbui/presentation/tabs/settings_tab.py:232
 msgid "Default: Documents/A11yAdbUI"
 msgstr "Default: Documents/A11yAdbUI"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:168
+#: src/a11yadbui/presentation/tabs/settings_tab.py:195
 msgid "Default: Pictures"
 msgstr "Default: Pictures"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:188
+#: src/a11yadbui/presentation/tabs/settings_tab.py:215
 msgid "Default: Videos"
 msgstr "Default: Videos"
 
@@ -876,7 +884,7 @@ msgstr "Elapsed Time: 00:00"
 msgid "Elapsed Time: {minutes:02d}:{seconds:02d}"
 msgstr "Elapsed Time: {minutes:02d}:{seconds:02d}"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:226
+#: src/a11yadbui/presentation/tabs/settings_tab.py:253
 msgid "Enable &detailed accessible descriptions (requires restart)"
 msgstr "Enable &detailed accessible descriptions (requires restart)"
 
@@ -888,7 +896,7 @@ msgstr "Enable application {name}"
 msgid "Enable compound commands, pipes, and redirection. Use caution."
 msgstr "Enable compound commands, pipes, and redirection. Use caution."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:229
+#: src/a11yadbui/presentation/tabs/settings_tab.py:256
 msgid "Enable detailed accessible descriptions, requires restart"
 msgstr "Enable detailed accessible descriptions, requires restart"
 
@@ -948,11 +956,11 @@ msgstr "Error: Shell chaining, redirection, or variables (|, ;, &, >, <, `, $) r
 msgid "Error: Shell command is empty."
 msgstr "Error: Shell command is empty."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:523
+#: src/a11yadbui/presentation/tabs/settings_tab.py:615
 msgid "Error: {message}"
 msgstr "Error: {message}"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:380
+#: src/a11yadbui/presentation/tabs/settings_tab.py:407
 msgid "Executable Files (*.exe);;All Files (*)"
 msgstr "Executable Files (*.exe);;All Files (*)"
 
@@ -1092,27 +1100,27 @@ msgstr "Force stopped '{package_name}'."
 msgid "Force stopping {name}..."
 msgstr "Force stopping {name}..."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:299
+#: src/a11yadbui/presentation/tabs/settings_tab.py:326
 msgid "Full path to the custom adb.exe or adb binary on disk."
 msgstr "Full path to the custom adb.exe or adb binary on disk."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:132
+#: src/a11yadbui/presentation/tabs/settings_tab.py:159
 msgid "General Application Preferences"
 msgstr "General Application Preferences"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:131
+#: src/a11yadbui/presentation/tabs/settings_tab.py:158
 msgid "General Preferences"
 msgstr "General Preferences"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:202
+#: src/a11yadbui/presentation/tabs/settings_tab.py:229
 msgid "General Sa&ve Directory:"
 msgstr "General Sa&ve Directory:"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:204
+#: src/a11yadbui/presentation/tabs/settings_tab.py:231
 msgid "General Save Directory"
 msgstr "General Save Directory"
 
-#: src/a11yadbui/core/enums/settings_enums.py:37 src/a11yadbui/presentation/tabs/settings_tab.py:156
+#: src/a11yadbui/core/enums/settings_enums.py:37 src/a11yadbui/presentation/tabs/settings_tab.py:183
 msgid "High Contrast"
 msgstr "High Contrast"
 
@@ -1176,7 +1184,7 @@ msgstr "Launched '{package_name}' successfully."
 msgid "Launching {name}..."
 msgstr "Launching {name}..."
 
-#: src/a11yadbui/core/enums/settings_enums.py:33 src/a11yadbui/presentation/tabs/settings_tab.py:154
+#: src/a11yadbui/core/enums/settings_enums.py:33 src/a11yadbui/presentation/tabs/settings_tab.py:181
 msgid "Light"
 msgstr "Light"
 
@@ -1192,7 +1200,7 @@ msgstr "Local log output cleared."
 msgid "Log &Output:"
 msgstr "Log &Output:"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:238
+#: src/a11yadbui/presentation/tabs/settings_tab.py:265
 msgid "Logcat Buffer Capacity"
 msgstr "Logcat Buffer Capacity"
 
@@ -1228,7 +1236,7 @@ msgstr "Main application window containing navigation tabs and device status."
 msgid "Manage installed Android applications, install APKs, uninstall, and view details."
 msgstr "Manage installed Android applications, install APKs, uninstall, and view details."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:316
+#: src/a11yadbui/presentation/tabs/settings_tab.py:343
 msgid "Maximum number of Logcat entries kept in memory."
 msgstr "Maximum number of Logcat entries kept in memory."
 
@@ -1296,11 +1304,21 @@ msgstr "Not Recording"
 msgid "Not available"
 msgstr "Not available"
 
+#: src/a11yadbui/presentation/tabs/settings_tab.py:500
+msgid ""
+"One or more settings you changed require restarting A11yAdbUI to take effect.\n"
+"\n"
+"Would you like to restart the application now?"
+msgstr ""
+"One or more settings you changed require restarting A11yAdbUI to take effect.\n"
+"\n"
+"Would you like to restart the application now?"
+
 #: installer/A11yAdbUI.iss:1
 msgid "Open Application Directory"
 msgstr "Open Application Directory"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:300
+#: src/a11yadbui/presentation/tabs/settings_tab.py:327
 msgid "Open file dialog to locate custom ADB binary."
 msgstr "Open file dialog to locate custom ADB binary."
 
@@ -1368,7 +1386,7 @@ msgstr "Package '{package_name}' uninstalled successfully."
 msgid "Package ID: {package}"
 msgstr "Package ID: {package}"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:317
+#: src/a11yadbui/presentation/tabs/settings_tab.py:344
 msgid "Persist and apply the updated settings."
 msgstr "Persist and apply the updated settings."
 
@@ -1376,7 +1394,7 @@ msgstr "Persist and apply the updated settings."
 msgid "Please enter a command to execute."
 msgstr "Please enter a command to execute."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:435
+#: src/a11yadbui/presentation/tabs/settings_tab.py:462
 msgid "Please specify an ADB executable path to test."
 msgstr "Please specify an ADB executable path to test."
 
@@ -1392,7 +1410,7 @@ msgstr "Process failed with exit code {code}"
 msgid "Progress: {progress}%"
 msgstr "Progress: {progress}%"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:309
+#: src/a11yadbui/presentation/tabs/settings_tab.py:336
 msgid "Prompt for confirmation before performing irreversible operations."
 msgstr "Prompt for confirmation before performing irreversible operations."
 
@@ -1416,7 +1434,7 @@ msgstr "Ready - No active device"
 msgid "Ready."
 msgstr "Ready."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:185
+#: src/a11yadbui/presentation/tabs/settings_tab.py:212
 msgid "Recordin&g Folder:"
 msgstr "Recordin&g Folder:"
 
@@ -1428,7 +1446,7 @@ msgstr "Recording"
 msgid "Recording Elapsed Time"
 msgstr "Recording Elapsed Time"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:187
+#: src/a11yadbui/presentation/tabs/settings_tab.py:214
 msgid "Recording Save Folder"
 msgstr "Recording Save Folder"
 
@@ -1480,11 +1498,25 @@ msgstr "Remove A11yAdbUI settings and user data"
 msgid "Requesting command cancellation..."
 msgstr "Requesting command cancellation..."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:258
+#: src/a11yadbui/presentation/tabs/settings_tab.py:285
 msgid "Reset to Defaults"
 msgstr "Reset to Defaults"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:318
+#: src/a11yadbui/presentation/tabs/settings_tab.py:494
+msgid ""
+"Resetting settings restored values that require restarting A11yAdbUI to take effect.\n"
+"\n"
+"Would you like to restart the application now?"
+msgstr ""
+"Resetting settings restored values that require restarting A11yAdbUI to take effect.\n"
+"\n"
+"Would you like to restart the application now?"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:506
+msgid "Restart Required"
+msgstr "Restart Required"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:345
 msgid "Restore all settings to their default values."
 msgstr "Restore all settings to their default values."
 
@@ -1512,7 +1544,7 @@ msgstr "Save Screen Recording"
 msgid "Save Screenshot"
 msgstr "Save Screenshot"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:254
+#: src/a11yadbui/presentation/tabs/settings_tab.py:281
 msgid "Save Settings"
 msgstr "Save Settings"
 
@@ -1556,7 +1588,7 @@ msgstr "Screen tools status"
 msgid "Screenshot"
 msgstr "Screenshot"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:165
+#: src/a11yadbui/presentation/tabs/settings_tab.py:192
 msgid "Screenshot &Folder:"
 msgstr "Screenshot &Folder:"
 
@@ -1564,7 +1596,7 @@ msgstr "Screenshot &Folder:"
 msgid "Screenshot Controls"
 msgstr "Screenshot Controls"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:167
+#: src/a11yadbui/presentation/tabs/settings_tab.py:194
 msgid "Screenshot Save Folder"
 msgstr "Screenshot Save Folder"
 
@@ -1608,7 +1640,7 @@ msgstr "Search messages..."
 msgid "Search:"
 msgstr "Search:"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:388
+#: src/a11yadbui/presentation/tabs/settings_tab.py:415
 msgid "Select ADB Executable"
 msgstr "Select ADB Executable"
 
@@ -1616,15 +1648,15 @@ msgstr "Select ADB Executable"
 msgid "Select APK to Install"
 msgstr "Select APK to Install"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:425
+#: src/a11yadbui/presentation/tabs/settings_tab.py:452
 msgid "Select Default Save Directory"
 msgstr "Select Default Save Directory"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:413
+#: src/a11yadbui/presentation/tabs/settings_tab.py:440
 msgid "Select Recording Save Folder"
 msgstr "Select Recording Save Folder"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:401
+#: src/a11yadbui/presentation/tabs/settings_tab.py:428
 msgid "Select Screenshot Save Folder"
 msgstr "Select Screenshot Save Folder"
 
@@ -1632,11 +1664,11 @@ msgstr "Select Screenshot Save Folder"
 msgid "Select and install an APK file onto the device."
 msgstr "Select and install an APK file onto the device."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:302
+#: src/a11yadbui/presentation/tabs/settings_tab.py:329
 msgid "Select application user interface language. Changing language requires application restart to take effect."
 msgstr "Select application user interface language. Changing language requires application restart to take effect."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:308
+#: src/a11yadbui/presentation/tabs/settings_tab.py:335
 msgid "Select default general folder for application files."
 msgstr "Select default general folder for application files."
 
@@ -1644,15 +1676,15 @@ msgstr "Select default general folder for application files."
 msgid "Select destination and begin recording the Android device screen"
 msgstr "Select destination and begin recording the Android device screen"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:307
+#: src/a11yadbui/presentation/tabs/settings_tab.py:334
 msgid "Select folder for saved screen recordings."
 msgstr "Select folder for saved screen recordings."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:174 src/a11yadbui/presentation/tabs/settings_tab.py:306
+#: src/a11yadbui/presentation/tabs/settings_tab.py:201 src/a11yadbui/presentation/tabs/settings_tab.py:333
 msgid "Select folder for saved screenshots."
 msgstr "Select folder for saved screenshots."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:292
+#: src/a11yadbui/presentation/tabs/settings_tab.py:319
 msgid "Select whether to use the bundled ADB executable or a custom ADB binary."
 msgstr "Select whether to use the bundled ADB executable or a custom ADB binary."
 
@@ -1660,25 +1692,33 @@ msgstr "Select whether to use the bundled ADB executable or a custom ADB binary.
 msgid "Serial"
 msgstr "Serial"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:268
+#: src/a11yadbui/presentation/tabs/settings_tab.py:295
 msgid "Settings Status"
 msgstr "Settings Status"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:68
+#: src/a11yadbui/presentation/tabs/settings_tab.py:95
 msgid "Settings Tab"
 msgstr "Settings Tab"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:439 src/a11yadbui/presentation/tabs/settings_tab.py:467 src/a11yadbui/presentation/tabs/settings_tab.py:510
+#: src/a11yadbui/presentation/tabs/settings_tab.py:466 src/a11yadbui/presentation/tabs/settings_tab.py:519 src/a11yadbui/presentation/tabs/settings_tab.py:581
 msgid "Settings manager unavailable."
 msgstr "Settings manager unavailable."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:515
+#: src/a11yadbui/presentation/tabs/settings_tab.py:607
 msgid "Settings reset to defaults."
 msgstr "Settings reset to defaults."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:505
+#: src/a11yadbui/presentation/tabs/settings_tab.py:598
+msgid "Settings reset to defaults. Some changes will take effect after restarting the application."
+msgstr "Settings reset to defaults. Some changes will take effect after restarting the application."
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:576
 msgid "Settings saved successfully."
 msgstr "Settings saved successfully."
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:568
+msgid "Settings saved. Some changes will take effect after restarting the application."
+msgstr "Settings saved. Some changes will take effect after restarting the application."
 
 #: src/a11yadbui/presentation/tabs/shell_tab.py:146
 msgid "Shell Tab"
@@ -1732,7 +1772,7 @@ msgstr "Status announcement"
 msgid "Status bar"
 msgstr "Status bar"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:319
+#: src/a11yadbui/presentation/tabs/settings_tab.py:346
 msgid "Status messages for settings actions."
 msgstr "Status messages for settings actions."
 
@@ -1796,11 +1836,11 @@ msgstr "System"
 msgid "System Applications"
 msgstr "System Applications"
 
-#: src/a11yadbui/core/enums/settings_enums.py:38 src/a11yadbui/presentation/tabs/settings_tab.py:153
+#: src/a11yadbui/core/enums/settings_enums.py:38 src/a11yadbui/presentation/tabs/settings_tab.py:180
 msgid "System Default"
 msgstr "System Default"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:150
+#: src/a11yadbui/presentation/tabs/settings_tab.py:177
 msgid "T&heme:"
 msgstr "T&heme:"
 
@@ -1820,11 +1860,11 @@ msgstr "Tag filter"
 msgid "Take Screenshot"
 msgstr "Take Screenshot"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:119
+#: src/a11yadbui/presentation/tabs/settings_tab.py:146
 msgid "Test ADB Executable"
 msgstr "Test ADB Executable"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:443
+#: src/a11yadbui/presentation/tabs/settings_tab.py:470
 msgid "Testing ADB executable..."
 msgstr "Testing ADB executable..."
 
@@ -1944,11 +1984,11 @@ msgstr "Unknown error"
 msgid "Use Left and Right arrow keys or Control Tab to switch between application sections."
 msgstr "Use Left and Right arrow keys or Control Tab to switch between application sections."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:298
+#: src/a11yadbui/presentation/tabs/settings_tab.py:325
 msgid "Use a custom user-specified ADB binary on disk."
 msgstr "Use a custom user-specified ADB binary on disk."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:295
+#: src/a11yadbui/presentation/tabs/settings_tab.py:322
 msgid "Use bundled Android platform tools or adb found in system PATH."
 msgstr "Use bundled Android platform tools or adb found in system PATH."
 
@@ -1960,7 +2000,7 @@ msgstr "User"
 msgid "User Applications"
 msgstr "User Applications"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:301
+#: src/a11yadbui/presentation/tabs/settings_tab.py:328
 msgid "Verify the selected ADB executable by checking its version."
 msgstr "Verify the selected ADB executable by checking its version."
 
@@ -2008,7 +2048,7 @@ msgstr "Warning"
 msgid "When checked, automatically scroll to the latest log line."
 msgstr "When checked, automatically scroll to the latest log line."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:312
+#: src/a11yadbui/presentation/tabs/settings_tab.py:339
 msgid "When enabled, buttons and inputs provide extended guidance descriptions for screen readers. Requires application restart."
 msgstr "When enabled, buttons and inputs provide extended guidance descriptions for screen readers. Requires application restart."
 
