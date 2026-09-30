@@ -2,6 +2,8 @@
 
 from enum import Enum
 
+from a11yadbui.localization import _
+
 
 class CommandMode(str, Enum):
     """Execution mode for command console."""
@@ -13,7 +15,7 @@ class CommandMode(str, Enum):
     def label(self) -> str:
         """Human-readable accessible label."""
         labels = {
-            CommandMode.ADB_CONSOLE: "ADB Command Console",
-            CommandMode.ANDROID_SHELL: "Android Shell",
+            CommandMode.ADB_CONSOLE: _("ADB Command Console"),
+            CommandMode.ANDROID_SHELL: _("Android Shell"),
         }
         return labels.get(self, self.value)

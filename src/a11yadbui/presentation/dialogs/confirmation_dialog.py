@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 
 
@@ -20,7 +21,7 @@ class ConfirmationDialog(QDialog):
         self,
         title: str,
         message: str,
-        confirm_button_text: str = "Confirm",
+        confirm_button_text: str | None = None,
         is_destructive: bool = True,
         parent: QWidget | None = None,
         *,
@@ -33,13 +34,15 @@ class ConfirmationDialog(QDialog):
         self._enable_detailed_descriptions = enable_detailed_descriptions
         self.resize(460, 200)
 
+        confirm_text = confirm_button_text if confirm_button_text is not None else _("Confirm")
+
         layout = QVBoxLayout(self)
         layout.setSpacing(16)
 
         # Message label
         self.message_label = QLabel(message, self)
         self.message_label.setWordWrap(True)
-        self.message_label.setAccessibleName("Confirmation description")
+        self.message_label.setAccessibleName(_("Confirmation description"))
         layout.addWidget(self.message_label)
 
         layout.addStretch()
@@ -48,13 +51,13 @@ class ConfirmationDialog(QDialog):
         button_layout = QHBoxLayout()
         button_layout.addStretch()
 
-        self.cancel_button = QPushButton("&Cancel", self)
-        self.cancel_button.setAccessibleName("Cancel action")
+        self.cancel_button = QPushButton(_("&Cancel"), self)
+        self.cancel_button.setAccessibleName(_("Cancel action"))
         self.cancel_button.clicked.connect(self.reject)
         button_layout.addWidget(self.cancel_button)
 
-        self.confirm_button = QPushButton(confirm_button_text, self)
-        self.confirm_button.setAccessibleName(f"{confirm_button_text} action")
+        self.confirm_button = QPushButton(confirm_text, self)
+        self.confirm_button.setAccessibleName(_("{action} action").format(action=confirm_text))
         self.confirm_button.clicked.connect(self.accept)
         button_layout.addWidget(self.confirm_button)
 
@@ -71,8 +74,10 @@ class ConfirmationDialog(QDialog):
         self._enable_detailed_descriptions = enabled
         descriptions = {
             self: self.message_label.text(),
-            self.cancel_button: "Cancel this action and close the dialog.",
-            self.confirm_button: f"Confirm and proceed with {self.windowTitle()}.",
+            self.cancel_button: _("Cancel this action and close the dialog."),
+            self.confirm_button: _("Confirm and proceed with {action}.").format(
+                action=self.windowTitle()
+            ),
         }
         apply_accessible_descriptions(descriptions, enabled=enabled)
 
@@ -82,7 +87,7 @@ class ConfirmationDialog(QDialog):
         parent: QWidget | None,
         title: str,
         message: str,
-        confirm_text: str = "Confirm",
+        confirm_text: str | None = None,
         enable_detailed_descriptions: bool = True,
     ) -> bool:
         """Helper to display confirmation dialog and return whether user confirmed."""

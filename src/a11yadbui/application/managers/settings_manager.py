@@ -12,6 +12,7 @@ from a11yadbui.core.interfaces.adb_resolver import AdbResolver
 from a11yadbui.core.interfaces.settings_repository import SettingsRepository
 from a11yadbui.core.models.settings import AppSettings
 from a11yadbui.core.state.application_state import ApplicationState
+from a11yadbui.localization import _
 
 logger = logging.getLogger(__name__)
 
@@ -92,20 +93,24 @@ class SettingsManager:
         """
         stripped_path = path.strip()
         if not stripped_path:
-            return False, "ADB path cannot be empty."
+            return False, _("ADB path cannot be empty.")
 
         target_file = Path(stripped_path)
         if not target_file.is_file():
-            return False, f"File does not exist: {stripped_path}"
+            return False, _("File does not exist: {path}").format(path=stripped_path)
 
         try:
             result = self.process_runner.run(stripped_path, ["version"], timeout=5.0)
             if result.exit_code == 0:
                 output = result.stdout.strip()
-                first_line = output.splitlines()[0] if output else "ADB version ok"
+                first_line = output.splitlines()[0] if output else _("ADB version ok")
                 return True, first_line
             error_details = (result.stderr or result.stdout or "").strip()
-            return False, error_details or f"Process failed with exit code {result.exit_code}"
+            return (
+                False,
+                error_details
+                or _("Process failed with exit code {code}").format(code=result.exit_code),
+            )
         except Exception as ex:
             logger.warning("Failed testing ADB path %s: %s", stripped_path, ex)
             return False, str(ex)

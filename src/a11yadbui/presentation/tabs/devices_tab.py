@@ -16,6 +16,7 @@ from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.events.event import CurrentDeviceChangedEvent, DeviceListChangedEvent
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
+from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
 
@@ -44,7 +45,7 @@ class DevicesTab(QWidget):
             enable_detailed_descriptions if enable_detailed_descriptions is not None else True
         )
 
-        self.setAccessibleName("Devices Tab")
+        self.setAccessibleName(_("Devices Tab"))
 
         self._signal_bridge = DeviceSignalBridge()
         self._signal_bridge.devices_updated.connect(self._on_devices_updated_ui)
@@ -62,14 +63,14 @@ class DevicesTab(QWidget):
 
         # Header controls
         header_layout = QHBoxLayout()
-        self.status_label = QLabel("No devices detected.", self)
-        self.status_label.setAccessibleName("Device status summary")
+        self.status_label = QLabel(_("No devices detected."), self)
+        self.status_label.setAccessibleName(_("Device status summary"))
         header_layout.addWidget(self.status_label)
 
         header_layout.addStretch()
 
-        self.refresh_btn = QPushButton("&Refresh Devices", self)
-        self.refresh_btn.setAccessibleName("Refresh Devices")
+        self.refresh_btn = QPushButton(_("&Refresh Devices"), self)
+        self.refresh_btn.setAccessibleName(_("Refresh Devices"))
         self.refresh_btn.clicked.connect(self.on_refresh_clicked)
         header_layout.addWidget(self.refresh_btn)
 
@@ -78,8 +79,8 @@ class DevicesTab(QWidget):
         # Devices table
         self.table = AccessibleTableWidget(self)
         self.table.setColumnCount(4)
-        self.table.setHorizontalHeaderLabels(["Serial", "State", "Model", "Connection"])
-        self.table.set_accessible_name("Connected Android Devices")
+        self.table.setHorizontalHeaderLabels([_("Serial"), _("State"), _("Model"), _("Connection")])
+        self.table.set_accessible_name(_("Connected Android Devices"))
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.itemSelectionChanged.connect(self._on_selection_changed)
 
@@ -90,9 +91,11 @@ class DevicesTab(QWidget):
         """Apply or clear detailed accessible descriptions for DevicesTab controls."""
         self._enable_detailed_descriptions = enabled
         descriptions = {
-            self: "View connected Android devices, refresh connections, and select active device.",
-            self.refresh_btn: "Scan for connected Android devices. Keyboard shortcut: Alt+R.",
-            self.table: (
+            self: _(
+                "View connected Android devices, refresh connections, and select active device."
+            ),
+            self.refresh_btn: _("Scan for connected Android devices. Keyboard shortcut: Alt+R."),
+            self.table: _(
                 "Table of detected Android devices. "
                 "Use Up and Down arrow keys to navigate and select."
             ),
@@ -127,7 +130,7 @@ class DevicesTab(QWidget):
         row = selected_rows[0].row()
         serial_item = self.table.item(row, 0)
         if serial_item:
-            serial = serial_item.text().replace(" (Active)", "").strip()
+            serial = serial_item.text().split()[0].strip()
             self.device_manager.select_device(serial)
 
     def _on_devices_updated_ui(self, devices: list[Device]) -> None:
@@ -149,11 +152,13 @@ class DevicesTab(QWidget):
         active_row = -1
         for row, dev in enumerate(devices):
             is_active = dev.serial == current_serial
-            serial_text = f"{dev.serial} (Active)" if is_active else dev.serial
+            serial_text = (
+                _("{serial} (Active)").format(serial=dev.serial) if is_active else dev.serial
+            )
 
             state_text = self._format_state(dev.state)
-            model_text = dev.model or "Unknown Model"
-            conn_text = dev.connection_type.capitalize() if dev.connection_type else "Unknown"
+            model_text = dev.model or _("Unknown Model")
+            conn_text = dev.connection_type.capitalize() if dev.connection_type else _("Unknown")
 
             item_serial = QTableWidgetItem(serial_text)
             item_state = QTableWidgetItem(state_text)
@@ -181,30 +186,34 @@ class DevicesTab(QWidget):
 
     def _update_status(self, current_device: Device | None) -> None:
         if self.device_manager is None:
-            self.status_label.setText("Device manager unavailable.")
+            self.status_label.setText(_("Device manager unavailable."))
             return
 
         devices = self.device_manager.get_devices()
         count = len(devices)
 
         if count == 0:
-            self.status_label.setText("No Android devices connected.")
+            self.status_label.setText(_("No Android devices connected."))
         elif current_device is not None:
             state_desc = self._format_state(current_device.state)
             self.status_label.setText(
-                f"{count} device(s) detected. Active: {current_device.serial} ({state_desc})"
+                _("{count} device(s) detected. Active: {serial} ({state})").format(
+                    count=count, serial=current_device.serial, state=state_desc
+                )
             )
         else:
-            self.status_label.setText(f"{count} device(s) detected. No active device selected.")
+            self.status_label.setText(
+                _("{count} device(s) detected. No active device selected.").format(count=count)
+            )
 
     @staticmethod
     def _format_state(state: DeviceState) -> str:
         mapping = {
-            DeviceState.CONNECTED: "Connected / Authorized",
-            DeviceState.UNAUTHORIZED: "Unauthorized (Accept prompt on device)",
-            DeviceState.OFFLINE: "Device Offline",
-            DeviceState.CONNECTING: "Connecting...",
-            DeviceState.DISCONNECTED: "Disconnected",
-            DeviceState.UNKNOWN: "Unknown State",
+            DeviceState.CONNECTED: _("Connected / Authorized"),
+            DeviceState.UNAUTHORIZED: _("Unauthorized (Accept prompt on device)"),
+            DeviceState.OFFLINE: _("Device Offline"),
+            DeviceState.CONNECTING: _("Connecting..."),
+            DeviceState.DISCONNECTED: _("Disconnected"),
+            DeviceState.UNKNOWN: _("Unknown State"),
         }
-        return mapping.get(state, "Unknown")
+        return mapping.get(state, _("Unknown"))

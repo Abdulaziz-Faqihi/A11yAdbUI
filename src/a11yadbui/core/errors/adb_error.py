@@ -1,5 +1,7 @@
 """Core domain exceptions."""
 
+from a11yadbui.localization import _
+
 
 class A11yAdbError(Exception):
     """Base exception for all A11yAdbUI errors."""
@@ -45,43 +47,47 @@ def explain_adb_install_error(raw_output: str) -> str:
     """Parse raw ADB install error output and provide beginner-friendly explanation."""
     upper = raw_output.upper()
     if "INSTALL_FAILED_ALREADY_EXISTS" in upper:
-        return (
+        return _(
             "The application is already installed on the device. Reinstallation was not specified."
         )
     if "INSTALL_FAILED_INSUFFICIENT_STORAGE" in upper:
-        return "The device does not have enough storage space to install this application."
+        return _("The device does not have enough storage space to install this application.")
     if "INSTALL_FAILED_INVALID_APK" in upper or "INSTALL_PARSE_FAILED_NOT_APK" in upper:
-        return "The selected file is corrupt, incomplete, or not a valid Android APK package."
+        return _("The selected file is corrupt, incomplete, or not a valid Android APK package.")
     if "INSTALL_FAILED_OLDER_SDK" in upper:
-        return (
+        return _(
             "This application requires a newer version of Android "
             "than what is installed on this device."
         )
     if "INSTALL_FAILED_VERSION_DOWNGRADE" in upper:
-        return (
+        return _(
             "A newer version of this application is already installed. "
             "Android does not permit installing older versions without uninstalling first."
         )
     if "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in upper:
-        return (
+        return _(
             "The signature of the new APK does not match the signature of the installed version. "
             "Uninstall the existing version first or use a matching build."
         )
     if "INSTALL_FAILED_CPU_ABI_INCOMPATIBLE" in upper:
-        return (
+        return _(
             "The APK is compiled for a processor architecture (CPU ABI) "
             "not supported by this device."
         )
     if "INSTALL_FAILED_TEST_ONLY" in upper:
-        return "This application was built as a test-only package and cannot be installed normally."
+        return _(
+            "This application was built as a test-only package and cannot be installed normally."
+        )
     if "INSTALL_FAILED_USER_RESTRICTED" in upper:
-        return "Installation was blocked by device user restrictions or device policy."
+        return _("Installation was blocked by device user restrictions or device policy.")
     if "INSTALL_PARSE_FAILED" in upper:
-        return "Android failed to parse the APK manifest or package structure."
+        return _("Android failed to parse the APK manifest or package structure.")
     if "DEVICE_UNAUTHORIZED" in upper or "UNAUTHORIZED" in upper:
-        return "The device has not authorized this computer for USB debugging. Check device screen."
+        return _(
+            "The device has not authorized this computer for USB debugging. Check device screen."
+        )
     if "NO DEVICES/EMULATORS FOUND" in upper or "DEVICE NOT FOUND" in upper:
-        return "The device is disconnected or no longer recognized by ADB."
+        return _("The device is disconnected or no longer recognized by ADB.")
     if "FAILURE" in upper:
-        return "The application could not be installed because Android rejected the package."
-    return "Installation failed. Please review the technical error details below."
+        return _("The application could not be installed because Android rejected the package.")
+    return _("Installation failed. Please review the technical error details below.")

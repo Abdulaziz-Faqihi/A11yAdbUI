@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from a11yadbui.localization import _
+
 
 @dataclass(frozen=True)
 class PackageInfo:
@@ -24,9 +26,9 @@ class PackageInfo:
     @property
     def app_type_label(self) -> str:
         """Readable label for application type."""
-        return "System" if self.is_system_app else "User"
+        return _("System") if self.is_system_app else _("User")
 
     @property
     def state_label(self) -> str:
         """Readable label for application enabled state."""
-        return "Enabled" if self.is_enabled else "Disabled"
+        return _("Enabled") if self.is_enabled else _("Disabled")

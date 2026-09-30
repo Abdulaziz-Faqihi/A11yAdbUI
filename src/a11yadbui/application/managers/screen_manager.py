@@ -15,6 +15,7 @@ from a11yadbui.core.models.screen_models import RecordingResult, ScreenshotResul
 from a11yadbui.core.operations.cancellation import CancellationToken
 from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.core.state.application_state import ApplicationState
+from a11yadbui.localization import _
 
 PNG_HEADER = b"\x89PNG\r\n\x1a\n"
 
@@ -60,7 +61,7 @@ class ScreenManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message="Cannot take screenshot: device is not connected or ready.",
+                    message=_("Cannot take screenshot: device is not connected or ready."),
                     technical_details=f"Device {serial} state: {getattr(device, 'state', 'None')}",
                 ),
             )
@@ -69,7 +70,7 @@ class ScreenManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message="Screenshot capture was cancelled.",
+                    message=_("Screenshot capture was cancelled."),
                     is_cancelled=True,
                 ),
             )
@@ -91,7 +92,7 @@ class ScreenManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message="Screenshot capture was cancelled.",
+                    message=_("Screenshot capture was cancelled."),
                     is_cancelled=True,
                 ),
             )
@@ -119,7 +120,7 @@ class ScreenManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message="Failed to capture screenshot on device.",
+                    message=_("Failed to capture screenshot on device."),
                     technical_details=cap_res.stderr or cap_res.stdout,
                 ),
             )
@@ -157,7 +158,7 @@ class ScreenManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message="Failed to transfer screenshot from device.",
+                    message=_("Failed to transfer screenshot from device."),
                     technical_details=pull_res.stderr or pull_res.stdout,
                 ),
             )
@@ -182,7 +183,9 @@ class ScreenManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message=f"Failed to save screenshot to '{path.name}': {e}",
+                    message=_("Failed to save screenshot to '{filename}': {error}").format(
+                        filename=path.name, error=e
+                    ),
                     technical_details=str(e),
                 ),
             )
@@ -207,7 +210,7 @@ class ScreenManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message="Cannot start recording: device is not connected or ready.",
+                    message=_("Cannot start recording: device is not connected or ready."),
                     technical_details=f"Device {serial} state: {getattr(device, 'state', 'None')}",
                 ),
             )
@@ -219,7 +222,7 @@ class ScreenManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message=f"Invalid destination path: {e}",
+                    message=_("Invalid destination path: {error}").format(error=e),
                     technical_details=str(e),
                 ),
             )
@@ -228,7 +231,7 @@ class ScreenManager:
         self._active_recordings[serial] = device_temp
 
         if task_context:
-            task_context.report_progress(progress=None, message="Recording screen...")
+            task_context.report_progress(progress=None, message=_("Recording screen..."))
 
         rec_cmd = AdbCommand(
             command="shell",
@@ -252,7 +255,7 @@ class ScreenManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message=(
+                    message=_(
                         "Device disconnected during recording. "
                         "Recording was aborted. Temporary file may remain on device."
                     ),
@@ -272,14 +275,14 @@ class ScreenManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message="Screen recording was cancelled.",
+                    message=_("Screen recording was cancelled."),
                     is_cancelled=True,
                 ),
             )
 
         if task_context:
             task_context.report_progress(
-                progress=None, message="Transferring recording from device..."
+                progress=None, message=_("Transferring recording from device...")
             )
 
         # Pull recorded video to local destination
@@ -308,7 +311,9 @@ class ScreenManager:
             cleanup_note = (
                 ""
                 if cleanup_succeeded
-                else f" (Note: Temporary file {device_temp} on device could not be removed)"
+                else _(" (Note: Temporary file {path} on device could not be removed)").format(
+                    path=device_temp
+                )
             )
             return OperationResult(
                 success=True,
@@ -317,7 +322,9 @@ class ScreenManager:
                     device_path=device_temp,
                     size_bytes=file_size,
                     cleanup_succeeded=cleanup_succeeded,
-                    message=f"Recording saved successfully to '{dest_path.name}'.{cleanup_note}",
+                    message=_("Recording saved successfully to '{filename}'.{cleanup_note}").format(
+                        filename=dest_path.name, cleanup_note=cleanup_note
+                    ),
                 ),
             )
 
@@ -327,7 +334,7 @@ class ScreenManager:
         return OperationResult(
             success=False,
             error=OperationError(
-                message="Failed to transfer screen recording to computer.",
+                message=_("Failed to transfer screen recording to computer."),
                 technical_details=error_details,
             ),
         )

@@ -2,6 +2,8 @@
 
 from enum import Enum
 
+from a11yadbui.localization import _
+
 
 class AdbProviderType(str, Enum):
     """Source provider for ADB executable binary."""
@@ -13,8 +15,8 @@ class AdbProviderType(str, Enum):
     @property
     def label(self) -> str:
         if self == AdbProviderType.CUSTOM:
-            return "Custom Executable"
-        return "Bundled / System PATH"
+            return _("Custom Executable")
+        return _("Bundled / System PATH")
 
 
 class ThemeMode(str, Enum):
@@ -28,12 +30,12 @@ class ThemeMode(str, Enum):
     @property
     def label(self) -> str:
         if self == ThemeMode.LIGHT:
-            return "Light"
+            return _("Light")
         if self == ThemeMode.DARK:
-            return "Dark"
+            return _("Dark")
         if self == ThemeMode.HIGH_CONTRAST:
-            return "High Contrast"
-        return "System Default"
+            return _("High Contrast")
+        return _("System Default")
 
 
 class RebootMode(str, Enum):
@@ -46,10 +48,10 @@ class RebootMode(str, Enum):
     @property
     def label(self) -> str:
         if self == RebootMode.RECOVERY:
-            return "Recovery"
+            return _("Recovery")
         if self == RebootMode.BOOTLOADER:
-            return "Bootloader / Fastboot"
-        return "System"
+            return _("Bootloader / Fastboot")
+        return _("System")
 
     @property
     def adb_args(self) -> list[str]:

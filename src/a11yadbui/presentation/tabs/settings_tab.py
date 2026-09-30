@@ -27,6 +27,7 @@ from a11yadbui.application.services.language_service import LanguageService
 from a11yadbui.core.enums.settings_enums import AdbProviderType, ThemeMode
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.settings import AppSettings
+from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 
 
@@ -64,7 +65,7 @@ class SettingsTab(QWidget):
         else:
             self._enable_detailed_descriptions = True
 
-        self.setAccessibleName("Settings Tab")
+        self.setAccessibleName(_("Settings Tab"))
 
         self._signal_bridge = SettingsTabSignalBridge()
         self._signal_bridge.adb_test_completed.connect(self._on_adb_test_completed)
@@ -87,35 +88,35 @@ class SettingsTab(QWidget):
         layout.setSpacing(12)
 
         # --- ADB Provider Group ---
-        self.provider_group = QGroupBox("ADB Provider", content_widget)
-        self.provider_group.setAccessibleName("ADB Provider configuration")
+        self.provider_group = QGroupBox(_("ADB Provider"), content_widget)
+        self.provider_group.setAccessibleName(_("ADB Provider configuration"))
         provider_layout = QVBoxLayout(self.provider_group)
         provider_layout.setSpacing(8)
 
         self.provider_btn_group = QButtonGroup(self)
-        self.bundled_radio = QRadioButton("&Bundled / System PATH", self.provider_group)
+        self.bundled_radio = QRadioButton(_("&Bundled / System PATH"), self.provider_group)
         self.bundled_radio.setChecked(True)
         self.bundled_radio.toggled.connect(self._on_provider_changed)
         self.provider_btn_group.addButton(self.bundled_radio)
         provider_layout.addWidget(self.bundled_radio)
 
-        self.custom_radio = QRadioButton("&Custom Executable", self.provider_group)
+        self.custom_radio = QRadioButton(_("&Custom Executable"), self.provider_group)
         self.provider_btn_group.addButton(self.custom_radio)
         provider_layout.addWidget(self.custom_radio)
 
         # Custom path row
         path_layout = QHBoxLayout()
-        self.custom_path_label = QLabel("ADB Executable &Path:", self.provider_group)
+        self.custom_path_label = QLabel(_("ADB Executable &Path:"), self.provider_group)
         self.custom_path_edit = QLineEdit(self.provider_group)
-        self.custom_path_edit.setAccessibleName("Custom ADB Executable Path")
+        self.custom_path_edit.setAccessibleName(_("Custom ADB Executable Path"))
         self.custom_path_label.setBuddy(self.custom_path_edit)
 
-        self.browse_adb_btn = QPushButton("Browse &ADB...", self.provider_group)
-        self.browse_adb_btn.setAccessibleName("Browse for ADB executable")
+        self.browse_adb_btn = QPushButton(_("Browse &ADB..."), self.provider_group)
+        self.browse_adb_btn.setAccessibleName(_("Browse for ADB executable"))
         self.browse_adb_btn.clicked.connect(self._on_browse_adb)
 
-        self.test_adb_btn = QPushButton("&Test ADB", self.provider_group)
-        self.test_adb_btn.setAccessibleName("Test ADB Executable")
+        self.test_adb_btn = QPushButton(_("&Test ADB"), self.provider_group)
+        self.test_adb_btn.setAccessibleName(_("Test ADB Executable"))
         self.test_adb_btn.clicked.connect(self._on_test_adb)
 
         path_layout.addWidget(self.custom_path_label)
@@ -127,16 +128,16 @@ class SettingsTab(QWidget):
         layout.addWidget(self.provider_group)
 
         # --- General Preferences Group ---
-        prefs_group = QGroupBox("General Preferences", content_widget)
-        prefs_group.setAccessibleName("General Application Preferences")
+        prefs_group = QGroupBox(_("General Preferences"), content_widget)
+        prefs_group.setAccessibleName(_("General Application Preferences"))
         prefs_layout = QVBoxLayout(prefs_group)
         prefs_layout.setSpacing(8)
 
         # Language row
         lang_layout = QHBoxLayout()
-        self.lang_label = QLabel("&Language (requires restart):", prefs_group)
+        self.lang_label = QLabel(_("&Language (requires restart):"), prefs_group)
         self.language_combo = QComboBox(prefs_group)
-        self.language_combo.setAccessibleName("Application Language, requires restart")
+        self.language_combo.setAccessibleName(_("Application Language, requires restart"))
         self._populate_language_combo()
         self.lang_label.setBuddy(self.language_combo)
         lang_layout.addWidget(self.lang_label)
@@ -146,13 +147,13 @@ class SettingsTab(QWidget):
 
         # Theme row
         theme_layout = QHBoxLayout()
-        self.theme_label = QLabel("T&heme:", prefs_group)
+        self.theme_label = QLabel(_("T&heme:"), prefs_group)
         self.theme_combo = QComboBox(prefs_group)
-        self.theme_combo.setAccessibleName("Application Theme")
-        self.theme_combo.addItem("System Default", ThemeMode.SYSTEM.value)
-        self.theme_combo.addItem("Light", ThemeMode.LIGHT.value)
-        self.theme_combo.addItem("Dark", ThemeMode.DARK.value)
-        self.theme_combo.addItem("High Contrast", ThemeMode.HIGH_CONTRAST.value)
+        self.theme_combo.setAccessibleName(_("Application Theme"))
+        self.theme_combo.addItem(_("System Default"), ThemeMode.SYSTEM.value)
+        self.theme_combo.addItem(_("Light"), ThemeMode.LIGHT.value)
+        self.theme_combo.addItem(_("Dark"), ThemeMode.DARK.value)
+        self.theme_combo.addItem(_("High Contrast"), ThemeMode.HIGH_CONTRAST.value)
         self.theme_label.setBuddy(self.theme_combo)
         theme_layout.addWidget(self.theme_label)
         theme_layout.addWidget(self.theme_combo)
@@ -161,15 +162,17 @@ class SettingsTab(QWidget):
 
         # Screenshot save directory row
         screenshot_dir_layout = QHBoxLayout()
-        self.screenshot_dir_label = QLabel("Screenshot &Folder:", prefs_group)
+        self.screenshot_dir_label = QLabel(_("Screenshot &Folder:"), prefs_group)
         self.screenshot_dir_edit = QLineEdit(prefs_group)
-        self.screenshot_dir_edit.setAccessibleName("Screenshot Save Folder")
-        self.screenshot_dir_edit.setPlaceholderText("Default: Pictures")
+        self.screenshot_dir_edit.setAccessibleName(_("Screenshot Save Folder"))
+        self.screenshot_dir_edit.setPlaceholderText(_("Default: Pictures"))
         self.screenshot_dir_label.setBuddy(self.screenshot_dir_edit)
 
-        self.browse_screenshot_btn = QPushButton("Browse Screensh&ots...", prefs_group)
-        self.browse_screenshot_btn.setAccessibleName("Browse Screenshot Save Folder")
-        self.browse_screenshot_btn.setAccessibleDescription("Select folder for saved screenshots.")
+        self.browse_screenshot_btn = QPushButton(_("Browse Screensh&ots..."), prefs_group)
+        self.browse_screenshot_btn.setAccessibleName(_("Browse Screenshot Save Folder"))
+        self.browse_screenshot_btn.setAccessibleDescription(
+            _("Select folder for saved screenshots.")
+        )
         self.browse_screenshot_btn.clicked.connect(self._on_browse_screenshot_dir)
 
         screenshot_dir_layout.addWidget(self.screenshot_dir_label)
@@ -179,14 +182,14 @@ class SettingsTab(QWidget):
 
         # Recording save directory row
         recording_dir_layout = QHBoxLayout()
-        self.recording_dir_label = QLabel("Recordin&g Folder:", prefs_group)
+        self.recording_dir_label = QLabel(_("Recordin&g Folder:"), prefs_group)
         self.recording_dir_edit = QLineEdit(prefs_group)
-        self.recording_dir_edit.setAccessibleName("Recording Save Folder")
-        self.recording_dir_edit.setPlaceholderText("Default: Videos")
+        self.recording_dir_edit.setAccessibleName(_("Recording Save Folder"))
+        self.recording_dir_edit.setPlaceholderText(_("Default: Videos"))
         self.recording_dir_label.setBuddy(self.recording_dir_edit)
 
-        self.browse_recording_btn = QPushButton("Browse R&ecordings...", prefs_group)
-        self.browse_recording_btn.setAccessibleName("Browse Recording Save Folder")
+        self.browse_recording_btn = QPushButton(_("Browse R&ecordings..."), prefs_group)
+        self.browse_recording_btn.setAccessibleName(_("Browse Recording Save Folder"))
         self.browse_recording_btn.clicked.connect(self._on_browse_recording_dir)
 
         recording_dir_layout.addWidget(self.recording_dir_label)
@@ -196,14 +199,14 @@ class SettingsTab(QWidget):
 
         # Default save directory row (General fallback)
         save_dir_layout = QHBoxLayout()
-        self.save_dir_label = QLabel("General Sa&ve Directory:", prefs_group)
+        self.save_dir_label = QLabel(_("General Sa&ve Directory:"), prefs_group)
         self.save_dir_edit = QLineEdit(prefs_group)
-        self.save_dir_edit.setAccessibleName("General Save Directory")
-        self.save_dir_edit.setPlaceholderText("Default: Documents/A11yAdbUI")
+        self.save_dir_edit.setAccessibleName(_("General Save Directory"))
+        self.save_dir_edit.setPlaceholderText(_("Default: Documents/A11yAdbUI"))
         self.save_dir_label.setBuddy(self.save_dir_edit)
 
-        self.browse_save_dir_btn = QPushButton("Bro&wse Folder...", prefs_group)
-        self.browse_save_dir_btn.setAccessibleName("Browse General Save Directory")
+        self.browse_save_dir_btn = QPushButton(_("Bro&wse Folder..."), prefs_group)
+        self.browse_save_dir_btn.setAccessibleName(_("Browse General Save Directory"))
         self.browse_save_dir_btn.clicked.connect(self._on_browse_save_dir)
 
         save_dir_layout.addWidget(self.save_dir_label)
@@ -213,26 +216,26 @@ class SettingsTab(QWidget):
 
         # Confirm destructive actions checkbox
         self.confirm_destructive_check = QCheckBox(
-            "Confirm &destructive actions (e.g. app uninstall, device reboot)", prefs_group
+            _("Confirm &destructive actions (e.g. app uninstall, device reboot)"), prefs_group
         )
         self.confirm_destructive_check.setChecked(True)
         prefs_layout.addWidget(self.confirm_destructive_check)
 
         # Enable detailed accessible descriptions checkbox
         self.detailed_descriptions_check = QCheckBox(
-            "Enable &detailed accessible descriptions (requires restart)", prefs_group
+            _("Enable &detailed accessible descriptions (requires restart)"), prefs_group
         )
         self.detailed_descriptions_check.setAccessibleName(
-            "Enable detailed accessible descriptions, requires restart"
+            _("Enable detailed accessible descriptions, requires restart")
         )
         self.detailed_descriptions_check.setChecked(True)
         prefs_layout.addWidget(self.detailed_descriptions_check)
 
         # Logcat buffer size row
         logcat_layout = QHBoxLayout()
-        self.logcat_buffer_label = QLabel("Buffer Si&ze (lines):", prefs_group)
+        self.logcat_buffer_label = QLabel(_("Buffer Si&ze (lines):"), prefs_group)
         self.logcat_buffer_spin = QSpinBox(prefs_group)
-        self.logcat_buffer_spin.setAccessibleName("Logcat Buffer Capacity")
+        self.logcat_buffer_spin.setAccessibleName(_("Logcat Buffer Capacity"))
         self.logcat_buffer_spin.setRange(1000, 200000)
         self.logcat_buffer_spin.setSingleStep(1000)
         self.logcat_buffer_spin.setValue(10000)
@@ -247,12 +250,12 @@ class SettingsTab(QWidget):
 
         # --- Action Buttons Row ---
         actions_layout = QHBoxLayout()
-        self.save_btn = QPushButton("&Save Settings", content_widget)
-        self.save_btn.setAccessibleName("Save Settings")
+        self.save_btn = QPushButton(_("&Save Settings"), content_widget)
+        self.save_btn.setAccessibleName(_("Save Settings"))
         self.save_btn.clicked.connect(self._on_save_settings)
 
-        self.reset_btn = QPushButton("&Reset to Defaults", content_widget)
-        self.reset_btn.setAccessibleName("Reset to Defaults")
+        self.reset_btn = QPushButton(_("&Reset to Defaults"), content_widget)
+        self.reset_btn.setAccessibleName(_("Reset to Defaults"))
         self.reset_btn.clicked.connect(self._on_reset_defaults)
 
         actions_layout.addWidget(self.save_btn)
@@ -262,7 +265,7 @@ class SettingsTab(QWidget):
 
         # --- Status Label ---
         self.status_label = QLabel("", content_widget)
-        self.status_label.setAccessibleName("Settings Status")
+        self.status_label.setAccessibleName(_("Settings Status"))
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
 
@@ -285,33 +288,35 @@ class SettingsTab(QWidget):
         """Apply or clear detailed accessible descriptions for SettingsTab controls."""
         self._enable_detailed_descriptions = enabled
         descriptions = {
-            self: "Configure application preferences, theme, language, and ADB provider.",
-            self.provider_group: (
+            self: _("Configure application preferences, theme, language, and ADB provider."),
+            self.provider_group: _(
                 "Select whether to use the bundled ADB executable or a custom ADB binary."
             ),
-            self.bundled_radio: "Use bundled Android platform tools or adb found in system PATH.",
-            self.custom_radio: "Use a custom user-specified ADB binary on disk.",
-            self.custom_path_edit: "Full path to the custom adb.exe or adb binary on disk.",
-            self.browse_adb_btn: "Open file dialog to locate custom ADB binary.",
-            self.test_adb_btn: "Verify the selected ADB executable by checking its version.",
-            self.language_combo: (
+            self.bundled_radio: _(
+                "Use bundled Android platform tools or adb found in system PATH."
+            ),
+            self.custom_radio: _("Use a custom user-specified ADB binary on disk."),
+            self.custom_path_edit: _("Full path to the custom adb.exe or adb binary on disk."),
+            self.browse_adb_btn: _("Open file dialog to locate custom ADB binary."),
+            self.test_adb_btn: _("Verify the selected ADB executable by checking its version."),
+            self.language_combo: _(
                 "Select application user interface language. "
                 "Changing language requires application restart to take effect."
             ),
-            self.browse_screenshot_btn: "Select folder for saved screenshots.",
-            self.browse_recording_btn: "Select folder for saved screen recordings.",
-            self.browse_save_dir_btn: "Select default general folder for application files.",
-            self.confirm_destructive_check: (
+            self.browse_screenshot_btn: _("Select folder for saved screenshots."),
+            self.browse_recording_btn: _("Select folder for saved screen recordings."),
+            self.browse_save_dir_btn: _("Select default general folder for application files."),
+            self.confirm_destructive_check: _(
                 "Prompt for confirmation before performing irreversible operations."
             ),
-            self.detailed_descriptions_check: (
+            self.detailed_descriptions_check: _(
                 "When enabled, buttons and inputs provide extended guidance "
                 "descriptions for screen readers. Requires application restart."
             ),
-            self.logcat_buffer_spin: "Maximum number of Logcat entries kept in memory.",
-            self.save_btn: "Persist and apply the updated settings.",
-            self.reset_btn: "Restore all settings to their default values.",
-            self.status_label: "Status messages for settings actions.",
+            self.logcat_buffer_spin: _("Maximum number of Logcat entries kept in memory."),
+            self.save_btn: _("Persist and apply the updated settings."),
+            self.reset_btn: _("Restore all settings to their default values."),
+            self.status_label: _("Status messages for settings actions."),
         }
         apply_accessible_descriptions(descriptions, enabled=enabled)
 
@@ -372,15 +377,15 @@ class SettingsTab(QWidget):
     def _on_browse_adb(self) -> None:
         """Open file dialog to pick an ADB executable."""
         file_filter = (
-            "Executable Files (*.exe);;All Files (*)"
+            _("Executable Files (*.exe);;All Files (*)")
             if sys.platform == "win32"
-            else "All Files (*)"
+            else _("All Files (*)")
         )
         current = self.custom_path_edit.text().strip()
         start_dir = str(Path(current).parent) if current and Path(current).parent.exists() else ""
-        chosen, _ = QFileDialog.getOpenFileName(
+        chosen, _filter = QFileDialog.getOpenFileName(
             self,
-            "Select ADB Executable",
+            _("Select ADB Executable"),
             dir=start_dir,
             filter=file_filter,
         )
@@ -393,7 +398,7 @@ class SettingsTab(QWidget):
         start_dir = current if current and Path(current).exists() else ""
         chosen = QFileDialog.getExistingDirectory(
             self,
-            "Select Screenshot Save Folder",
+            _("Select Screenshot Save Folder"),
             dir=start_dir,
         )
         if chosen:
@@ -405,7 +410,7 @@ class SettingsTab(QWidget):
         start_dir = current if current and Path(current).exists() else ""
         chosen = QFileDialog.getExistingDirectory(
             self,
-            "Select Recording Save Folder",
+            _("Select Recording Save Folder"),
             dir=start_dir,
         )
         if chosen:
@@ -417,7 +422,7 @@ class SettingsTab(QWidget):
         start_dir = current if current and Path(current).exists() else ""
         chosen = QFileDialog.getExistingDirectory(
             self,
-            "Select Default Save Directory",
+            _("Select Default Save Directory"),
             dir=start_dir,
         )
         if chosen:
@@ -427,15 +432,15 @@ class SettingsTab(QWidget):
         """Validate the custom ADB path asynchronously."""
         path = self.custom_path_edit.text().strip()
         if not path:
-            self._show_status("Please specify an ADB executable path to test.", is_error=True)
+            self._show_status(_("Please specify an ADB executable path to test."), is_error=True)
             return
 
         if self.settings_manager is None:
-            self._show_status("Settings manager unavailable.", is_error=True)
+            self._show_status(_("Settings manager unavailable."), is_error=True)
             return
 
         self.test_adb_btn.setEnabled(False)
-        self._show_status("Testing ADB executable...", is_error=False)
+        self._show_status(_("Testing ADB executable..."), is_error=False)
 
         def _worker() -> None:
             assert self.settings_manager is not None
@@ -448,14 +453,18 @@ class SettingsTab(QWidget):
         """Handle completion of ADB executable test."""
         self.test_adb_btn.setEnabled(True)
         if success:
-            self._show_status(f"ADB Test Succeeded: {message}", is_error=False)
+            self._show_status(
+                _("ADB Test Succeeded: {message}").format(message=message), is_error=False
+            )
         else:
-            self._show_status(f"ADB Test Failed: {message}", is_error=True)
+            self._show_status(
+                _("ADB Test Failed: {message}").format(message=message), is_error=True
+            )
 
     def _on_save_settings(self) -> None:
         """Collect form values, update settings, and persist."""
         if self.settings_manager is None:
-            self._show_status("Settings manager unavailable.", is_error=True)
+            self._show_status(_("Settings manager unavailable."), is_error=True)
             return
 
         provider = (
@@ -493,24 +502,26 @@ class SettingsTab(QWidget):
         )
 
         self.settings_manager.save_settings(new_settings)
-        self._show_status("Settings saved successfully.", is_error=False)
+        self._show_status(_("Settings saved successfully."), is_error=False)
 
     def _on_reset_defaults(self) -> None:
         """Reset settings to default values and update UI."""
         if self.settings_manager is None:
-            self._show_status("Settings manager unavailable.", is_error=True)
+            self._show_status(_("Settings manager unavailable."), is_error=True)
             return
 
         defaults = self.settings_manager.reset_to_defaults()
         self._populate_fields(defaults)
-        self._show_status("Settings reset to defaults.", is_error=False)
+        self._show_status(_("Settings reset to defaults."), is_error=False)
 
     def _on_settings_saved(self, message: str) -> None:
         self._show_status(message, is_error=False)
 
     def _show_status(self, message: str, is_error: bool = False) -> None:
         """Update status label and announce to screen reader."""
-        prefix = "Error: " if is_error else ""
-        full_text = f"{prefix}{message}"
+        if is_error:
+            full_text = _("Error: {message}").format(message=message)
+        else:
+            full_text = message
         self.status_label.setText(full_text)
         self.status_label.setAccessibleName(full_text)

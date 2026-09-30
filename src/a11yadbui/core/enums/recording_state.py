@@ -2,6 +2,8 @@
 
 from enum import Enum
 
+from a11yadbui.localization import _
+
 
 class RecordingState(str, Enum):
     """Lifecycle state of screen recording."""
@@ -17,11 +19,11 @@ class RecordingState(str, Enum):
     def label(self) -> str:
         """Human-readable accessible label."""
         labels = {
-            RecordingState.NOT_RECORDING: "Not Recording",
-            RecordingState.RECORDING: "Recording",
-            RecordingState.STOPPING: "Stopping",
-            RecordingState.TRANSFERRING: "Transferring",
-            RecordingState.COMPLETED: "Completed",
-            RecordingState.FAILED: "Failed",
+            RecordingState.NOT_RECORDING: _("Not Recording"),
+            RecordingState.RECORDING: _("Recording"),
+            RecordingState.STOPPING: _("Stopping"),
+            RecordingState.TRANSFERRING: _("Transferring"),
+            RecordingState.COMPLETED: _("Completed"),
+            RecordingState.FAILED: _("Failed"),
         }
         return labels.get(self, self.value)

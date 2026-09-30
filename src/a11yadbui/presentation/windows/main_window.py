@@ -98,7 +98,7 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle("A11yAdbUI")
         self.resize(900, 600)
-        self.setAccessibleName("A11yAdbUI Main Window")
+        self.setAccessibleName(_("A11yAdbUI Main Window"))
 
         self._signal_bridge = MainWindowSignalBridge()
         self._signal_bridge.current_device_changed.connect(self._on_current_device_changed)
@@ -111,7 +111,7 @@ class MainWindow(QMainWindow):
 
         # Tab navigation container
         self.tabs = QTabWidget(self)
-        self.tabs.setAccessibleName("Application Sections")
+        self.tabs.setAccessibleName(_("Application Sections"))
         self.tabs.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         # Initialize tabs
@@ -252,12 +252,18 @@ class MainWindow(QMainWindow):
 
     def _on_current_device_changed(self, device: Device | None) -> None:
         if device is None:
-            self.status_bar.showMessage("Ready - No active device")
+            self.status_bar.showMessage(_("Ready - No active device"))
         else:
-            self.status_bar.showMessage(f"Active Device: {device.serial} [{device.state.name}]")
+            self.status_bar.showMessage(
+                _("Active Device: {serial} [{state}]").format(
+                    serial=device.serial, state=device.state.name
+                )
+            )
 
     def _on_operation_started(self, op_type: str, message: str) -> None:
-        self.status_bar.showMessage(message or f"Operation in progress: {op_type}...")
+        self.status_bar.showMessage(
+            message or _("Operation in progress: {op_type}...").format(op_type=op_type)
+        )
 
     def _on_operation_progress(
         self,
@@ -266,19 +272,23 @@ class MainWindow(QMainWindow):
         message: str,
     ) -> None:
         if progress is not None:
-            msg = f"{message} {progress}%" if message else f"Progress: {progress}%"
+            msg = (
+                _("{message} {progress}%").format(message=message, progress=progress)
+                if message
+                else _("Progress: {progress}%").format(progress=progress)
+            )
             self.status_bar.showMessage(msg)
         elif message:
             self.status_bar.showMessage(message)
 
     def _on_operation_completed(self, op_id: str) -> None:
-        self.status_bar.showMessage("Operation completed successfully.")
+        self.status_bar.showMessage(_("Operation completed successfully."))
 
     def _on_operation_failed(self, op_id: str, error: str) -> None:
-        self.status_bar.showMessage(f"Operation failed: {error}")
+        self.status_bar.showMessage(_("Operation failed: {error}").format(error=error))
 
     def _on_operation_cancelled(self, op_id: str) -> None:
-        self.status_bar.showMessage("Operation cancelled.")
+        self.status_bar.showMessage(_("Operation cancelled."))
 
     def _on_settings_changed(self, value: object) -> None:
         if isinstance(value, AppSettings):

@@ -15,6 +15,7 @@ from a11yadbui.core.interfaces.adb import AdbClient
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.core.state.application_state import ApplicationState
+from a11yadbui.localization import _
 
 
 class DeviceManager:
@@ -134,12 +135,14 @@ class DeviceManager:
         if result.success:
             return OperationResult(
                 success=True,
-                data=f"Device {serial} rebooted to {mode.label}",
+                data=_("Device {serial} rebooted to {mode}").format(serial=serial, mode=mode.label),
             )
         return OperationResult(
             success=False,
             error=OperationError(
-                message=f"Failed to reboot device {serial} to {mode.label}",
+                message=_("Failed to reboot device {serial} to {mode}").format(
+                    serial=serial, mode=mode.label
+                ),
                 technical_details=result.stderr,
                 exit_code=result.exit_code,
                 stderr=result.stderr,

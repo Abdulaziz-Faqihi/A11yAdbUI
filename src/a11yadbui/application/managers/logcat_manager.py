@@ -19,6 +19,7 @@ from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.log_entry import LogEntry
 from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.core.state.application_state import ApplicationState
+from a11yadbui.localization import _
 
 # Threadtime format: MM-DD HH:MM:SS.mmm PID TID L TAG: Message
 THREADTIME_REGEX = re.compile(
@@ -169,7 +170,7 @@ class LogcatManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message="Cannot start logcat: device is not connected or ready.",
+                    message=_("Cannot start logcat: device is not connected or ready."),
                     technical_details=f"Device {serial} state: {getattr(device, 'state', 'None')}",
                 ),
             )
@@ -184,7 +185,7 @@ class LogcatManager:
             op = self.operation_manager.create_operation(
                 type="logcat_stream",
                 cancellable=True,
-                message=f"Streaming logcat for device {serial}",
+                message=_("Streaming logcat for device {serial}").format(serial=serial),
                 exclusive=False,
             )
             self._active_operation_id = op.id
@@ -276,7 +277,7 @@ class LogcatManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message="Failed to clear device logcat buffer.",
+                    message=_("Failed to clear device logcat buffer."),
                     technical_details=res.stderr or res.stdout,
                 ),
             )
@@ -323,7 +324,7 @@ class LogcatManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message=f"Failed to export logs: {e}",
+                    message=_("Failed to export logs: {error}").format(error=e),
                     technical_details=str(e),
                 ),
             )

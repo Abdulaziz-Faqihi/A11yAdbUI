@@ -11,6 +11,7 @@ from a11yadbui.core.models.package_info import PackageInfo
 from a11yadbui.core.operations.cancellation import CancellationToken
 from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.core.state.application_state import ApplicationState
+from a11yadbui.localization import _
 
 SYSTEM_PATH_PREFIXES = (
     "/system",
@@ -175,7 +176,7 @@ class PackageManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message="The selected APK file could not be found.",
+                    message=_("The selected APK file could not be found."),
                     technical_details=f"File does not exist: {path}",
                 ),
             )
@@ -183,7 +184,7 @@ class PackageManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message="The selected path is not a valid file.",
+                    message=_("The selected path is not a valid file."),
                     technical_details=f"Path is not a regular file: {path}",
                 ),
             )
@@ -202,7 +203,7 @@ class PackageManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message="APK installation was cancelled.",
+                    message=_("APK installation was cancelled."),
                     technical_details="Cancelled by user.",
                     is_cancelled=True,
                 ),
@@ -211,7 +212,7 @@ class PackageManager:
         if "Success" in res.stdout:
             return OperationResult(
                 success=True,
-                data="Application installed successfully.",
+                data=_("Application installed successfully."),
             )
 
         explanation = explain_adb_install_error(output)
@@ -239,13 +240,17 @@ class PackageManager:
         if "Success" in res.stdout:
             return OperationResult(
                 success=True,
-                data=f"Package '{package_name}' uninstalled successfully.",
+                data=_("Package '{package_name}' uninstalled successfully.").format(
+                    package_name=package_name
+                ),
             )
 
         return OperationResult(
             success=False,
             error=OperationError(
-                message=f"Could not uninstall '{package_name}'.",
+                message=_("Could not uninstall '{package_name}'.").format(
+                    package_name=package_name
+                ),
                 technical_details=output,
             ),
         )
@@ -263,13 +268,17 @@ class PackageManager:
         if "Success" in res.stdout:
             return OperationResult(
                 success=True,
-                data=f"Application data cleared for '{package_name}'.",
+                data=_("Application data cleared for '{package_name}'.").format(
+                    package_name=package_name
+                ),
             )
 
         return OperationResult(
             success=False,
             error=OperationError(
-                message=f"Could not clear data for '{package_name}'.",
+                message=_("Could not clear data for '{package_name}'.").format(
+                    package_name=package_name
+                ),
                 technical_details=output,
             ),
         )
@@ -286,13 +295,15 @@ class PackageManager:
         if res.success:
             return OperationResult(
                 success=True,
-                data=f"Force stopped '{package_name}'.",
+                data=_("Force stopped '{package_name}'.").format(package_name=package_name),
             )
 
         return OperationResult(
             success=False,
             error=OperationError(
-                message=f"Could not force stop '{package_name}'.",
+                message=_("Could not force stop '{package_name}'.").format(
+                    package_name=package_name
+                ),
                 technical_details=res.stderr or res.stdout,
             ),
         )
@@ -310,13 +321,15 @@ class PackageManager:
         if res.success and ("enabled" in output.lower() or "new state" in output.lower()):
             return OperationResult(
                 success=True,
-                data=f"Package '{package_name}' enabled successfully.",
+                data=_("Package '{package_name}' enabled successfully.").format(
+                    package_name=package_name
+                ),
             )
 
         return OperationResult(
             success=False,
             error=OperationError(
-                message=f"Could not enable '{package_name}'.",
+                message=_("Could not enable '{package_name}'.").format(package_name=package_name),
                 technical_details=output,
             ),
         )
@@ -334,13 +347,15 @@ class PackageManager:
         if res.success and ("disabled" in output.lower() or "new state" in output.lower()):
             return OperationResult(
                 success=True,
-                data=f"Package '{package_name}' disabled successfully.",
+                data=_("Package '{package_name}' disabled successfully.").format(
+                    package_name=package_name
+                ),
             )
 
         return OperationResult(
             success=False,
             error=OperationError(
-                message=f"Could not disable '{package_name}'.",
+                message=_("Could not disable '{package_name}'.").format(package_name=package_name),
                 technical_details=output,
             ),
         )
@@ -359,10 +374,10 @@ class PackageManager:
             return OperationResult(
                 success=False,
                 error=OperationError(
-                    message=(
-                        f"Cannot launch '{package_name}': This package does not provide "
+                    message=_(
+                        "Cannot launch '{package_name}': This package does not provide "
                         "a launchable home-screen activity."
-                    ),
+                    ).format(package_name=package_name),
                     technical_details=output,
                 ),
             )
@@ -370,13 +385,13 @@ class PackageManager:
         if res.success or "Events injected: 1" in output:
             return OperationResult(
                 success=True,
-                data=f"Launched '{package_name}' successfully.",
+                data=_("Launched '{package_name}' successfully.").format(package_name=package_name),
             )
 
         return OperationResult(
             success=False,
             error=OperationError(
-                message=f"Could not launch '{package_name}'.",
+                message=_("Could not launch '{package_name}'.").format(package_name=package_name),
                 technical_details=output,
             ),
         )

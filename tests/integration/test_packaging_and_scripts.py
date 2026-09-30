@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QApplication
 
 from a11yadbui.bootstrap import create_app
 from a11yadbui.infrastructure.settings.json_settings_repository import (
+    JsonSettingsRepository,
     get_default_settings_path,
 )
 from tests.mocks.fake_adb import FakeAdbClient
@@ -62,9 +63,10 @@ def test_scripts_prefer_local_venv() -> None:
             assert local_pos < user_pos, f"{script_name} must prefer local .venv over user venv"
 
 
-def test_bootstrap_default_bundled_search_dirs() -> None:
+def test_bootstrap_default_bundled_search_dirs(tmp_path: Path) -> None:
     """Verify that bootstrap DefaultAdbResolver configures bundled candidate search paths."""
-    context = create_app(adb_client=FakeAdbClient())
+    repo = JsonSettingsRepository(file_path=tmp_path / "settings.json")
+    context = create_app(adb_client=FakeAdbClient(), settings_repository=repo)
     tab_names = [
         context.main_window.tabs.tabText(i) for i in range(context.main_window.tabs.count())
     ]

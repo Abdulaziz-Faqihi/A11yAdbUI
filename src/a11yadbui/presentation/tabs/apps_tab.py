@@ -32,6 +32,7 @@ from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.package_info import PackageInfo
 from a11yadbui.core.operations.operation_result import OperationResult
+from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.dialogs.app_details_dialog import AppDetailsDialog
 from a11yadbui.presentation.dialogs.confirmation_dialog import ConfirmationDialog
@@ -67,7 +68,7 @@ class AppsTab(QWidget):
             enable_detailed_descriptions if enable_detailed_descriptions is not None else True
         )
 
-        self.setAccessibleName("Applications Tab")
+        self.setAccessibleName(_("Applications Tab"))
 
         self._all_packages: list[PackageInfo] = []
         self._displayed_packages: list[PackageInfo] = []
@@ -88,34 +89,36 @@ class AppsTab(QWidget):
         layout.setSpacing(10)
 
         # Status summary label
-        self.status_label = QLabel("Initializing applications view...", self)
-        self.status_label.setAccessibleName("Application list summary")
+        self.status_label = QLabel(_("Initializing applications view..."), self)
+        self.status_label.setAccessibleName(_("Application list summary"))
         layout.addWidget(self.status_label)
 
         # Filter bar
         filter_layout = QHBoxLayout()
         filter_layout.setSpacing(8)
 
-        search_label = QLabel("Search:", self)
+        search_label = QLabel(_("Search:"), self)
         filter_layout.addWidget(search_label)
 
         self.search_input = QLineEdit(self)
-        self.search_input.setPlaceholderText("Filter packages by name or package ID...")
-        self.search_input.setAccessibleName("Search applications")
+        self.search_input.setPlaceholderText(_("Filter packages by name or package ID..."))
+        self.search_input.setAccessibleName(_("Search applications"))
         self.search_input.textChanged.connect(self._apply_filter)
         filter_layout.addWidget(self.search_input)
 
-        type_label = QLabel("Show:", self)
+        type_label = QLabel(_("Show:"), self)
         filter_layout.addWidget(type_label)
 
         self.type_combo = QComboBox(self)
-        self.type_combo.addItems(["All Applications", "User Applications", "System Applications"])
-        self.type_combo.setAccessibleName("Filter application type")
+        self.type_combo.addItems(
+            [_("All Applications"), _("User Applications"), _("System Applications")]
+        )
+        self.type_combo.setAccessibleName(_("Filter application type"))
         self.type_combo.currentIndexChanged.connect(self._apply_filter)
         filter_layout.addWidget(self.type_combo)
 
-        self.refresh_btn = QPushButton("&Refresh", self)
-        self.refresh_btn.setAccessibleName("Refresh applications list")
+        self.refresh_btn = QPushButton(_("&Refresh"), self)
+        self.refresh_btn.setAccessibleName(_("Refresh applications list"))
         self.refresh_btn.clicked.connect(self.refresh_packages)
         filter_layout.addWidget(self.refresh_btn)
 
@@ -124,8 +127,10 @@ class AppsTab(QWidget):
         # Applications Table
         self.table = AccessibleTableWidget(self)
         self.table.setColumnCount(4)
-        self.table.setHorizontalHeaderLabels(["Application / Package", "Type", "Status", "Version"])
-        self.table.set_accessible_name("Installed Android Applications")
+        self.table.setHorizontalHeaderLabels(
+            [_("Application / Package"), _("Type"), _("Status"), _("Version")]
+        )
+        self.table.set_accessible_name(_("Installed Android Applications"))
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.table.horizontalHeader().setSectionResizeMode(
             1, QHeaderView.ResizeMode.ResizeToContents
@@ -145,38 +150,38 @@ class AppsTab(QWidget):
         actions_layout = QHBoxLayout()
         actions_layout.setSpacing(6)
 
-        self.install_btn = QPushButton("&Install APK...", self)
-        self.install_btn.setAccessibleName("Install APK")
+        self.install_btn = QPushButton(_("&Install APK..."), self)
+        self.install_btn.setAccessibleName(_("Install APK"))
         self.install_btn.clicked.connect(self.on_install_apk_clicked)
         actions_layout.addWidget(self.install_btn)
 
-        self.launch_btn = QPushButton("&Launch", self)
-        self.launch_btn.setAccessibleName("Launch selected application")
+        self.launch_btn = QPushButton(_("&Launch"), self)
+        self.launch_btn.setAccessibleName(_("Launch selected application"))
         self.launch_btn.clicked.connect(self.on_launch_clicked)
         actions_layout.addWidget(self.launch_btn)
 
-        self.force_stop_btn = QPushButton("&Force Stop", self)
-        self.force_stop_btn.setAccessibleName("Force stop selected application")
+        self.force_stop_btn = QPushButton(_("&Force Stop"), self)
+        self.force_stop_btn.setAccessibleName(_("Force stop selected application"))
         self.force_stop_btn.clicked.connect(self.on_force_stop_clicked)
         actions_layout.addWidget(self.force_stop_btn)
 
-        self.details_btn = QPushButton("&View Details", self)
-        self.details_btn.setAccessibleName("View application details")
+        self.details_btn = QPushButton(_("&View Details"), self)
+        self.details_btn.setAccessibleName(_("View application details"))
         self.details_btn.clicked.connect(self.on_details_clicked)
         actions_layout.addWidget(self.details_btn)
 
-        self.clear_data_btn = QPushButton("Clear &Data", self)
-        self.clear_data_btn.setAccessibleName("Clear application data")
+        self.clear_data_btn = QPushButton(_("Clear &Data"), self)
+        self.clear_data_btn.setAccessibleName(_("Clear application data"))
         self.clear_data_btn.clicked.connect(self.on_clear_data_clicked)
         actions_layout.addWidget(self.clear_data_btn)
 
-        self.toggle_enable_btn = QPushButton("&Disable", self)
-        self.toggle_enable_btn.setAccessibleName("Enable or disable application")
+        self.toggle_enable_btn = QPushButton(_("&Disable"), self)
+        self.toggle_enable_btn.setAccessibleName(_("Enable or disable application"))
         self.toggle_enable_btn.clicked.connect(self.on_toggle_enable_clicked)
         actions_layout.addWidget(self.toggle_enable_btn)
 
-        self.uninstall_btn = QPushButton("&Uninstall", self)
-        self.uninstall_btn.setAccessibleName("Uninstall application")
+        self.uninstall_btn = QPushButton(_("&Uninstall"), self)
+        self.uninstall_btn.setAccessibleName(_("Uninstall application"))
         self.uninstall_btn.clicked.connect(self.on_uninstall_clicked)
         actions_layout.addWidget(self.uninstall_btn)
 
@@ -187,19 +192,19 @@ class AppsTab(QWidget):
         """Apply or clear detailed accessible descriptions for AppsTab controls."""
         self._enable_detailed_descriptions = enabled
         descriptions = {
-            self: (
+            self: _(
                 "Manage installed Android applications, install APKs, uninstall, and view details."
             ),
-            self.search_input: "Type text to filter the applications table.",
-            self.refresh_btn: "Reload installed packages from active device.",
-            self.table: "List of installed applications. Navigate with Up and Down arrow keys.",
-            self.install_btn: "Select and install an APK file onto the device.",
-            self.launch_btn: "Launch selected application on the active device.",
-            self.force_stop_btn: "Force stop selected application processes.",
-            self.details_btn: "View application details dialog.",
-            self.clear_data_btn: "Destructive action. Deletes application data and cache.",
-            self.toggle_enable_btn: "Enable or disable selected application.",
-            self.uninstall_btn: "Destructive action. Removes the application from the device.",
+            self.search_input: _("Type text to filter the applications table."),
+            self.refresh_btn: _("Reload installed packages from active device."),
+            self.table: _("List of installed applications. Navigate with Up and Down arrow keys."),
+            self.install_btn: _("Select and install an APK file onto the device."),
+            self.launch_btn: _("Launch selected application on the active device."),
+            self.force_stop_btn: _("Force stop selected application processes."),
+            self.details_btn: _("View application details dialog."),
+            self.clear_data_btn: _("Destructive action. Deletes application data and cache."),
+            self.toggle_enable_btn: _("Enable or disable selected application."),
+            self.uninstall_btn: _("Destructive action. Removes the application from the device."),
         }
         apply_accessible_descriptions(descriptions, enabled=enabled)
 
@@ -243,11 +248,16 @@ class AppsTab(QWidget):
             self._all_packages = []
             self._displayed_packages = []
             self.status_label.setText(
-                "No connected Android device selected. Select an active device in the Devices tab."
+                _(
+                    "No connected Android device selected. "
+                    "Select an active device in the Devices tab."
+                )
             )
             self._update_action_buttons_state(None)
         else:
-            self.status_label.setText(f"Active Device: {device.serial}. Ready.")
+            self.status_label.setText(
+                _("Active Device: {serial}. Ready.").format(serial=device.serial)
+            )
             self.refresh_packages()
 
     def refresh_packages(self) -> None:
@@ -262,7 +272,7 @@ class AppsTab(QWidget):
         op = self.operation_manager.create_operation(
             type="list_packages",
             cancellable=False,
-            message="Discovering installed packages...",
+            message=_("Discovering installed packages..."),
         )
         self._active_op_ids.add(op.id)
 
@@ -276,7 +286,7 @@ class AppsTab(QWidget):
             operation_manager=self.operation_manager,
         )
         self._current_worker = worker
-        self.status_label.setText("Scanning packages from device...")
+        self.status_label.setText(_("Scanning packages from device..."))
         worker.run_async()
 
     def _on_operation_completed_ui(self, op_id: str, result: Any) -> None:
@@ -293,7 +303,7 @@ class AppsTab(QWidget):
             self._apply_filter()
         elif isinstance(result, OperationResult):
             if not result.success:
-                self._show_error_dialog("Operation Failed", result.error_message)
+                self._show_error_dialog(_("Operation Failed"), result.error_message)
             else:
                 if op.type in {
                     "install_apk",
@@ -308,7 +318,7 @@ class AppsTab(QWidget):
         if op_id not in self._active_op_ids:
             return
         self._active_op_ids.discard(op_id)
-        self._show_error_dialog("Operation Failed", error)
+        self._show_error_dialog(_("Operation Failed"), error)
 
     def _apply_filter(self) -> None:
         search_query = self.search_input.text().strip().lower()
@@ -349,7 +359,9 @@ class AppsTab(QWidget):
 
         self.table.blockSignals(False)
         self.status_label.setText(
-            f"Showing {len(packages)} of {len(self._all_packages)} application(s)."
+            _("Showing {shown} of {total} application(s).").format(
+                shown=len(packages), total=len(self._all_packages)
+            )
         )
         self._on_table_selection_changed()
 
@@ -380,18 +392,18 @@ class AppsTab(QWidget):
         if has_selection and package:
             self.toggle_enable_btn.setEnabled(True)
             if package.is_enabled:
-                self.toggle_enable_btn.setText("&Disable")
+                self.toggle_enable_btn.setText(_("&Disable"))
                 self.toggle_enable_btn.setAccessibleName(
-                    f"Disable application {package.display_name}"
+                    _("Disable application {name}").format(name=package.display_name)
                 )
             else:
-                self.toggle_enable_btn.setText("&Enable")
+                self.toggle_enable_btn.setText(_("&Enable"))
                 self.toggle_enable_btn.setAccessibleName(
-                    f"Enable application {package.display_name}"
+                    _("Enable application {name}").format(name=package.display_name)
                 )
         else:
             self.toggle_enable_btn.setEnabled(False)
-            self.toggle_enable_btn.setText("&Disable")
+            self.toggle_enable_btn.setText(_("&Disable"))
 
     def create_context_menu(self) -> QMenu | None:
         """Create and configure the context menu for the currently selected application."""
@@ -400,25 +412,25 @@ class AppsTab(QWidget):
             return None
 
         menu = QMenu(self)
-        menu.setAccessibleName("Application Actions")
+        menu.setAccessibleName(_("Application Actions"))
         if self._enable_detailed_descriptions:
-            menu.setAccessibleDescription("Context menu for managing the selected application.")
+            menu.setAccessibleDescription(_("Context menu for managing the selected application."))
         else:
             menu.setAccessibleDescription("")
 
-        launch_act = menu.addAction("&Launch")
+        launch_act = menu.addAction(_("&Launch"))
         launch_act.setEnabled(self.launch_btn.isEnabled())
         launch_act.triggered.connect(self.on_launch_clicked)
 
-        force_stop_act = menu.addAction("&Force Stop")
+        force_stop_act = menu.addAction(_("&Force Stop"))
         force_stop_act.setEnabled(self.force_stop_btn.isEnabled())
         force_stop_act.triggered.connect(self.on_force_stop_clicked)
 
-        details_act = menu.addAction("&View Details")
+        details_act = menu.addAction(_("&View Details"))
         details_act.setEnabled(self.details_btn.isEnabled())
         details_act.triggered.connect(self.on_details_clicked)
 
-        clear_data_act = menu.addAction("Clear &Data")
+        clear_data_act = menu.addAction(_("Clear &Data"))
         clear_data_act.setEnabled(self.clear_data_btn.isEnabled())
         clear_data_act.triggered.connect(self.on_clear_data_clicked)
 
@@ -426,7 +438,7 @@ class AppsTab(QWidget):
         toggle_act.setEnabled(self.toggle_enable_btn.isEnabled())
         toggle_act.triggered.connect(self.on_toggle_enable_clicked)
 
-        uninstall_act = menu.addAction("&Uninstall")
+        uninstall_act = menu.addAction(_("&Uninstall"))
         uninstall_act.setEnabled(self.uninstall_btn.isEnabled())
         uninstall_act.triggered.connect(self.on_uninstall_clicked)
 
@@ -470,11 +482,11 @@ class AppsTab(QWidget):
         if not serial or not self.package_manager or not self.operation_manager:
             return
 
-        file_path, _ = QFileDialog.getOpenFileName(
+        file_path, _filter = QFileDialog.getOpenFileName(
             self,
-            "Select APK to Install",
+            _("Select APK to Install"),
             "",
-            "Android Package (*.apk);;All Files (*)",
+            _("Android Package (*.apk);;All Files (*)"),
         )
         if not file_path:
             return
@@ -483,7 +495,7 @@ class AppsTab(QWidget):
         op = self.operation_manager.create_operation(
             type="install_apk",
             cancellable=True,
-            message=f"Installing {path.name}...",
+            message=_("Installing {name}...").format(name=path.name),
         )
 
         def task(ctx: OperationTaskContext) -> OperationResult:
@@ -507,7 +519,7 @@ class AppsTab(QWidget):
         op = self.operation_manager.create_operation(
             type="launch_package",
             cancellable=False,
-            message=f"Launching {pkg.display_name}...",
+            message=_("Launching {name}...").format(name=pkg.display_name),
         )
 
         def task(ctx: OperationTaskContext) -> OperationResult:
@@ -526,7 +538,7 @@ class AppsTab(QWidget):
         op = self.operation_manager.create_operation(
             type="force_stop",
             cancellable=False,
-            message=f"Force stopping {pkg.display_name}...",
+            message=_("Force stopping {name}...").format(name=pkg.display_name),
         )
 
         def task(ctx: OperationTaskContext) -> OperationResult:
@@ -555,17 +567,16 @@ class AppsTab(QWidget):
         if not pkg or not serial or not self.package_manager or not self.operation_manager:
             return
 
-        msg = (
-            f"Are you sure you want to clear all data for '{pkg.display_name}' "
-            f"({pkg.package_name})?\n\n"
+        msg = _(
+            "Are you sure you want to clear all data for '{name}' ({package})?\n\n"
             "This will permanently delete all databases, cache, preferences, "
             "and account files for this app."
-        )
+        ).format(name=pkg.display_name, package=pkg.package_name)
         confirmed = ConfirmationDialog.confirm_action(
             parent=self,
-            title=f"Clear Data - {pkg.display_name}",
+            title=_("Clear Data - {name}").format(name=pkg.display_name),
             message=msg,
-            confirm_text="Clear Data",
+            confirm_text=_("Clear Data"),
         )
         if not confirmed:
             return
@@ -573,7 +584,7 @@ class AppsTab(QWidget):
         op = self.operation_manager.create_operation(
             type="clear_data",
             cancellable=False,
-            message=f"Clearing data for {pkg.display_name}...",
+            message=_("Clearing data for {name}...").format(name=pkg.display_name),
         )
 
         def task(ctx: OperationTaskContext) -> OperationResult:
@@ -590,16 +601,16 @@ class AppsTab(QWidget):
             return
 
         if pkg.is_enabled:
-            msg = (
-                f"Disabling '{pkg.display_name}' ({pkg.package_name}) may cause parts "
+            msg = _(
+                "Disabling '{name}' ({package}) may cause parts "
                 "of the system or other applications that rely on it to behave unexpectedly.\n\n"
                 "Are you sure you want to disable this application?"
-            )
+            ).format(name=pkg.display_name, package=pkg.package_name)
             confirmed = ConfirmationDialog.confirm_action(
                 parent=self,
-                title=f"Disable - {pkg.display_name}",
+                title=_("Disable - {name}").format(name=pkg.display_name),
                 message=msg,
-                confirm_text="Disable",
+                confirm_text=_("Disable"),
             )
             if not confirmed:
                 return
@@ -607,7 +618,7 @@ class AppsTab(QWidget):
             op = self.operation_manager.create_operation(
                 type="disable_package",
                 cancellable=False,
-                message=f"Disabling {pkg.display_name}...",
+                message=_("Disabling {name}...").format(name=pkg.display_name),
             )
 
             def task(ctx: OperationTaskContext) -> OperationResult:
@@ -619,7 +630,7 @@ class AppsTab(QWidget):
             op = self.operation_manager.create_operation(
                 type="enable_package",
                 cancellable=False,
-                message=f"Enabling {pkg.display_name}...",
+                message=_("Enabling {name}...").format(name=pkg.display_name),
             )
 
             def task(ctx: OperationTaskContext) -> OperationResult:
@@ -637,17 +648,16 @@ class AppsTab(QWidget):
         if not pkg or not serial or not self.package_manager or not self.operation_manager:
             return
 
-        app_desc = "system application" if pkg.is_system_app else "user application"
-        msg = (
-            f"Are you sure you want to uninstall {app_desc} '{pkg.display_name}' "
-            f"({pkg.package_name})?\n\n"
+        app_desc = _("system application") if pkg.is_system_app else _("user application")
+        msg = _(
+            "Are you sure you want to uninstall {app_type} '{name}' ({package})?\n\n"
             "The application and its associated user data will be removed from this device."
-        )
+        ).format(app_type=app_desc, name=pkg.display_name, package=pkg.package_name)
         confirmed = ConfirmationDialog.confirm_action(
             parent=self,
-            title=f"Uninstall - {pkg.display_name}",
+            title=_("Uninstall - {name}").format(name=pkg.display_name),
             message=msg,
-            confirm_text="Uninstall",
+            confirm_text=_("Uninstall"),
         )
         if not confirmed:
             return
@@ -655,7 +665,7 @@ class AppsTab(QWidget):
         op = self.operation_manager.create_operation(
             type="uninstall_package",
             cancellable=False,
-            message=f"Uninstalling {pkg.display_name}...",
+            message=_("Uninstalling {name}...").format(name=pkg.display_name),
         )
 
         def task(ctx: OperationTaskContext) -> OperationResult:

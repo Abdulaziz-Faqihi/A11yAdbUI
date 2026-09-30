@@ -34,6 +34,7 @@ from a11yadbui.core.events.event import (
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.command_models import CommandExecutionResult
 from a11yadbui.core.models.device import Device
+from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.widgets import AccessibleTextEdit, AccessibleTextEditReadOnly
 
@@ -63,12 +64,14 @@ class CommandInputEdit(AccessibleTextEdit):
         super().__init__(parent=parent, read_only=False, tab_changes_focus=True)
         self.history = history
         self.setMaximumHeight(80)
-        self.setPlaceholderText("Enter command here... (Press Enter to execute)")
-        self.set_accessible_name("Command input")
+        self.setPlaceholderText(_("Enter command here... (Press Enter to execute)"))
+        self.set_accessible_name(_("Command input"))
         if enable_detailed_descriptions:
             self.set_accessible_description(
-                "Enter command. Press Enter or Ctrl+Enter to execute, "
-                "Up/Down arrow keys to navigate history."
+                _(
+                    "Enter command. Press Enter or Ctrl+Enter to execute, "
+                    "Up/Down arrow keys to navigate history."
+                )
             )
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
@@ -140,7 +143,7 @@ class ShellTab(QWidget):
         else:
             self._enable_detailed_descriptions = True
 
-        self.setAccessibleName("Shell Tab")
+        self.setAccessibleName(_("Shell Tab"))
 
         self._current_device: Device | None = None
         self._current_op_id: str | None = None
@@ -177,14 +180,14 @@ class ShellTab(QWidget):
         header_row = QHBoxLayout()
 
         self.mode_group = QButtonGroup(self)
-        self.radio_adb = QRadioButton("ADB &Command Console", self)
-        self.radio_adb.setAccessibleName("ADB Command Console mode")
+        self.radio_adb = QRadioButton(_("ADB &Command Console"), self)
+        self.radio_adb.setAccessibleName(_("ADB Command Console mode"))
         self.radio_adb.setChecked(True)
         self.mode_group.addButton(self.radio_adb, 0)
         header_row.addWidget(self.radio_adb)
 
-        self.radio_shell = QRadioButton("Android S&hell", self)
-        self.radio_shell.setAccessibleName("Android Shell mode")
+        self.radio_shell = QRadioButton(_("Android S&hell"), self)
+        self.radio_shell.setAccessibleName(_("Android Shell mode"))
         self.mode_group.addButton(self.radio_shell, 1)
         header_row.addWidget(self.radio_shell)
 
@@ -194,30 +197,30 @@ class ShellTab(QWidget):
         header_row.addSpacing(20)
 
         # Advanced Mode Checkbox
-        self.chk_advanced = QCheckBox("Adv&anced Mode (Allow compound shell commands)", self)
-        self.chk_advanced.setAccessibleName("Advanced Mode")
+        self.chk_advanced = QCheckBox(_("Adv&anced Mode (Allow compound shell commands)"), self)
+        self.chk_advanced.setAccessibleName(_("Advanced Mode"))
         header_row.addWidget(self.chk_advanced)
         header_row.addStretch()
 
         layout.addLayout(header_row)
 
         # Device info label
-        self.device_info_label = QLabel("No device connected.", self)
-        self.device_info_label.setAccessibleName("Device status banner")
+        self.device_info_label = QLabel(_("No device connected."), self)
+        self.device_info_label.setAccessibleName(_("Device status banner"))
         layout.addWidget(self.device_info_label)
 
         # 2. Output Area
-        output_label = QLabel("Output:", self)
-        output_label.setAccessibleName("Output section header")
+        output_label = QLabel(_("Output:"), self)
+        output_label.setAccessibleName(_("Output section header"))
         layout.addWidget(output_label)
 
         self.output_edit = AccessibleTextEditReadOnly(self)
-        self.output_edit.set_accessible_name("Command Output Console")
+        self.output_edit.set_accessible_name(_("Command Output Console"))
         layout.addWidget(self.output_edit, stretch=1)
 
         # 3. Command Input Area
-        input_label = QLabel("Command:", self)
-        input_label.setAccessibleName("Command input label")
+        input_label = QLabel(_("Command:"), self)
+        input_label.setAccessibleName(_("Command input label"))
         layout.addWidget(input_label)
 
         self.input_edit = CommandInputEdit(
@@ -232,24 +235,24 @@ class ShellTab(QWidget):
         # 4. Action Buttons Row
         btn_row = QHBoxLayout()
 
-        self.btn_execute = QPushButton("&Execute", self)
-        self.btn_execute.setAccessibleName("Execute command")
+        self.btn_execute = QPushButton(_("&Execute"), self)
+        self.btn_execute.setAccessibleName(_("Execute command"))
         self.btn_execute.clicked.connect(self.on_execute_clicked)
         btn_row.addWidget(self.btn_execute)
 
-        self.btn_cancel = QPushButton("C&ancel", self)
-        self.btn_cancel.setAccessibleName("Cancel running command")
+        self.btn_cancel = QPushButton(_("C&ancel"), self)
+        self.btn_cancel.setAccessibleName(_("Cancel running command"))
         self.btn_cancel.setEnabled(False)
         self.btn_cancel.clicked.connect(self.on_cancel_clicked)
         btn_row.addWidget(self.btn_cancel)
 
-        self.btn_clear_input = QPushButton("&Clear Input", self)
-        self.btn_clear_input.setAccessibleName("Clear command input")
+        self.btn_clear_input = QPushButton(_("&Clear Input"), self)
+        self.btn_clear_input.setAccessibleName(_("Clear command input"))
         self.btn_clear_input.clicked.connect(self.on_clear_input_clicked)
         btn_row.addWidget(self.btn_clear_input)
 
-        self.btn_clear_output = QPushButton("Clear &Output", self)
-        self.btn_clear_output.setAccessibleName("Clear console output")
+        self.btn_clear_output = QPushButton(_("Clear &Output"), self)
+        self.btn_clear_output.setAccessibleName(_("Clear console output"))
         self.btn_clear_output.clicked.connect(self.on_clear_output_clicked)
         btn_row.addWidget(self.btn_clear_output)
 
@@ -257,8 +260,8 @@ class ShellTab(QWidget):
         layout.addLayout(btn_row)
 
         # 5. Live Accessible Status Line
-        self.status_label = QLabel("Ready.", self)
-        self.status_label.setAccessibleName("Shell status")
+        self.status_label = QLabel(_("Ready."), self)
+        self.status_label.setAccessibleName(_("Shell status"))
         layout.addWidget(self.status_label)
 
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
@@ -269,19 +272,21 @@ class ShellTab(QWidget):
         self._enable_detailed_descriptions = enabled
 
         descriptions: dict[QWidget, str] = {
-            self: "Execute ADB commands and access Android device shell.",
-            self.radio_adb: "Execute ADB commands against the host or device",
-            self.radio_shell: "Execute shell commands directly on the connected Android device",
-            self.chk_advanced: "Enable compound commands, pipes, and redirection. Use caution.",
-            self.output_edit: "Displays execution output, standard output, errors, and exit codes.",
-            self.input_edit: (
+            self: _("Execute ADB commands and access Android device shell."),
+            self.radio_adb: _("Execute ADB commands against the host or device"),
+            self.radio_shell: _("Execute shell commands directly on the connected Android device"),
+            self.chk_advanced: _("Enable compound commands, pipes, and redirection. Use caution."),
+            self.output_edit: _(
+                "Displays execution output, standard output, errors, and exit codes."
+            ),
+            self.input_edit: _(
                 "Enter command. Press Enter or Ctrl+Enter to execute, "
                 "Up/Down arrow keys to navigate history."
             ),
-            self.btn_execute: "Execute the current command. Shortcut: Enter or Ctrl+Enter.",
-            self.btn_cancel: "Cancel the currently executing command.",
-            self.btn_clear_input: "Clear text in the command input box. Shortcut: Ctrl+K.",
-            self.btn_clear_output: "Clear all text in the output console. Shortcut: Ctrl+L.",
+            self.btn_execute: _("Execute the current command. Shortcut: Enter or Ctrl+Enter."),
+            self.btn_cancel: _("Cancel the currently executing command."),
+            self.btn_clear_input: _("Clear text in the command input box. Shortcut: Ctrl+K."),
+            self.btn_clear_output: _("Clear all text in the output console. Shortcut: Ctrl+L."),
         }
 
         apply_accessible_descriptions(descriptions, enabled=enabled)
@@ -310,17 +315,23 @@ class ShellTab(QWidget):
         self._mode = CommandMode.ANDROID_SHELL if is_shell_mode else CommandMode.ADB_CONSOLE
 
         if self._current_device and device_connected:
-            model = f" {self._current_device.model}" if self._current_device.model else ""
-            self.device_info_label.setText(f"Active Device:{model} ({self._current_device.serial})")
+            model = self._current_device.model or _("Android")
+            self.device_info_label.setText(
+                _("Active Device: {model} ({serial})").format(
+                    model=model, serial=self._current_device.serial
+                )
+            )
         else:
             if is_shell_mode:
                 self.device_info_label.setText(
-                    "No device connected. Android Shell requires an active connected device."
+                    _("No device connected. Android Shell requires an active connected device.")
                 )
             else:
                 self.device_info_label.setText(
-                    "No device connected. Only host ADB commands "
-                    "(devices, version, help, etc.) can be run."
+                    _(
+                        "No device connected. Only host ADB commands "
+                        "(devices, version, help, etc.) can be run."
+                    )
                 )
 
         is_running = self._current_op_id is not None
@@ -339,9 +350,11 @@ class ShellTab(QWidget):
             self._mode = CommandMode.ANDROID_SHELL
         self._update_ui_state()
         mode_name = (
-            "ADB Command Console" if self._mode == CommandMode.ADB_CONSOLE else "Android Shell"
+            _("ADB Command Console")
+            if self._mode == CommandMode.ADB_CONSOLE
+            else _("Android Shell")
         )
-        self.status_label.setText(f"Switched to {mode_name} mode.")
+        self.status_label.setText(_("Switched to {mode} mode.").format(mode=mode_name))
 
     # EventBus Callbacks
     def _on_device_changed_event(self, event: CurrentDeviceChangedEvent) -> None:
@@ -361,9 +374,9 @@ class ShellTab(QWidget):
         dev = device if isinstance(device, Device) else None
         # If device disconnected while a command targeting it was running:
         if self._current_op_id and dev is None:
-            self._append_output("[ERROR: Device disconnected during command execution.]\n")
+            self._append_output(_("[ERROR: Device disconnected during command execution.]\n"))
             self.status_label.setText(
-                "Device disconnected during command execution. Operation aborted."
+                _("Device disconnected during command execution. Operation aborted.")
             )
             if self.operation_manager:
                 self.operation_manager.request_cancellation(self._current_op_id)
@@ -372,7 +385,7 @@ class ShellTab(QWidget):
 
     def _on_operation_started_slot(self, op_id: str, message: str) -> None:
         if op_id == self._current_op_id:
-            self.status_label.setText(message or "Command executing...")
+            self.status_label.setText(message or _("Command executing..."))
             self._update_ui_state()
 
     def _on_operation_completed_slot(self, op_id: str, result: Any) -> None:
@@ -382,14 +395,14 @@ class ShellTab(QWidget):
             if isinstance(result, CommandExecutionResult):
                 self._display_result(result)
             else:
-                self.status_label.setText("Command completed.")
+                self.status_label.setText(_("Command completed."))
 
     def _on_operation_failed_slot(self, op_id: str, error: str) -> None:
         if op_id == self._current_op_id:
             self._current_op_id = None
             self._update_ui_state()
-            self._append_output(f"[EXECUTION FAILED: {error}]\n")
-            self.status_label.setText(f"Command execution failed: {error}")
+            self._append_output(_("[EXECUTION FAILED: {error}]\n").format(error=error))
+            self.status_label.setText(_("Command execution failed: {error}").format(error=error))
 
     def _on_command_finished_slot(self, result: Any) -> None:
         if isinstance(result, CommandExecutionResult):
@@ -402,14 +415,19 @@ class ShellTab(QWidget):
     def _display_result(self, result: CommandExecutionResult) -> None:
         """Format and display command execution outcome in the console."""
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        mode_str = "Android Shell" if result.mode == CommandMode.ANDROID_SHELL else "ADB Console"
+        mode_str = (
+            _("Android Shell") if result.mode == CommandMode.ANDROID_SHELL else _("ADB Console")
+        )
         status_str = (
-            "Cancelled" if result.is_cancelled else ("Success" if result.success else "Failed")
+            _("Cancelled")
+            if result.is_cancelled
+            else (_("Success") if result.success else _("Failed"))
         )
 
-        meta = (
-            f"[Exit Code: {result.exit_code} | Status: {status_str} | "
-            f"Time: {result.execution_time_seconds:.2f}s]"
+        meta = _("[Exit Code: {code} | Status: {status} | Time: {time:.2f}s]").format(
+            code=result.exit_code,
+            status=status_str,
+            time=result.execution_time_seconds,
         )
         header = f"[{timestamp}] [{mode_str}] {result.command}\n{meta}"
 
@@ -426,7 +444,9 @@ class ShellTab(QWidget):
         self._append_output(full_block)
 
         self.status_label.setText(
-            f"Command finished with exit code {result.exit_code} ({status_str})."
+            _("Command finished with exit code {code} ({status}).").format(
+                code=result.exit_code, status=status_str
+            )
         )
 
     # User Actions
@@ -434,14 +454,14 @@ class ShellTab(QWidget):
         """Execute command asynchronously through OperationManager and CommandManager."""
         cmd_text = self.input_edit.toPlainText().strip()
         if not cmd_text:
-            self.status_label.setText("Please enter a command to execute.")
+            self.status_label.setText(_("Please enter a command to execute."))
             return
 
         if not self.command_manager or not self.operation_manager:
             return
 
         if self.operation_manager.has_active_operation():
-            self.status_label.setText("Another operation is currently running. Please wait.")
+            self.status_label.setText(_("Another operation is currently running. Please wait."))
             return
 
         is_shell = (self._mode == CommandMode.ANDROID_SHELL) or (
@@ -453,7 +473,7 @@ class ShellTab(QWidget):
 
         if is_shell and not serial:
             self.status_label.setText(
-                "Cannot execute Android Shell command: No device is connected."
+                _("Cannot execute Android Shell command: No device is connected.")
             )
             return
 
@@ -466,7 +486,7 @@ class ShellTab(QWidget):
         op = self.operation_manager.create_operation(
             type="shell_command" if is_shell else "adb_command",
             cancellable=True,
-            message=f"Executing: {cmd_text[:40]}...",
+            message=_("Executing: {command}...").format(command=cmd_text[:40]),
         )
         self._current_op_id = op.id
         self._update_ui_state()
@@ -498,16 +518,16 @@ class ShellTab(QWidget):
         if not self._current_op_id or not self.operation_manager:
             return
 
-        self.status_label.setText("Requesting command cancellation...")
+        self.status_label.setText(_("Requesting command cancellation..."))
         self.operation_manager.request_cancellation(self._current_op_id)
 
     def on_clear_input_clicked(self) -> None:
         """Clear command input edit."""
         self.input_edit.clear()
         self.input_edit.setFocus()
-        self.status_label.setText("Command input cleared.")
+        self.status_label.setText(_("Command input cleared."))
 
     def on_clear_output_clicked(self) -> None:
         """Clear output console."""
         self.output_edit.clear()
-        self.status_label.setText("Output console cleared.")
+        self.status_label.setText(_("Output console cleared."))

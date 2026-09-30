@@ -14,6 +14,7 @@ from a11yadbui.core.models.command_models import CommandExecutionResult
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.operations.cancellation import CancellationToken
 from a11yadbui.core.state.application_state import ApplicationState
+from a11yadbui.localization import _
 
 GLOBAL_ADB_COMMANDS = {
     "devices",
@@ -71,22 +72,22 @@ class CommandManager:
         """
         raw = command_line.strip()
         if not raw:
-            raise ValueError("Command cannot be empty.")
+            raise ValueError(_("Command cannot be empty."))
 
         try:
             tokens = shlex.split(raw)
         except ValueError as e:
-            raise ValueError(f"Invalid command syntax: {e}") from e
+            raise ValueError(_("Invalid command syntax: {error}").format(error=e)) from e
 
         if not tokens:
-            raise ValueError("Command cannot be empty.")
+            raise ValueError(_("Command cannot be empty."))
 
         # Strip leading 'adb' or 'adb.exe' if present
         if tokens[0].lower() in {"adb", "adb.exe"}:
             tokens = tokens[1:]
 
         if not tokens:
-            raise ValueError("Missing ADB subcommand after 'adb'.")
+            raise ValueError(_("Missing ADB subcommand after 'adb'."))
 
         target_device: str | None = None
         remaining: list[str] = []
@@ -104,7 +105,7 @@ class CommandManager:
                 i += 1
 
         if not remaining:
-            raise ValueError("Missing ADB subcommand.")
+            raise ValueError(_("Missing ADB subcommand."))
 
         subcommand = remaining[0]
         arguments = remaining[1:]
@@ -136,7 +137,7 @@ class CommandManager:
                 mode=CommandMode.ADB_CONSOLE,
                 exit_code=-1,
                 stdout="",
-                stderr="Error: Command is empty.",
+                stderr=_("Error: Command is empty."),
             )
 
         try:
@@ -147,7 +148,7 @@ class CommandManager:
                 mode=CommandMode.ADB_CONSOLE,
                 exit_code=-1,
                 stdout="",
-                stderr=f"Error parsing command: {e}",
+                stderr=_("Error parsing command: {error}").format(error=e),
                 execution_time_seconds=time.time() - start_time,
             )
 
@@ -160,10 +161,10 @@ class CommandManager:
                     mode=CommandMode.ADB_CONSOLE,
                     exit_code=-1,
                     stdout="",
-                    stderr=(
-                        f"Error: Command '{adb_cmd.command}' requires a connected Android device, "
+                    stderr=_(
+                        "Error: Command '{command}' requires a connected Android device, "
                         "but no active device is available or ready."
-                    ),
+                    ).format(command=adb_cmd.command),
                     target_device=target_device,
                     execution_time_seconds=time.time() - start_time,
                 )
@@ -174,7 +175,7 @@ class CommandManager:
                 mode=CommandMode.ADB_CONSOLE,
                 exit_code=-1,
                 stdout="",
-                stderr="Command execution was cancelled.",
+                stderr=_("Command execution was cancelled."),
                 target_device=target_device,
                 is_cancelled=True,
                 execution_time_seconds=time.time() - start_time,
@@ -216,7 +217,7 @@ class CommandManager:
                 mode=CommandMode.ANDROID_SHELL,
                 exit_code=-1,
                 stdout="",
-                stderr="Error: Shell command is empty.",
+                stderr=_("Error: Shell command is empty."),
             )
 
         target_serial = serial or (
@@ -229,7 +230,7 @@ class CommandManager:
                 mode=CommandMode.ANDROID_SHELL,
                 exit_code=-1,
                 stdout="",
-                stderr=(
+                stderr=_(
                     "Error: Android Shell requires an active connected Android device. "
                     "Please connect and select a device first."
                 ),
@@ -245,7 +246,7 @@ class CommandManager:
                     mode=CommandMode.ANDROID_SHELL,
                     exit_code=-1,
                     stdout="",
-                    stderr=(
+                    stderr=_(
                         "Error: Shell chaining, redirection, or variables (|, ;, &, >, <, `, $) "
                         "require Advanced Mode. Please enable Advanced Mode to execute "
                         "compound commands."
@@ -262,7 +263,7 @@ class CommandManager:
                     mode=CommandMode.ANDROID_SHELL,
                     exit_code=-1,
                     stdout="",
-                    stderr=f"Error parsing shell command: {e}",
+                    stderr=_("Error parsing shell command: {error}").format(error=e),
                     target_device=target_serial,
                     execution_time_seconds=time.time() - start_time,
                 )
@@ -280,7 +281,7 @@ class CommandManager:
                 mode=CommandMode.ANDROID_SHELL,
                 exit_code=-1,
                 stdout="",
-                stderr="Shell command execution was cancelled.",
+                stderr=_("Shell command execution was cancelled."),
                 target_device=target_serial,
                 is_cancelled=True,
                 execution_time_seconds=time.time() - start_time,
