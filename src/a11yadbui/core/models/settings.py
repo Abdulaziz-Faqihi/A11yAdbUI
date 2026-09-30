@@ -218,3 +218,11 @@ class AppSettings:
         if videos.exists():
             return videos
         return Path.home()
+
+    def has_restart_required_changes(self, other: "AppSettings") -> bool:
+        """Return True if any preference that requires application restart differs."""
+        return (
+            self.language != other.language
+            or self.enable_detailed_accessible_descriptions
+            != other.enable_detailed_accessible_descriptions
+        )

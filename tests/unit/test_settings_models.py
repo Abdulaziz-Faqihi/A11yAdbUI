@@ -138,3 +138,36 @@ def test_theme_mode_enum() -> None:
 
     assert ThemeMode.HIGH_CONTRAST.value == "high_contrast"
     assert ThemeMode.HIGH_CONTRAST.label == "High Contrast"
+
+
+def test_has_restart_required_changes() -> None:
+    """Verify has_restart_required_changes detects changes in language and detailed descriptions."""
+    base = AppSettings(language="en", enable_detailed_accessible_descriptions=True)
+
+    # Identical settings
+    assert base.has_restart_required_changes(base) is False
+
+    # Runtime-only settings changed (theme, save folders, buffer size, adb provider)
+    runtime_diff = AppSettings(
+        language="en",
+        theme=ThemeMode.DARK,
+        default_save_folder="/some/path",
+        screenshot_save_folder="/sc/path",
+        recording_save_folder="/rec/path",
+        logcat_buffer_size=50000,
+        confirm_destructive_actions=False,
+        enable_detailed_accessible_descriptions=True,
+    )
+    assert base.has_restart_required_changes(runtime_diff) is False
+
+    # Language changed
+    lang_diff = AppSettings(language="ar", enable_detailed_accessible_descriptions=True)
+    assert base.has_restart_required_changes(lang_diff) is True
+
+    # Detailed descriptions changed
+    a11y_diff = AppSettings(language="en", enable_detailed_accessible_descriptions=False)
+    assert base.has_restart_required_changes(a11y_diff) is True
+
+    # Both changed
+    both_diff = AppSettings(language="ar", enable_detailed_accessible_descriptions=False)
+    assert base.has_restart_required_changes(both_diff) is True
