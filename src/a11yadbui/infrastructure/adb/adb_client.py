@@ -4,6 +4,7 @@ import re
 from collections.abc import Iterator
 
 from a11yadbui.core.commands.adb_command import AdbCommand
+from a11yadbui.core.enums.connection_type import classify_connection_type
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.interfaces.adb import AdbClient, AdbResult, AdbTransport
 from a11yadbui.core.models.adb_version import AdbVersion
@@ -120,13 +121,7 @@ class StandardAdbClient(AdbClient):
                 metadata[k.lower()] = v
 
         model = metadata.get("model")
-        # Determine connection type
-        if ":" in serial and not serial.startswith("emulator-"):
-            connection_type = "network"
-        elif serial.startswith("emulator-"):
-            connection_type = "emulator"
-        else:
-            connection_type = "usb"
+        connection_type = classify_connection_type(serial, metadata)
 
         return Device(
             serial=serial,

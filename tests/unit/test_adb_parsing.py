@@ -71,11 +71,13 @@ def test_parse_devices_unauthorized_and_offline() -> None:
     assert unauth.serial == "R58N204XYZ"
     assert unauth.state == DeviceState.UNAUTHORIZED
     assert unauth.connection_type == "usb"
+    assert unauth.is_wireless is False
 
     offline = devices[1]
     assert offline.serial == "192.168.1.100:5555"
     assert offline.state == DeviceState.OFFLINE
-    assert offline.connection_type == "network"
+    assert offline.connection_type == "wireless_tcpip"
+    assert offline.is_wireless is True
 
 
 def test_parse_devices_with_daemon_startup_noise() -> None:
@@ -93,6 +95,8 @@ def test_parse_devices_with_daemon_startup_noise() -> None:
     assert devices[0].serial == "RF8M300ABC"
     assert devices[0].state == DeviceState.CONNECTED
     assert devices[0].model == "Galaxy_S20"
+    assert devices[0].connection_type == "usb"
+    assert devices[0].is_wireless is False
 
 
 def test_parse_devices_malformed_and_blank_lines() -> None:
@@ -110,3 +114,72 @@ def test_parse_devices_malformed_and_blank_lines() -> None:
     assert len(devices) == 1
     assert devices[0].serial == "988776655"
     assert devices[0].state == DeviceState.CONNECTED
+
+
+def test_connection_type_classification_regression() -> None:
+    """Regression tests for connection type classification across all transports."""
+    raw_output = (
+        "List of devices attached\n"
+        "R58M34ABCDE            device product:oriole model:Pixel_6 transport_id:1\n"
+        "0123456789ABCDEF        device usb:1-1 model:HTC_One transport_id:2\n"
+        "192.168.1.50:5555       device product:raven model:Pixel_6_Pro transport_id:3\n"
+        "[fe80::1%eth0]:5555     device product:raven model:Pixel_6_Pro transport_id:4\n"
+        "adb-89c758f6-7k9A9_adb-tls-connect._tcp device model:Pixel_7 transport_id:5\n"
+        "adb-12345678-abcde._adb-tls-pairing._tcp device model:Pixel_8 transport_id:6\n"
+        "adb-abcdef01-2345._adb._tcp device model:Galaxy_S22 transport_id:7\n"
+        "emulator-5554           device model:sdk_gphone64_arm64 transport_id:8\n"
+    )
+    client = _make_client(raw_output)
+    devices = client.get_devices()
+    assert len(devices) == 8
+
+    # 1. Standard USB device
+    dev_usb = devices[0]
+    assert dev_usb.serial == "R58M34ABCDE"
+    assert dev_usb.connection_type == "usb"
+    assert dev_usb.is_wireless is False
+    assert dev_usb.is_emulator is False
+
+    # 2. USB device with usb:1-1 metadata
+    dev_usb_meta = devices[1]
+    assert dev_usb_meta.connection_type == "usb"
+    assert dev_usb_meta.is_wireless is False
+
+    # 3. Classic Wireless TCP/IP
+    dev_tcp = devices[2]
+    assert dev_tcp.serial == "192.168.1.50:5555"
+    assert dev_tcp.connection_type == "wireless_tcpip"
+    assert dev_tcp.is_wireless is True
+    assert dev_tcp.is_emulator is False
+
+    # 4. IPv6 Wireless TCP/IP
+    dev_ipv6 = devices[3]
+    assert dev_ipv6.connection_type == "wireless_tcpip"
+    assert dev_ipv6.is_wireless is True
+
+    # 5. Android 11+ Wireless mDNS / TLS connect (REGRESSION: was incorrectly classified as USB)
+    dev_tls_connect = devices[4]
+    assert dev_tls_connect.serial == "adb-89c758f6-7k9A9_adb-tls-connect._tcp"
+    assert dev_tls_connect.connection_type == "wireless_mdns_tls"
+    assert dev_tls_connect.is_wireless is True
+    assert dev_tls_connect.connection_type != "usb"
+
+    # 6. Android 11+ Wireless Pairing mDNS instance
+    dev_tls_pair = devices[5]
+    assert dev_tls_pair.serial == "adb-12345678-abcde._adb-tls-pairing._tcp"
+    assert dev_tls_pair.connection_type == "wireless_pairing"
+    assert dev_tls_pair.is_wireless is True
+    assert dev_tls_pair.connection_type != "usb"
+
+    # 7. Legacy mDNS wireless instance
+    dev_mdns_legacy = devices[6]
+    assert dev_mdns_legacy.connection_type == "wireless_mdns_tls"
+    assert dev_mdns_legacy.is_wireless is True
+    assert dev_mdns_legacy.connection_type != "usb"
+
+    # 8. Local Android Emulator
+    dev_emu = devices[7]
+    assert dev_emu.serial == "emulator-5554"
+    assert dev_emu.connection_type == "emulator"
+    assert dev_emu.is_emulator is True
+    assert dev_emu.is_wireless is False
