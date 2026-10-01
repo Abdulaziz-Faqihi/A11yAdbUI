@@ -14,11 +14,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/a11yadbui/application/managers/screen_manager.py:314
+#: src/a11yadbui/application/managers/screen_manager.py:328
 msgid " (Note: Temporary file {path} on device could not be removed)"
 msgstr " (ملاحظة: تعذر حذف الملف المؤقت {path} على الجهاز)"
 
-#: src/a11yadbui/presentation/windows/main_window.py:179
+#: src/a11yadbui/presentation/windows/main_window.py:182
 msgid "&About"
 msgstr "&حول"
 
@@ -26,7 +26,7 @@ msgstr "&حول"
 msgid "&Application Details:"
 msgstr "&تفاصيل التطبيق:"
 
-#: src/a11yadbui/presentation/windows/main_window.py:174
+#: src/a11yadbui/presentation/windows/main_window.py:177
 msgid "&Apps"
 msgstr "الت&طبيقات"
 
@@ -74,7 +74,7 @@ msgstr "ملف تنفيذي م&خصص"
 msgid "&Device IP / Host:"
 msgstr "عنوان &IP / اسم المضيف للجهاز:"
 
-#: src/a11yadbui/presentation/windows/main_window.py:173
+#: src/a11yadbui/presentation/windows/main_window.py:176
 msgid "&Devices"
 msgstr "الأ&جهزة"
 
@@ -110,7 +110,7 @@ msgstr "&تثبيت APK..."
 msgid "&Language (requires restart):"
 msgstr "الل&غة (تتطلب إعادة التشغيل):"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:510
+#: src/a11yadbui/presentation/tabs/settings_tab.py:535
 msgid "&Later"
 msgstr "&لاحقاً"
 
@@ -122,7 +122,7 @@ msgstr "ت&شغيل"
 msgid "&Level:"
 msgstr "الم&ستوى:"
 
-#: src/a11yadbui/presentation/windows/main_window.py:176
+#: src/a11yadbui/presentation/windows/main_window.py:179
 msgid "&Logcat"
 msgstr "س&جل النظام"
 
@@ -142,11 +142,11 @@ msgstr "&تحديث"
 msgid "&Refresh Devices"
 msgstr "&تحديث الأجهزة"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:284
+#: src/a11yadbui/presentation/tabs/settings_tab.py:300
 msgid "&Reset to Defaults"
 msgstr "إ&عادة التعيين للافتراضي"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:509
+#: src/a11yadbui/presentation/tabs/settings_tab.py:534
 msgid "&Restart Now"
 msgstr "إ&عادة التشغيل الآن"
 
@@ -154,11 +154,11 @@ msgstr "إ&عادة التشغيل الآن"
 msgid "&Save Screenshot..."
 msgstr "&حفظ لقطة الشاشة..."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:280
+#: src/a11yadbui/presentation/tabs/settings_tab.py:296
 msgid "&Save Settings"
 msgstr "&حفظ الإعدادات"
 
-#: src/a11yadbui/presentation/windows/main_window.py:175
+#: src/a11yadbui/presentation/windows/main_window.py:178
 msgid "&Shell"
 msgstr "ال&طرفية"
 
@@ -202,7 +202,7 @@ msgstr "رمز الاقتران عبر Wi-Fi المكون من 6 أرقام"
 msgid "A newer version of this application is already installed. Android does not permit installing older versions without uninstalling first."
 msgstr "هناك إصدار أحدث من هذا التطبيق مثبت بالفعل. لا يسمح أندرويد بتثبيت إصدار أقدم دون إلغاء تثبيت الإصدار الحالي أولاً."
 
-#: src/a11yadbui/presentation/windows/main_window.py:101
+#: src/a11yadbui/presentation/windows/main_window.py:104
 msgid "A11yAdbUI Main Window"
 msgstr "نافذة A11yAdbUI الرئيسية"
 
@@ -246,11 +246,11 @@ msgstr "مزود ADB"
 msgid "ADB Provider configuration"
 msgstr "تهيئة مزود ADB"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:488
+#: src/a11yadbui/presentation/tabs/settings_tab.py:513
 msgid "ADB Test Failed: {message}"
 msgstr "فشل اختبار ADB: {message}"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:484
+#: src/a11yadbui/presentation/tabs/settings_tab.py:509
 msgid "ADB Test Succeeded: {message}"
 msgstr "نجح اختبار ADB: {message}"
 
@@ -266,7 +266,7 @@ msgstr "إصدار ADB سليم"
 msgid "APK Path: {path}"
 msgstr "مسار APK: {path}"
 
-#: src/a11yadbui/application/managers/package_manager.py:206
+#: src/a11yadbui/application/managers/package_manager.py:220
 msgid "APK installation was cancelled."
 msgstr "تم إلغاء تثبيت حزمة APK."
 
@@ -282,7 +282,7 @@ msgstr "واجهة مستخدم رسومية سهلة الوصول لجسر تص
 msgid "Active Device: {model} ({serial})"
 msgstr "الجهاز النشط: {model} ({serial})"
 
-#: src/a11yadbui/presentation/windows/main_window.py:258
+#: src/a11yadbui/presentation/windows/main_window.py:261
 msgid "Active Device: {serial} [{state}]"
 msgstr "الجهاز النشط: {serial} [{state}]"
 
@@ -306,7 +306,7 @@ msgstr "الكل (مفصل)"
 msgid "All Applications"
 msgstr "كافة التطبيقات"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:409
+#: src/a11yadbui/presentation/tabs/settings_tab.py:434
 msgid "All Files (*)"
 msgstr "كافة الملفات (*)"
 
@@ -366,7 +366,7 @@ msgstr "لغة التطبيق، تتطلب إعادة التشغيل"
 msgid "Application Name: {name}"
 msgstr "اسم التطبيق: {name}"
 
-#: src/a11yadbui/presentation/windows/main_window.py:114
+#: src/a11yadbui/presentation/windows/main_window.py:117
 msgid "Application Sections"
 msgstr "أقسام التطبيق"
 
@@ -374,7 +374,7 @@ msgstr "أقسام التطبيق"
 msgid "Application Theme"
 msgstr "سمة التطبيق"
 
-#: src/a11yadbui/application/managers/package_manager.py:271
+#: src/a11yadbui/application/managers/package_manager.py:300
 msgid "Application data cleared for '{package_name}'."
 msgstr "تم مسح بيانات التطبيق للحزمة '{package_name}'."
 
@@ -386,7 +386,7 @@ msgstr "تفاصيل التطبيق لـ {name}"
 msgid "Application information copied to clipboard."
 msgstr "تم نسخ معلومات التطبيق إلى الحافظة."
 
-#: src/a11yadbui/application/managers/package_manager.py:215
+#: src/a11yadbui/application/managers/package_manager.py:230
 msgid "Application installed successfully."
 msgstr "تم تثبيت التطبيق بنجاح."
 
@@ -506,11 +506,11 @@ msgstr "لا يمكن تنفيذ أمر طرفية أندرويد: لا يوجد
 msgid "Cannot export logs: manager not initialized."
 msgstr "لا يمكن تصدير السجلات: المدير غير مهيأ."
 
-#: src/a11yadbui/application/managers/package_manager.py:377
+#: src/a11yadbui/application/managers/package_manager.py:406
 msgid "Cannot launch '{package_name}': This package does not provide a launchable home-screen activity."
 msgstr "تعذر تشغيل '{package_name}': لا توفر هذه الحزمة نشاطاً قابلاً للتشغيل من الشاشة الرئيسية."
 
-#: src/a11yadbui/application/managers/logcat_manager.py:173
+#: src/a11yadbui/application/managers/logcat_manager.py:177
 msgid "Cannot start logcat: device is not connected or ready."
 msgstr "لا يمكن بدء سجل النظام: الجهاز غير متصل أو غير جاهز."
 
@@ -522,11 +522,11 @@ msgstr "لا يمكن بدء سجل النظام: المدير غير مهيأ."
 msgid "Cannot start logcat: no device connected."
 msgstr "لا يمكن بدء سجل النظام: لا يوجد جهاز متصل."
 
-#: src/a11yadbui/application/managers/screen_manager.py:213
+#: src/a11yadbui/application/managers/screen_manager.py:227
 msgid "Cannot start recording: device is not connected or ready."
 msgstr "لا يمكن بدء التسجيل: الجهاز غير متصل أو غير جاهز."
 
-#: src/a11yadbui/application/managers/screen_manager.py:64
+#: src/a11yadbui/application/managers/screen_manager.py:69
 msgid "Cannot take screenshot: device is not connected or ready."
 msgstr "لا يمكن التقاط لقطة شاشة: الجهاز غير متصل أو غير جاهز."
 
@@ -602,7 +602,7 @@ msgstr "إغلاق نافذة التفاصيل"
 msgid "Command Output Console"
 msgstr "وحدة تحكم مخرجات الأوامر"
 
-#: src/a11yadbui/application/managers/command_manager.py:75 src/a11yadbui/application/managers/command_manager.py:83
+#: src/a11yadbui/application/managers/command_manager.py:78 src/a11yadbui/application/managers/command_manager.py:86
 msgid "Command cannot be empty."
 msgstr "لا يمكن أن يكون الأمر فارغاً."
 
@@ -618,7 +618,7 @@ msgstr "جارٍ تنفيذ الأمر..."
 msgid "Command execution failed: {error}"
 msgstr "فشل تنفيذ الأمر: {error}"
 
-#: src/a11yadbui/application/managers/command_manager.py:178
+#: src/a11yadbui/application/managers/command_manager.py:181
 msgid "Command execution was cancelled."
 msgstr "تم إلغاء تنفيذ الأمر."
 
@@ -646,7 +646,7 @@ msgstr "الأمر:"
 msgid "Completed"
 msgstr "مكتمل"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:318
+#: src/a11yadbui/presentation/tabs/settings_tab.py:334
 msgid "Configure application preferences, theme, language, and ADB provider."
 msgstr "تهيئة تفضيلات التطبيق والسمة واللغة ومزود ADB."
 
@@ -678,7 +678,7 @@ msgstr "الاتصال بجهاز أندرويد أو قطع الاتصال به
 msgid "Connect to the Android device at the specified IP address and port."
 msgstr "الاتصال بجهاز أندرويد عبر عنوان IP والمنفذ المحددين."
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:452
+#: src/a11yadbui/presentation/tabs/devices_tab.py:456
 msgid "Connected / Authorized"
 msgstr "متصل / مصرح"
 
@@ -694,11 +694,11 @@ msgstr "الأجهزة المتصلة واكتشاف الأجهزة"
 msgid "Connected device status"
 msgstr "حالة الجهاز المتصل"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:507
+#: src/a11yadbui/presentation/tabs/devices_tab.py:511
 msgid "Connecting to {target}..."
 msgstr "جارٍ الاتصال بـ {target}..."
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:455
+#: src/a11yadbui/presentation/tabs/devices_tab.py:459
 msgid "Connecting..."
 msgstr "جارٍ الاتصال..."
 
@@ -742,27 +742,27 @@ msgstr "نسخ كافة تفاصيل بيئة ADB إلى الحافظة. اخت�
 msgid "Copy complete application metadata to clipboard. Keyboard shortcut: Alt+C."
 msgstr "نسخ كافة البيانات الوصفية للتطبيق إلى الحافظة. اختصار لوحة المفاتيح: Alt+C."
 
-#: src/a11yadbui/application/managers/package_manager.py:279
+#: src/a11yadbui/application/managers/package_manager.py:308
 msgid "Could not clear data for '{package_name}'."
 msgstr "تعذر مسح بيانات '{package_name}'."
 
-#: src/a11yadbui/application/managers/package_manager.py:358
+#: src/a11yadbui/application/managers/package_manager.py:387
 msgid "Could not disable '{package_name}'."
 msgstr "تعذر تعطيل '{package_name}'."
 
-#: src/a11yadbui/application/managers/package_manager.py:332
+#: src/a11yadbui/application/managers/package_manager.py:361
 msgid "Could not enable '{package_name}'."
 msgstr "تعذر تفعيل '{package_name}'."
 
-#: src/a11yadbui/application/managers/package_manager.py:304
+#: src/a11yadbui/application/managers/package_manager.py:333
 msgid "Could not force stop '{package_name}'."
 msgstr "تعذر إيقاف '{package_name}' إجبارياً."
 
-#: src/a11yadbui/application/managers/package_manager.py:394
+#: src/a11yadbui/application/managers/package_manager.py:423
 msgid "Could not launch '{package_name}'."
 msgstr "تعذر تشغيل '{package_name}'."
 
-#: src/a11yadbui/application/managers/package_manager.py:251
+#: src/a11yadbui/application/managers/package_manager.py:280
 msgid "Could not uninstall '{package_name}'."
 msgstr "تعذر إلغاء تثبيت '{package_name}'."
 
@@ -790,7 +790,7 @@ msgstr "ملف تنفيذي مخصص"
 msgid "Dark"
 msgstr "داكن"
 
-#: src/a11yadbui/presentation/tabs/logcat_tab.py:138
+#: src/a11yadbui/core/enums/settings_enums.py:80 src/a11yadbui/presentation/tabs/logcat_tab.py:138 src/a11yadbui/presentation/tabs/settings_tab.py:284
 msgid "Debug"
 msgstr "تصحيح (Debug)"
 
@@ -822,7 +822,7 @@ msgstr "تفاصيل - {name}"
 msgid "Device IP Address or Hostname"
 msgstr "عنوان IP أو اسم المضيف للجهاز"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:454
+#: src/a11yadbui/presentation/tabs/devices_tab.py:458
 msgid "Device Offline"
 msgstr "الجهاز غير متصل"
 
@@ -834,11 +834,11 @@ msgstr "تم فصل الجهاز أثناء تنفيذ الأمر. تم إيقا
 msgid "Device disconnected during recording. Recording was aborted."
 msgstr "تم فصل الجهاز أثناء التسجيل. تم إيقاف التسجيل."
 
-#: src/a11yadbui/application/managers/screen_manager.py:258
+#: src/a11yadbui/application/managers/screen_manager.py:272
 msgid "Device disconnected during recording. Recording was aborted. Temporary file may remain on device."
 msgstr "تم فصل الجهاز أثناء التسجيل. تم إيقاف التسجيل. قد يبقى ملف مؤقت على الجهاز."
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:429 src/a11yadbui/presentation/tabs/devices_tab.py:487 src/a11yadbui/presentation/tabs/devices_tab.py:530 src/a11yadbui/presentation/tabs/devices_tab.py:574
+#: src/a11yadbui/presentation/tabs/devices_tab.py:433 src/a11yadbui/presentation/tabs/devices_tab.py:491 src/a11yadbui/presentation/tabs/devices_tab.py:534 src/a11yadbui/presentation/tabs/devices_tab.py:583
 msgid "Device manager unavailable."
 msgstr "مدير الأجهزة غير متوفر."
 
@@ -854,7 +854,7 @@ msgstr "ملخص حالة الجهاز"
 msgid "Device {serial} disconnected. Logcat stopped."
 msgstr "تم فصل الجهاز {serial}. توقف سجل النظام."
 
-#: src/a11yadbui/application/managers/device_manager.py:138
+#: src/a11yadbui/application/managers/device_manager.py:167
 msgid "Device {serial} rebooted to {mode}"
 msgstr "تمت إعادة تشغيل الجهاز {serial} إلى {mode}"
 
@@ -916,23 +916,23 @@ msgstr "قطع الاتصال اللاسلكي"
 msgid "Disconnect the specified wireless device or all wireless devices."
 msgstr "قطع الاتصال بالجهاز اللاسلكي المحدد أو بكافة الأجهزة اللاسلكية."
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:456
+#: src/a11yadbui/presentation/tabs/devices_tab.py:460
 msgid "Disconnected"
 msgstr "مفصول"
 
-#: src/a11yadbui/application/managers/device_manager.py:232
+#: src/a11yadbui/application/managers/device_manager.py:277
 msgid "Disconnected all wireless devices."
 msgstr "تم قطع الاتصال بكافة الأجهزة اللاسلكية."
 
-#: src/a11yadbui/application/managers/device_manager.py:230
+#: src/a11yadbui/application/managers/device_manager.py:274
 msgid "Disconnected from {target}"
 msgstr "تم قطع الاتصال بـ {target}"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:545
+#: src/a11yadbui/presentation/tabs/devices_tab.py:554
 msgid "Disconnecting wireless device..."
 msgstr "جارٍ قطع الاتصال بالجهاز اللاسلكي..."
 
-#: src/a11yadbui/application/managers/device_manager.py:235
+#: src/a11yadbui/application/managers/device_manager.py:280
 msgid "Disconnection failed."
 msgstr "فشل قطع الاتصال."
 
@@ -940,7 +940,7 @@ msgstr "فشل قطع الاتصال."
 msgid "Discovering installed packages..."
 msgstr "جارٍ استكشاف الحزم المثبتة..."
 
-#: src/a11yadbui/presentation/windows/main_window.py:201
+#: src/a11yadbui/presentation/windows/main_window.py:204
 msgid "Displays current application and device status messages."
 msgstr "يعرض رسائل حالة التطبيق والجهاز الحالية."
 
@@ -960,7 +960,7 @@ msgstr "الوقت المنقضي: 00:00"
 msgid "Elapsed Time: {minutes:02d}:{seconds:02d}"
 msgstr "الوقت المنقضي: {minutes:02d}:{seconds:02d}"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:479
+#: src/a11yadbui/presentation/tabs/devices_tab.py:483
 msgid "Emulator"
 msgstr "محاكي"
 
@@ -1016,43 +1016,43 @@ msgstr "أدخل رمز الاقتران الرقمي المكون من 6 أرق
 msgid "Enter the IPv4 address or hostname of the target Android device."
 msgstr "أدخل عنوان IPv4 أو اسم المضيف لجهاز أندرويد المستهدف."
 
-#: src/a11yadbui/presentation/tabs/logcat_tab.py:141
+#: src/a11yadbui/core/enums/settings_enums.py:76 src/a11yadbui/presentation/tabs/logcat_tab.py:141 src/a11yadbui/presentation/tabs/settings_tab.py:281
 msgid "Error"
 msgstr "خطأ (Error)"
 
-#: src/a11yadbui/application/managers/command_manager.py:151
+#: src/a11yadbui/application/managers/command_manager.py:154
 msgid "Error parsing command: {error}"
 msgstr "خطأ في تحليل الأمر: {error}"
 
-#: src/a11yadbui/application/managers/command_manager.py:266
+#: src/a11yadbui/application/managers/command_manager.py:269
 msgid "Error parsing shell command: {error}"
 msgstr "خطأ في تحليل أمر الطرفية: {error}"
 
-#: src/a11yadbui/application/managers/command_manager.py:233
+#: src/a11yadbui/application/managers/command_manager.py:236
 msgid "Error: Android Shell requires an active connected Android device. Please connect and select a device first."
 msgstr "خطأ: تتطلب طرفية أندرويد جهاز أندرويد متصلاً ونشطاً. يرجى توصيل واختيار جهاز أولاً."
 
-#: src/a11yadbui/application/managers/command_manager.py:164
+#: src/a11yadbui/application/managers/command_manager.py:167
 msgid "Error: Command '{command}' requires a connected Android device, but no active device is available or ready."
 msgstr "خطأ: يتطلب الأمر '{command}' جهاز أندرويد متصلاً، ولكن لا يوجد جهاز نشط متاح أو جاهز."
 
-#: src/a11yadbui/application/managers/command_manager.py:140
+#: src/a11yadbui/application/managers/command_manager.py:143
 msgid "Error: Command is empty."
 msgstr "خطأ: الأمر فارغ."
 
-#: src/a11yadbui/application/managers/command_manager.py:249
+#: src/a11yadbui/application/managers/command_manager.py:252
 msgid "Error: Shell chaining, redirection, or variables (|, ;, &, >, <, `, $) require Advanced Mode. Please enable Advanced Mode to execute compound commands."
 msgstr "خطأ: يتطلب استخدام الأنابيب وإعادة التوجيه والمتغيرات (|, ;, &, >, <, `, $) النمط المتقدم. يرجى تفعيل النمط المتقدم لتنفيذ الأوامر المركبة."
 
-#: src/a11yadbui/application/managers/command_manager.py:220
+#: src/a11yadbui/application/managers/command_manager.py:223
 msgid "Error: Shell command is empty."
 msgstr "خطأ: أمر الطرفية فارغ."
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:565 src/a11yadbui/presentation/tabs/devices_tab.py:623 src/a11yadbui/presentation/tabs/settings_tab.py:615
+#: src/a11yadbui/presentation/tabs/devices_tab.py:574 src/a11yadbui/presentation/tabs/devices_tab.py:632 src/a11yadbui/presentation/tabs/settings_tab.py:648
 msgid "Error: {message}"
 msgstr "خطأ: {message}"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:407
+#: src/a11yadbui/presentation/tabs/settings_tab.py:432
 msgid "Executable Files (*.exe);;All Files (*)"
 msgstr "ملفات تنفيذية (*.exe);;كافة الملفات (*)"
 
@@ -1108,35 +1108,35 @@ msgstr "تم تصدير {count} مدخل سجل إلى {filename}."
 msgid "Failed"
 msgstr "فشل"
 
-#: src/a11yadbui/application/managers/screen_manager.py:123
+#: src/a11yadbui/application/managers/screen_manager.py:137
 msgid "Failed to capture screenshot on device."
 msgstr "فشل التقاط لقطة الشاشة على الجهاز."
 
-#: src/a11yadbui/application/managers/logcat_manager.py:280
+#: src/a11yadbui/application/managers/logcat_manager.py:294
 msgid "Failed to clear device logcat buffer."
 msgstr "فشل مسح ذاكرة سجل النظام على الجهاز."
 
-#: src/a11yadbui/application/managers/device_manager.py:203
+#: src/a11yadbui/application/managers/device_manager.py:241
 msgid "Failed to connect to {target}"
 msgstr "فشل الاتصال بـ {target}"
 
-#: src/a11yadbui/application/managers/device_manager.py:239
+#: src/a11yadbui/application/managers/device_manager.py:290
 msgid "Failed to disconnect wireless device."
 msgstr "فشل قطع الاتصال بالجهاز اللاسلكي."
 
-#: src/a11yadbui/application/managers/logcat_manager.py:327
+#: src/a11yadbui/application/managers/logcat_manager.py:345
 msgid "Failed to export logs: {error}"
 msgstr "فشل تصدير السجلات: {error}"
 
-#: src/a11yadbui/application/managers/device_manager.py:303
+#: src/a11yadbui/application/managers/device_manager.py:358
 msgid "Failed to pair with {target}"
 msgstr "فشل الاقتران بـ {target}"
 
-#: src/a11yadbui/application/managers/device_manager.py:143
+#: src/a11yadbui/application/managers/device_manager.py:179
 msgid "Failed to reboot device {serial} to {mode}"
 msgstr "فشلت إعادة تشغيل الجهاز {serial} إلى {mode}"
 
-#: src/a11yadbui/application/managers/screen_manager.py:186
+#: src/a11yadbui/application/managers/screen_manager.py:200
 msgid "Failed to save screenshot to '{filename}': {error}"
 msgstr "فشل حفظ لقطة الشاشة إلى '{filename}': {error}"
 
@@ -1148,11 +1148,11 @@ msgstr "فشل حفظ لقطة الشاشة: {error}"
 msgid "Failed to start logcat: {error}"
 msgstr "فشل بدء سجل النظام: {error}"
 
-#: src/a11yadbui/application/managers/screen_manager.py:337
+#: src/a11yadbui/application/managers/screen_manager.py:351
 msgid "Failed to transfer screen recording to computer."
 msgstr "فشل نقل تسجيل الشاشة إلى الكمبيوتر."
 
-#: src/a11yadbui/application/managers/screen_manager.py:161
+#: src/a11yadbui/application/managers/screen_manager.py:175
 msgid "Failed to transfer screenshot from device."
 msgstr "فشل نقل لقطة الشاشة من الجهاز."
 
@@ -1200,7 +1200,7 @@ msgstr "إيقاف إجباري للتطبيق المحدد"
 msgid "Force stop selected application processes."
 msgstr "إيقاف إجباري لعمليات التطبيق المحدد."
 
-#: src/a11yadbui/application/managers/package_manager.py:298
+#: src/a11yadbui/application/managers/package_manager.py:327
 msgid "Force stopped '{package_name}'."
 msgstr "تم إيقاف '{package_name}' إجبارياً."
 
@@ -1208,7 +1208,7 @@ msgstr "تم إيقاف '{package_name}' إجبارياً."
 msgid "Force stopping {name}..."
 msgstr "جارٍ إيقاف {name} إجبارياً..."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:326
+#: src/a11yadbui/presentation/tabs/settings_tab.py:342
 msgid "Full path to the custom adb.exe or adb binary on disk."
 msgstr "المسار الكامل لملف adb.exe أو ملف adb التنفيذي على القرص."
 
@@ -1232,11 +1232,11 @@ msgstr "دليل الحفظ العام"
 msgid "High Contrast"
 msgstr "تباين عالٍ"
 
-#: src/a11yadbui/application/managers/device_manager.py:167 src/a11yadbui/application/managers/device_manager.py:264
+#: src/a11yadbui/application/managers/device_manager.py:197 src/a11yadbui/application/managers/device_manager.py:310
 msgid "Host/IP address cannot be empty."
 msgstr "لا يمكن أن يكون عنوان IP أو اسم المضيف فارغاً."
 
-#: src/a11yadbui/presentation/tabs/logcat_tab.py:139
+#: src/a11yadbui/core/enums/settings_enums.py:81 src/a11yadbui/presentation/tabs/logcat_tab.py:139 src/a11yadbui/presentation/tabs/settings_tab.py:283
 msgid "Info"
 msgstr "معلومات (Info)"
 
@@ -1272,11 +1272,11 @@ msgstr "المثبت: {installer}"
 msgid "Installing {name}..."
 msgstr "جارٍ تثبيت {name}..."
 
-#: src/a11yadbui/application/managers/command_manager.py:80
+#: src/a11yadbui/application/managers/command_manager.py:83
 msgid "Invalid command syntax: {error}"
 msgstr "صيغة أمر غير صالحة: {error}"
 
-#: src/a11yadbui/application/managers/screen_manager.py:225
+#: src/a11yadbui/application/managers/screen_manager.py:239
 msgid "Invalid destination path: {error}"
 msgstr "مسار وجهة غير صالح: {error}"
 
@@ -1292,7 +1292,7 @@ msgstr "تشغيل التطبيق المحدد"
 msgid "Launch selected application on the active device."
 msgstr "تشغيل التطبيق المحدد على الجهاز النشط."
 
-#: src/a11yadbui/application/managers/package_manager.py:388
+#: src/a11yadbui/application/managers/package_manager.py:417
 msgid "Launched '{package_name}' successfully."
 msgstr "تم تشغيل '{package_name}' بنجاح."
 
@@ -1340,11 +1340,19 @@ msgstr "حالة سجل النظام"
 msgid "Logcat streaming stopped."
 msgstr "تم إيقاف تدفق سجل النظام."
 
+#: src/a11yadbui/presentation/tabs/settings_tab.py:278
+msgid "Loggin&g Level:"
+msgstr "مس&توى تسجيل العمليات:"
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:280
+msgid "Logging Level"
+msgstr "مستوى تسجيل العمليات"
+
 #: src/a11yadbui/presentation/tabs/screen_tab.py:449
 msgid "MP4 Video (*.mp4);;All Files (*.*)"
 msgstr "فيديو MP4 (*.mp4);;كافة الملفات (*.*)"
 
-#: src/a11yadbui/presentation/windows/main_window.py:196
+#: src/a11yadbui/presentation/windows/main_window.py:199
 msgid "Main application window containing navigation tabs and device status."
 msgstr "نافذة التطبيق الرئيسية التي تحتوي على تبويبات التنقل وحالة الجهاز."
 
@@ -1352,7 +1360,7 @@ msgstr "نافذة التطبيق الرئيسية التي تحتوي على ت
 msgid "Manage installed Android applications, install APKs, uninstall, and view details."
 msgstr "إدارة تطبيقات أندرويد المثبتة وتثبيت حزم APK وإلغاء التثبيت وعرض التفاصيل."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:343
+#: src/a11yadbui/presentation/tabs/settings_tab.py:359
 msgid "Maximum number of Logcat entries kept in memory."
 msgstr "الحد الأقصى لعدد مدخلات سجل النظام المحفوظة في الذاكرة."
 
@@ -1364,11 +1372,11 @@ msgstr "مرشح البحث في الرسائل"
 msgid "Minimum log level filter"
 msgstr "مرشح الحد الأدنى لمستوى السجل"
 
-#: src/a11yadbui/application/managers/command_manager.py:90
+#: src/a11yadbui/application/managers/command_manager.py:93
 msgid "Missing ADB subcommand after 'adb'."
 msgstr "أمر ADB الفرعي مفقود بعد 'adb'."
 
-#: src/a11yadbui/application/managers/command_manager.py:108
+#: src/a11yadbui/application/managers/command_manager.py:111
 msgid "Missing ADB subcommand."
 msgstr "أمر ADB الفرعي مفقود."
 
@@ -1380,7 +1388,7 @@ msgstr "الطراز"
 msgid "No ADB output available."
 msgstr "لا تتوفر مخرجات من ADB."
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:436
+#: src/a11yadbui/presentation/tabs/devices_tab.py:440
 msgid "No Android devices connected."
 msgstr "لا توجد أجهزة أندرويد متصلة."
 
@@ -1424,7 +1432,7 @@ msgstr "غير متوفر"
 msgid "Note: Devices connected via USB cable are discovered automatically when USB Debugging is enabled on the device."
 msgstr "ملاحظة: يتم اكتشاف الأجهزة المتصلة عبر كابل USB تلقائياً عند تفعيل تصحيح أخطاء USB على الجهاز."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:500
+#: src/a11yadbui/presentation/tabs/settings_tab.py:525
 msgid ""
 "One or more settings you changed require restarting A11yAdbUI to take effect.\n"
 "\n"
@@ -1438,7 +1446,7 @@ msgstr ""
 msgid "Open Application Directory"
 msgstr "فتح مجلد تثبيت التطبيق"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:327
+#: src/a11yadbui/presentation/tabs/settings_tab.py:343
 msgid "Open file dialog to locate custom ADB binary."
 msgstr "فتح نافذة لاختيار ملف ADB تنفيذي مخصص."
 
@@ -1446,11 +1454,11 @@ msgstr "فتح نافذة لاختيار ملف ADB تنفيذي مخصص."
 msgid "Operation Failed"
 msgstr "فشلت العملية"
 
-#: src/a11yadbui/presentation/windows/main_window.py:291
+#: src/a11yadbui/presentation/windows/main_window.py:294
 msgid "Operation cancelled."
 msgstr "تم إلغاء العملية."
 
-#: src/a11yadbui/presentation/windows/main_window.py:285
+#: src/a11yadbui/presentation/windows/main_window.py:288
 msgid "Operation completed successfully."
 msgstr "اكتملت العملية بنجاح."
 
@@ -1458,7 +1466,7 @@ msgstr "اكتملت العملية بنجاح."
 msgid "Operation completed."
 msgstr "اكتملت العملية."
 
-#: src/a11yadbui/presentation/tabs/screen_tab.py:352 src/a11yadbui/presentation/tabs/screen_tab.py:333 src/a11yadbui/presentation/windows/main_window.py:288
+#: src/a11yadbui/presentation/tabs/screen_tab.py:352 src/a11yadbui/presentation/tabs/screen_tab.py:333 src/a11yadbui/presentation/windows/main_window.py:291
 msgid "Operation failed: {error}"
 msgstr "فشلت العملية: {error}"
 
@@ -1466,7 +1474,7 @@ msgstr "فشلت العملية: {error}"
 msgid "Operation in progress..."
 msgstr "العملية قيد التنفيذ..."
 
-#: src/a11yadbui/presentation/windows/main_window.py:265
+#: src/a11yadbui/presentation/windows/main_window.py:268
 msgid "Operation in progress: {op_type}..."
 msgstr "العملية قيد التنفيذ: {op_type}..."
 
@@ -1494,15 +1502,15 @@ msgstr "ال&منفذ:"
 msgid "PNG Images (*.png);;All Files (*.*)"
 msgstr "صور PNG (*.png);;كافة الملفات (*.*)"
 
-#: src/a11yadbui/application/managers/package_manager.py:350
+#: src/a11yadbui/application/managers/package_manager.py:379
 msgid "Package '{package_name}' disabled successfully."
 msgstr "تم تعطيل الحزمة '{package_name}' بنجاح."
 
-#: src/a11yadbui/application/managers/package_manager.py:324
+#: src/a11yadbui/application/managers/package_manager.py:353
 msgid "Package '{package_name}' enabled successfully."
 msgstr "تم تفعيل الحزمة '{package_name}' بنجاح."
 
-#: src/a11yadbui/application/managers/package_manager.py:243
+#: src/a11yadbui/application/managers/package_manager.py:269
 msgid "Package '{package_name}' uninstalled successfully."
 msgstr "تم إلغاء تثبيت الحزمة '{package_name}' بنجاح."
 
@@ -1534,23 +1542,23 @@ msgstr "&منفذ الاقتران:"
 msgid "Pairing Port"
 msgstr "منفذ الاقتران"
 
-#: src/a11yadbui/application/managers/device_manager.py:280 src/a11yadbui/presentation/tabs/devices_tab.py:591
+#: src/a11yadbui/application/managers/device_manager.py:328 src/a11yadbui/presentation/tabs/devices_tab.py:600
 msgid "Pairing code must be exactly 6 numeric digits."
 msgstr "يجب أن يتكون رمز الاقتران من 6 أرقام بالضبط."
 
-#: src/a11yadbui/application/managers/device_manager.py:299
+#: src/a11yadbui/application/managers/device_manager.py:348
 msgid "Pairing failed."
 msgstr "فشل الاقتران."
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:613
+#: src/a11yadbui/presentation/tabs/devices_tab.py:622
 msgid "Pairing successful! Secure pairing is established."
 msgstr "نجح الاقتران! تم إنشاء الاقتران الآمن بنجاح."
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:597
+#: src/a11yadbui/presentation/tabs/devices_tab.py:606
 msgid "Pairing with {target}..."
 msgstr "جارٍ الاقتران بـ {target}..."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:344
+#: src/a11yadbui/presentation/tabs/settings_tab.py:364
 msgid "Persist and apply the updated settings."
 msgstr "حفظ وتطبيق الإعدادات المحدثة."
 
@@ -1558,19 +1566,19 @@ msgstr "حفظ وتطبيق الإعدادات المحدثة."
 msgid "Please enter a command to execute."
 msgstr "يرجى إدخال أمر لتنفيذه."
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:495
+#: src/a11yadbui/presentation/tabs/devices_tab.py:499
 msgid "Please enter a device IP address or host."
 msgstr "يرجى إدخال عنوان IP للجهاز أو اسم المضيف."
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:582
+#: src/a11yadbui/presentation/tabs/devices_tab.py:591
 msgid "Please enter pairing IP address or host."
 msgstr "يرجى إدخال عنوان IP أو اسم المضيف للاقتران."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:462
+#: src/a11yadbui/presentation/tabs/settings_tab.py:487
 msgid "Please specify an ADB executable path to test."
 msgstr "يرجى تحديد مسار ملف ADB التنفيذي لاختباره."
 
-#: src/a11yadbui/application/managers/device_manager.py:175 src/a11yadbui/application/managers/device_manager.py:272 src/a11yadbui/presentation/tabs/devices_tab.py:500 src/a11yadbui/presentation/tabs/devices_tab.py:586
+#: src/a11yadbui/application/managers/device_manager.py:206 src/a11yadbui/application/managers/device_manager.py:319 src/a11yadbui/presentation/tabs/devices_tab.py:504 src/a11yadbui/presentation/tabs/devices_tab.py:595
 msgid "Port must be between 1 and 65535."
 msgstr "يجب أن يكون المنفذ بين 1 و 65535."
 
@@ -1590,11 +1598,11 @@ msgstr "مرشح معرف العملية"
 msgid "Process failed with exit code {code}"
 msgstr "فشلت العملية برمز الخروج {code}"
 
-#: src/a11yadbui/presentation/windows/main_window.py:278
+#: src/a11yadbui/presentation/windows/main_window.py:281
 msgid "Progress: {progress}%"
 msgstr "التقدم: {progress}%"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:336
+#: src/a11yadbui/presentation/tabs/settings_tab.py:352
 msgid "Prompt for confirmation before performing irreversible operations."
 msgstr "طلب التأكيد قبل تنفيذ العمليات التي لا يمكن التراجع عنها."
 
@@ -1606,11 +1614,11 @@ msgstr "نص للقراءة فقط يعرض إصدار ADB والمسار الم
 msgid "Read-only text displaying application metadata, license, and repository URL."
 msgstr "نص للقراءة فقط يعرض البيانات الوصفية للتطبيق والترخيص ورابط المستودع."
 
-#: src/a11yadbui/presentation/windows/main_window.py:187
+#: src/a11yadbui/presentation/windows/main_window.py:190
 msgid "Ready"
 msgstr "جاهز"
 
-#: src/a11yadbui/presentation/windows/main_window.py:255
+#: src/a11yadbui/presentation/windows/main_window.py:258
 msgid "Ready - No active device"
 msgstr "جاهز - لا يوجد جهاز نشط"
 
@@ -1646,11 +1654,11 @@ msgstr "حالة التسجيل: {state}"
 msgid "Recording completed successfully."
 msgstr "اكتمل التسجيل بنجاح."
 
-#: src/a11yadbui/application/managers/screen_manager.py:325
+#: src/a11yadbui/application/managers/screen_manager.py:339
 msgid "Recording saved successfully to '{filename}'.{cleanup_note}"
 msgstr "تم حفظ التسجيل بنجاح في '{filename}'.{cleanup_note}"
 
-#: src/a11yadbui/application/managers/screen_manager.py:234 src/a11yadbui/presentation/tabs/screen_tab.py:461
+#: src/a11yadbui/application/managers/screen_manager.py:248 src/a11yadbui/presentation/tabs/screen_tab.py:461
 msgid "Recording screen..."
 msgstr "جارٍ تسجيل الشاشة..."
 
@@ -1682,11 +1690,11 @@ msgstr "إزالة إعدادات وبيانات مستخدم A11yAdbUI"
 msgid "Requesting command cancellation..."
 msgstr "جارٍ طلب إلغاء الأمر..."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:285
+#: src/a11yadbui/presentation/tabs/settings_tab.py:301
 msgid "Reset to Defaults"
 msgstr "إعادة التعيين للافتراضي"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:494
+#: src/a11yadbui/presentation/tabs/settings_tab.py:519
 msgid ""
 "Resetting settings restored values that require restarting A11yAdbUI to take effect.\n"
 "\n"
@@ -1696,19 +1704,19 @@ msgstr ""
 "\n"
 "هل ترغب في إعادة تشغيل التطبيق الآن؟"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:506
+#: src/a11yadbui/presentation/tabs/settings_tab.py:531
 msgid "Restart Required"
 msgstr "إعادة التشغيل مطلوبة"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:345
+#: src/a11yadbui/presentation/tabs/settings_tab.py:365
 msgid "Restore all settings to their default values."
 msgstr "استعادة كافة الإعدادات إلى قيمها الافتراضية."
 
-#: src/a11yadbui/presentation/windows/main_window.py:177
+#: src/a11yadbui/presentation/windows/main_window.py:180
 msgid "S&creen"
 msgstr "ال&شاشة"
 
-#: src/a11yadbui/presentation/windows/main_window.py:178
+#: src/a11yadbui/presentation/windows/main_window.py:181
 msgid "S&ettings"
 msgstr "الإ&عدادات"
 
@@ -1728,7 +1736,7 @@ msgstr "حفظ تسجيل الشاشة"
 msgid "Save Screenshot"
 msgstr "حفظ لقطة الشاشة"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:281
+#: src/a11yadbui/presentation/tabs/settings_tab.py:297
 msgid "Save Settings"
 msgstr "حفظ الإعدادات"
 
@@ -1760,7 +1768,7 @@ msgstr "عناصر التحكم بتسجيل الشاشة"
 msgid "Screen Tab"
 msgstr "تبويب الشاشة"
 
-#: src/a11yadbui/application/managers/screen_manager.py:278
+#: src/a11yadbui/application/managers/screen_manager.py:292
 msgid "Screen recording was cancelled."
 msgstr "تم إلغاء تسجيل الشاشة."
 
@@ -1784,7 +1792,7 @@ msgstr "عناصر التحكم بلقطة الشاشة"
 msgid "Screenshot Save Folder"
 msgstr "مجلد حفظ لقطات الشاشة"
 
-#: src/a11yadbui/application/managers/screen_manager.py:73 src/a11yadbui/application/managers/screen_manager.py:95
+#: src/a11yadbui/application/managers/screen_manager.py:79 src/a11yadbui/application/managers/screen_manager.py:103
 msgid "Screenshot capture was cancelled."
 msgstr "تم إلغاء التقاط لقطة الشاشة."
 
@@ -1836,7 +1844,7 @@ msgstr "قسم لإنشاء أو إنهاء اتصالات ADB اللاسلكي�
 msgid "Section to securely pair with an Android 11+ device using Wi-Fi pairing code."
 msgstr "قسم للاقتران الآمن بجهاز أندرويد 11+ باستخدام رمز الاقتران عبر Wi-Fi."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:415
+#: src/a11yadbui/presentation/tabs/settings_tab.py:440
 msgid "Select ADB Executable"
 msgstr "اختر ملف ADB التنفيذي"
 
@@ -1844,15 +1852,15 @@ msgstr "اختر ملف ADB التنفيذي"
 msgid "Select APK to Install"
 msgstr "اختر ملف APK لتثبيته"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:452
+#: src/a11yadbui/presentation/tabs/settings_tab.py:477
 msgid "Select Default Save Directory"
 msgstr "اختر دليل الحفظ الافتراضي"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:440
+#: src/a11yadbui/presentation/tabs/settings_tab.py:465
 msgid "Select Recording Save Folder"
 msgstr "اختر مجلد حفظ التسجيلات"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:428
+#: src/a11yadbui/presentation/tabs/settings_tab.py:453
 msgid "Select Screenshot Save Folder"
 msgstr "اختر مجلد حفظ لقطات الشاشة"
 
@@ -1860,11 +1868,11 @@ msgstr "اختر مجلد حفظ لقطات الشاشة"
 msgid "Select and install an APK file onto the device."
 msgstr "اختيار ملف APK وتثبيته على الجهاز."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:329
+#: src/a11yadbui/presentation/tabs/settings_tab.py:345
 msgid "Select application user interface language. Changing language requires application restart to take effect."
 msgstr "اختيار لغة واجهة مستخدم التطبيق. يتطلب تغيير اللغة إعادة تشغيل التطبيق ليصبح ساري المفعول."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:335
+#: src/a11yadbui/presentation/tabs/settings_tab.py:351
 msgid "Select default general folder for application files."
 msgstr "اختر المجلد العام الافتراضي لملفات التطبيق."
 
@@ -1872,15 +1880,19 @@ msgstr "اختر المجلد العام الافتراضي لملفات الت�
 msgid "Select destination and begin recording the Android device screen"
 msgstr "اختيار الوجهة وبدء تسجيل شاشة جهاز أندرويد"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:334
+#: src/a11yadbui/presentation/tabs/settings_tab.py:360
+msgid "Select diagnostic logging verbosity level. Info is recommended for daily use; Debug provides full diagnostic traces."
+msgstr "اختر مستوى تفاصيل السجل التشخيصي. يُوصى بمستوى معلومات للاستخدام اليومي؛ ويوفر تصحيح الأخطاء تتبعاً تشخيصياً كاملاً."
+
+#: src/a11yadbui/presentation/tabs/settings_tab.py:350
 msgid "Select folder for saved screen recordings."
 msgstr "اختر المجلد لتسجيلات الشاشة المحفوظة."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:201 src/a11yadbui/presentation/tabs/settings_tab.py:333
+#: src/a11yadbui/presentation/tabs/settings_tab.py:201 src/a11yadbui/presentation/tabs/settings_tab.py:349
 msgid "Select folder for saved screenshots."
 msgstr "اختر المجلد للقطات الشاشة المحفوظة."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:319
+#: src/a11yadbui/presentation/tabs/settings_tab.py:335
 msgid "Select whether to use the bundled ADB executable or a custom ADB binary."
 msgstr "حدد ما إذا كنت تريد استخدام ملف ADB المضمن أو ملف ADB تنفيذي مخصص."
 
@@ -1888,7 +1900,7 @@ msgstr "حدد ما إذا كنت تريد استخدام ملف ADB المضم�
 msgid "Serial"
 msgstr "الرقم التسلسلي"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:295
+#: src/a11yadbui/presentation/tabs/settings_tab.py:311
 msgid "Settings Status"
 msgstr "حالة الإعدادات"
 
@@ -1896,23 +1908,23 @@ msgstr "حالة الإعدادات"
 msgid "Settings Tab"
 msgstr "تبويب الإعدادات"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:466 src/a11yadbui/presentation/tabs/settings_tab.py:519 src/a11yadbui/presentation/tabs/settings_tab.py:581
+#: src/a11yadbui/presentation/tabs/settings_tab.py:491 src/a11yadbui/presentation/tabs/settings_tab.py:544 src/a11yadbui/presentation/tabs/settings_tab.py:614
 msgid "Settings manager unavailable."
 msgstr "مدير الإعدادات غير متوفر."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:607
+#: src/a11yadbui/presentation/tabs/settings_tab.py:640
 msgid "Settings reset to defaults."
 msgstr "تمت إعادة تعيين الإعدادات إلى الافتراضيات."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:598
+#: src/a11yadbui/presentation/tabs/settings_tab.py:631
 msgid "Settings reset to defaults. Some changes will take effect after restarting the application."
 msgstr "تمت استعادة الإعدادات الافتراضية. ستصبح بعض التغييرات سارية المفعول بعد إعادة تشغيل التطبيق."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:576
+#: src/a11yadbui/presentation/tabs/settings_tab.py:609
 msgid "Settings saved successfully."
 msgstr "تم حفظ الإعدادات بنجاح."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:568
+#: src/a11yadbui/presentation/tabs/settings_tab.py:601
 msgid "Settings saved. Some changes will take effect after restarting the application."
 msgstr "تم حفظ الإعدادات. ستصبح بعض التغييرات سارية المفعول بعد إعادة تشغيل التطبيق."
 
@@ -1920,7 +1932,7 @@ msgstr "تم حفظ الإعدادات. ستصبح بعض التغييرات س�
 msgid "Shell Tab"
 msgstr "تبويب الطرفية"
 
-#: src/a11yadbui/application/managers/command_manager.py:284
+#: src/a11yadbui/application/managers/command_manager.py:287
 msgid "Shell command execution was cancelled."
 msgstr "تم إلغاء تنفيذ أمر الطرفية."
 
@@ -1964,7 +1976,7 @@ msgstr "الحالة"
 msgid "Status announcement"
 msgstr "إعلان الحالة"
 
-#: src/a11yadbui/presentation/windows/main_window.py:185
+#: src/a11yadbui/presentation/windows/main_window.py:188
 msgid "Status bar"
 msgstr "شريط الحالة"
 
@@ -1972,7 +1984,7 @@ msgstr "شريط الحالة"
 msgid "Status messages for Android 11+ wireless pairing."
 msgstr "رسائل الحالة للاقتران اللاسلكي بنظام أندرويد 11+."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:346
+#: src/a11yadbui/presentation/tabs/settings_tab.py:366
 msgid "Status messages for settings actions."
 msgstr "رسائل الحالة لإجراءات الإعدادات."
 
@@ -2016,7 +2028,7 @@ msgstr "جارٍ الإيقاف"
 msgid "Stopping screen recording on device..."
 msgstr "جارٍ إيقاف تسجيل الشاشة على الجهاز..."
 
-#: src/a11yadbui/application/managers/logcat_manager.py:188
+#: src/a11yadbui/application/managers/logcat_manager.py:192
 msgid "Streaming logcat for device {serial}"
 msgstr "تدفق سجل النظام للجهاز {serial}"
 
@@ -2028,11 +2040,11 @@ msgstr "تدفق سجل النظام من {serial}."
 msgid "Success"
 msgstr "نجاح"
 
-#: src/a11yadbui/application/managers/device_manager.py:196
+#: src/a11yadbui/application/managers/device_manager.py:228
 msgid "Successfully connected to {target}"
 msgstr "تم الاتصال بنجاح بـ {target}"
 
-#: src/a11yadbui/application/managers/device_manager.py:296
+#: src/a11yadbui/application/managers/device_manager.py:345
 msgid "Successfully paired to {target}"
 msgstr "تم الاقتران بنجاح بـ {target}"
 
@@ -2076,7 +2088,7 @@ msgstr "التقاط لقطة شاشة"
 msgid "Test ADB Executable"
 msgstr "اختبار ملف ADB التنفيذي"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:470
+#: src/a11yadbui/presentation/tabs/settings_tab.py:495
 msgid "Testing ADB executable..."
 msgstr "جارٍ اختبار ملف ADB التنفيذي..."
 
@@ -2108,7 +2120,7 @@ msgstr "لم يصرح الجهاز لهذا الكمبيوتر بتصحيح أخ
 msgid "The device is disconnected or no longer recognized by ADB."
 msgstr "الجهاز مفصول أو لم يعد يتم التعرف عليه بواسطة ADB."
 
-#: src/a11yadbui/application/managers/package_manager.py:179
+#: src/a11yadbui/application/managers/package_manager.py:191
 msgid "The selected APK file could not be found."
 msgstr "تعذر العثور على ملف APK المحدد."
 
@@ -2116,7 +2128,7 @@ msgstr "تعذر العثور على ملف APK المحدد."
 msgid "The selected file is corrupt, incomplete, or not a valid Android APK package."
 msgstr "الملف المحدد تالف أو غير مكتمل أو ليس حزمة APK صالحة لأندرويد."
 
-#: src/a11yadbui/application/managers/package_manager.py:187
+#: src/a11yadbui/application/managers/package_manager.py:200
 msgid "The selected path is not a valid file."
 msgstr "المسار المحدد ليس ملفاً صالحاً."
 
@@ -2136,7 +2148,7 @@ msgstr "تم إنشاء هذا التطبيق كحزمة اختبار فقط و�
 msgid "Transferring"
 msgstr "جارٍ النقل"
 
-#: src/a11yadbui/application/managers/screen_manager.py:285
+#: src/a11yadbui/application/managers/screen_manager.py:299
 msgid "Transferring recording from device..."
 msgstr "جارٍ نقل التسجيل من الجهاز..."
 
@@ -2152,7 +2164,7 @@ msgstr "اكتب نصاً لتصفية جدول التطبيقات."
 msgid "Type: {type}"
 msgstr "النوع: {type}"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:471
+#: src/a11yadbui/presentation/tabs/devices_tab.py:475
 msgid "USB"
 msgstr "USB"
 
@@ -2160,7 +2172,7 @@ msgstr "USB"
 msgid "USB Discovery information"
 msgstr "معلومات اكتشاف USB"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:453
+#: src/a11yadbui/presentation/tabs/devices_tab.py:457
 msgid "Unauthorized (Accept prompt on device)"
 msgstr "غير مصرح (اقبل الطلب على الجهاز)"
 
@@ -2184,19 +2196,19 @@ msgstr "إلغاء تثبيت التطبيق"
 msgid "Uninstalling {name}..."
 msgstr "جارٍ إلغاء تثبيت {name}..."
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:459 src/a11yadbui/presentation/tabs/devices_tab.py:464
+#: src/a11yadbui/presentation/tabs/devices_tab.py:463 src/a11yadbui/presentation/tabs/devices_tab.py:468
 msgid "Unknown"
 msgstr "غير معروف"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:400
+#: src/a11yadbui/presentation/tabs/devices_tab.py:404
 msgid "Unknown Model"
 msgstr "طراز غير معروف"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:457
+#: src/a11yadbui/presentation/tabs/devices_tab.py:461
 msgid "Unknown State"
 msgstr "حالة غير معروفة"
 
-#: src/a11yadbui/application/managers/device_manager.py:199
+#: src/a11yadbui/application/managers/device_manager.py:231
 msgid "Unknown connection failure."
 msgstr "فشل اتصال غير معروف."
 
@@ -2204,15 +2216,15 @@ msgstr "فشل اتصال غير معروف."
 msgid "Unknown error"
 msgstr "خطأ غير معروف"
 
-#: src/a11yadbui/presentation/windows/main_window.py:197
+#: src/a11yadbui/presentation/windows/main_window.py:200
 msgid "Use Left and Right arrow keys or Control Tab to switch between application sections."
 msgstr "استخدم مفتاحي السهمين الأيمن والأيسر أو مفتاحي Control وTab للتنقل بين أقسام التطبيق."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:325
+#: src/a11yadbui/presentation/tabs/settings_tab.py:341
 msgid "Use a custom user-specified ADB binary on disk."
 msgstr "استخدام ملف ADB تنفيذي مخصص محدد على القرص."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:322
+#: src/a11yadbui/presentation/tabs/settings_tab.py:338
 msgid "Use bundled Android platform tools or adb found in system PATH."
 msgstr "استخدام أدوات منصة أندرويد المضمنة أو adb الموجود في مسار النظام PATH."
 
@@ -2224,7 +2236,7 @@ msgstr "مستخدم"
 msgid "User Applications"
 msgstr "تطبيقات المستخدم"
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:328
+#: src/a11yadbui/presentation/tabs/settings_tab.py:344
 msgid "Verify the selected ADB executable by checking its version."
 msgstr "التحقق من ملف ADB التنفيذي المحدد عبر فحص إصداره."
 
@@ -2264,7 +2276,7 @@ msgstr "عرض وتدفق وتصفية وتصدير سجلات أجهزة أند
 msgid "Visit A11yAdbUI website"
 msgstr "زيارة موقع A11yAdbUI"
 
-#: src/a11yadbui/presentation/tabs/logcat_tab.py:140
+#: src/a11yadbui/core/enums/settings_enums.py:78 src/a11yadbui/presentation/tabs/logcat_tab.py:140 src/a11yadbui/presentation/tabs/settings_tab.py:282
 msgid "Warning"
 msgstr "تحذير (Warning)"
 
@@ -2272,15 +2284,15 @@ msgstr "تحذير (Warning)"
 msgid "When checked, automatically scroll to the latest log line."
 msgstr "عند التحديد، يتم التمرير تلقائياً إلى أحدث سطر في السجل."
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:339
+#: src/a11yadbui/presentation/tabs/settings_tab.py:355
 msgid "When enabled, buttons and inputs provide extended guidance descriptions for screen readers. Requires application restart."
 msgstr "عند التفعيل، توفر الأزرار وحقول الإدخال أوصافاً إرشادية موسعة لقارئات الشاشة. تتطلب إعادة تشغيل التطبيق."
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:477
+#: src/a11yadbui/presentation/tabs/devices_tab.py:481
 msgid "Wireless (Pairing)"
 msgstr "لاسلكي (اقتران)"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:475
+#: src/a11yadbui/presentation/tabs/devices_tab.py:479
 msgid "Wireless (mDNS / TLS)"
 msgstr "لاسلكي (mDNS / TLS)"
 
@@ -2296,7 +2308,7 @@ msgstr "منفذ الاتصال اللاسلكي"
 msgid "Wireless Pairing (Android 11+)"
 msgstr "الاقتران اللاسلكي (أندرويد 11 فما فوق)"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:473
+#: src/a11yadbui/presentation/tabs/devices_tab.py:477
 msgid "Wireless TCP/IP"
 msgstr "لاسلكي TCP/IP"
 
@@ -2344,18 +2356,18 @@ msgstr "تطبيق مستخدم"
 msgid "{action} action"
 msgstr "إجراء {action}"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:440
+#: src/a11yadbui/presentation/tabs/devices_tab.py:444
 msgid "{count} device(s) detected. Active: {serial} ({state})"
 msgstr "تم اكتشاف {count} جهاز. النشط: {serial} ({state})"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:446
+#: src/a11yadbui/presentation/tabs/devices_tab.py:450
 msgid "{count} device(s) detected. No active device selected."
 msgstr "تم اكتشاف {count} جهاز. لم يتم تحديد جهاز نشط."
 
-#: src/a11yadbui/presentation/windows/main_window.py:276
+#: src/a11yadbui/presentation/windows/main_window.py:279
 msgid "{message} {progress}%"
 msgstr "{message} {progress}%"
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:396
+#: src/a11yadbui/presentation/tabs/devices_tab.py:400
 msgid "{serial} (Active)"
 msgstr "{serial} (نشط)"

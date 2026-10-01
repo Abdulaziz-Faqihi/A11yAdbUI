@@ -78,10 +78,55 @@ def truncate_for_log(text: str | None, max_length: int = 500) -> str:
     return f"{cleaned[:max_length]}... [truncated {len(cleaned) - max_length} chars]"
 
 
+def _resolve_log_level(level: int | str | object) -> int:
+    """Resolve Python logging integer level from enum, string, or int."""
+    env_level = os.environ.get("A11YADBUI_LOG_LEVEL")
+    if env_level:
+        return int(getattr(logging, env_level.strip().upper(), logging.INFO))
+
+    if hasattr(level, "python_level"):
+        return int(getattr(level, "python_level"))
+
+    if isinstance(level, str):
+        cleaned = level.strip().upper()
+        if hasattr(logging, cleaned):
+            return int(getattr(logging, cleaned))
+        return logging.INFO
+
+    if isinstance(level, int):
+        return level
+
+    return logging.INFO
+
+
+def set_logging_level(level: int | str | object) -> None:
+    """Dynamically update logging level for all A11yAdbUI loggers and handlers."""
+    effective_level = _resolve_log_level(level)
+    root_logger = logging.getLogger("a11yadbui")
+    old_level = root_logger.level
+
+    if old_level != effective_level:
+        old_name = logging.getLevelName(old_level)
+        new_name = logging.getLevelName(effective_level)
+        # Temporarily allow INFO so the configuration change audit record is guaranteed to be logged
+        root_logger.setLevel(logging.INFO)
+        for h in root_logger.handlers:
+            if getattr(h, "_is_a11yadbui_handler", False):
+                h.setLevel(logging.INFO)
+
+        root_logger.info("Logging level changed from %s to %s", old_name, new_name)
+
+        # Apply final effective level
+        root_logger.setLevel(effective_level)
+        for h in root_logger.handlers:
+            if getattr(h, "_is_a11yadbui_handler", False):
+                h.setLevel(effective_level)
+
+
 def setup_logging(
     log_dir: Path | str | None = None,
     log_file: Path | str | None = None,
-    level: int | str = logging.DEBUG,
+    level: int | str | object = logging.INFO,
     max_bytes: int = DEFAULT_MAX_BYTES,
     backup_count: int = DEFAULT_BACKUP_COUNT,
     console: bool = False,
@@ -97,15 +142,7 @@ def setup_logging(
     except OSError:
         pass
 
-    # Resolve log level from env var if set
-    env_level = os.environ.get("A11YADBUI_LOG_LEVEL")
-    effective_level: int
-    if env_level:
-        effective_level = getattr(logging, env_level.upper(), logging.DEBUG)
-    elif isinstance(level, str):
-        effective_level = getattr(logging, level.upper(), logging.DEBUG)
-    else:
-        effective_level = level
+    effective_level = _resolve_log_level(level)
 
     root_logger = logging.getLogger("a11yadbui")
     root_logger.setLevel(effective_level)

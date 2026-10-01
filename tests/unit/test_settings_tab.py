@@ -206,3 +206,38 @@ def test_prompt_restart_dialog_structure(tmp_path: Path, qapp: QApplication) -> 
         res = tab._prompt_restart(is_reset=False)
         # Verify it doesn't crash and returns bool
         assert isinstance(res, bool)
+
+
+def test_logging_level_combo_populated_and_saved_without_restart(
+    tmp_path: Path, qapp: QApplication
+) -> None:
+    """Verify logging_level combo populates from settings, saves, and requires no restart."""
+    from a11yadbui.core.enums.settings_enums import LoggingLevel
+
+    initial = AppSettings(logging_level=LoggingLevel.WARNING)
+    mock_restart = MagicMock()
+    tab, manager, _ = _create_test_settings_tab(
+        tmp_path, initial_settings=initial, restart_callback=mock_restart
+    )
+
+    # Verify initial population
+    assert tab.logging_level_combo.currentData() == LoggingLevel.WARNING.value
+    assert tab.logging_level_combo.accessibleName() == "Logging Level"
+    assert tab.logging_level_label.buddy() == tab.logging_level_combo
+
+    # Change to DEBUG
+    idx = tab.logging_level_combo.findData(LoggingLevel.DEBUG.value)
+    assert idx >= 0
+    tab.logging_level_combo.setCurrentIndex(idx)
+
+    # Save
+    with patch.object(tab, "_prompt_restart") as mock_prompt:
+        tab.save_btn.click()
+
+        # Should NOT trigger restart prompt
+        mock_prompt.assert_not_called()
+        mock_restart.assert_not_called()
+
+        saved = manager.get_settings()
+        assert saved.logging_level == LoggingLevel.DEBUG
+        assert "successfully" in tab.status_label.text().lower()

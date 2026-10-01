@@ -227,3 +227,76 @@ def test_device_manager_logging_redacts_pairing_code(tmp_path: Path) -> None:
     assert "Wireless pairing requested: host=192.168.1.50 port=37000" in content
     assert "Wireless pairing succeeded: target=192.168.1.50:37000" in content
     assert "888999" not in content
+
+
+def test_logging_level_filtering(tmp_path: Path) -> None:
+    """Verify setup_logging filters records lower than the configured level."""
+    from a11yadbui.core.enums.settings_enums import LoggingLevel
+
+    log_file = tmp_path / "filter_test.log"
+    # Default is INFO
+    setup_logging(log_file=log_file, level=LoggingLevel.INFO)
+
+    logger = logging.getLogger("a11yadbui.filter_module")
+    logger.debug("Debug message that should be suppressed")
+    logger.info("Info message that should appear")
+    logger.warning("Warning message that should appear")
+    logger.error("Error message that should appear")
+
+    shutdown_logging()
+
+    content = log_file.read_text(encoding="utf-8")
+    assert "Debug message that should be suppressed" not in content
+    assert "Info message that should appear" in content
+    assert "Warning message that should appear" in content
+    assert "Error message that should appear" in content
+
+
+def test_set_logging_level_runtime_switch(tmp_path: Path) -> None:
+    """Verify set_logging_level dynamically switches active level and logs audit entries."""
+    from a11yadbui.core.enums.settings_enums import LoggingLevel
+    from a11yadbui.infrastructure.logging import set_logging_level
+
+    log_file = tmp_path / "dynamic_test.log"
+    setup_logging(log_file=log_file, level=LoggingLevel.INFO)
+
+    logger = logging.getLogger("a11yadbui.dynamic_module")
+    logger.debug("Initial debug message (ignored)")
+    logger.info("Initial info message (logged)")
+
+    # Switch to DEBUG at runtime
+    set_logging_level(LoggingLevel.DEBUG)
+    logger.debug("Dynamic debug message (now logged)")
+
+    # Switch to WARNING at runtime
+    set_logging_level("warning")
+    logger.info("Dynamic info message (now suppressed)")
+    logger.warning("Dynamic warning message (logged)")
+
+    shutdown_logging()
+
+    content = log_file.read_text(encoding="utf-8")
+    assert "Initial debug message (ignored)" not in content
+    assert "Initial info message (logged)" in content
+    assert "Logging level changed from INFO to DEBUG" in content
+    assert "Dynamic debug message (now logged)" in content
+    assert "Logging level changed from DEBUG to WARNING" in content
+    assert "Dynamic info message (now suppressed)" not in content
+    assert "Dynamic warning message (logged)" in content
+
+
+def test_setup_logging_idempotent_no_duplicate_handlers(tmp_path: Path) -> None:
+    """setup_logging called multiple times should not add duplicate handlers or log lines."""
+    log_file = tmp_path / "idempotent_test.log"
+
+    setup_logging(log_file=log_file, level=logging.INFO)
+    setup_logging(log_file=log_file, level=logging.INFO)
+    setup_logging(log_file=log_file, level=logging.INFO)
+
+    logger = logging.getLogger("a11yadbui.idempotent_module")
+    logger.info("Unique test line 12345")
+
+    shutdown_logging()
+
+    content = log_file.read_text(encoding="utf-8")
+    assert content.count("Unique test line 12345") == 1

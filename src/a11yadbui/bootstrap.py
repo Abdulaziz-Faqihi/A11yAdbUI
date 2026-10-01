@@ -20,6 +20,7 @@ from a11yadbui.application.managers.screen_manager import ScreenManager
 from a11yadbui.application.managers.settings_manager import SettingsManager
 from a11yadbui.application.services.device_monitor import DeviceMonitor
 from a11yadbui.application.services.language_service import LanguageService
+from a11yadbui.core.events.event import SettingsChangedEvent
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.interfaces.adb import AdbClient, ProcessRunner
 from a11yadbui.core.interfaces.adb_resolver import AdbResolver
@@ -31,6 +32,7 @@ from a11yadbui.infrastructure.adb.adb_resolver import DefaultAdbResolver
 from a11yadbui.infrastructure.adb.subprocess_transport import SubprocessAdbTransport
 from a11yadbui.infrastructure.logging.logger_config import (
     get_default_log_file,
+    set_logging_level,
     setup_logging,
     shutdown_logging,
 )
@@ -129,18 +131,30 @@ def create_app(
     settings_repository: SettingsRepository | None = None,
 ) -> AppContext:
     """Create and assemble the application components (Composition Root)."""
-    # 0. Initialize Centralized Diagnostic Logging
-    setup_logging()
+    # 0. Initialize Settings Repository & Diagnostic Logging
+    if settings_repository is None:
+        settings_repository = JsonSettingsRepository()
+    initial_settings = settings_repository.load()
+
+    setup_logging(level=initial_settings.logging_level)
     logger.info("=" * 60)
     logger.info("A11yAdbUI starting up")
     logger.info("Python: %s (%s)", sys.version.replace("\n", " "), platform.architecture()[0])
     logger.info("Platform: %s %s (%s)", platform.system(), platform.release(), platform.version())
     logger.info("Log file: %s", get_default_log_file())
+    logger.info("Logging level: %s", initial_settings.logging_level.value.upper())
     logger.info("=" * 60)
 
     # 1. Initialize Core
     state = ApplicationState()
     event_bus = EventBus()
+
+    # Subscribe for dynamic runtime logging level updates
+    def _on_settings_changed_for_logging(event: SettingsChangedEvent) -> None:
+        if isinstance(event.value, AppSettings):
+            set_logging_level(event.value.logging_level)
+
+    event_bus.subscribe(SettingsChangedEvent, _on_settings_changed_for_logging)
 
     # 2. Initialize Infrastructure
     if process_runner is None:
@@ -151,8 +165,6 @@ def create_app(
         if repo_root not in bundled_dirs and repo_root.is_dir():
             bundled_dirs.append(repo_root)
         adb_resolver = DefaultAdbResolver(bundled_search_dirs=bundled_dirs)
-    if settings_repository is None:
-        settings_repository = JsonSettingsRepository()
 
     if adb_client is None:
         transport = SubprocessAdbTransport(process_runner, adb_resolver)
@@ -189,6 +201,7 @@ def create_app(
                 current_settings.enable_detailed_accessible_descriptions
             ),
             logcat_buffer_capacity=current_settings.logcat_buffer_capacity,
+            logging_level=current_settings.logging_level,
         )
         settings_manager.save_settings(reconciled)
 

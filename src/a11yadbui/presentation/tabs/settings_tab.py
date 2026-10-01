@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 
 from a11yadbui.application.managers.settings_manager import SettingsManager
 from a11yadbui.application.services.language_service import LanguageService
-from a11yadbui.core.enums.settings_enums import AdbProviderType, ThemeMode
+from a11yadbui.core.enums.settings_enums import AdbProviderType, LoggingLevel, ThemeMode
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.settings import AppSettings
 from a11yadbui.localization import _
@@ -273,6 +273,22 @@ class SettingsTab(QWidget):
         logcat_layout.addStretch()
         prefs_layout.addLayout(logcat_layout)
 
+        # Logging Level row
+        logging_layout = QHBoxLayout()
+        self.logging_level_label = QLabel(_("Loggin&g Level:"), prefs_group)
+        self.logging_level_combo = QComboBox(prefs_group)
+        self.logging_level_combo.setAccessibleName(_("Logging Level"))
+        self.logging_level_combo.addItem(_("Error"), LoggingLevel.ERROR.value)
+        self.logging_level_combo.addItem(_("Warning"), LoggingLevel.WARNING.value)
+        self.logging_level_combo.addItem(_("Info"), LoggingLevel.INFO.value)
+        self.logging_level_combo.addItem(_("Debug"), LoggingLevel.DEBUG.value)
+        self.logging_level_label.setBuddy(self.logging_level_combo)
+
+        logging_layout.addWidget(self.logging_level_label)
+        logging_layout.addWidget(self.logging_level_combo)
+        logging_layout.addStretch()
+        prefs_layout.addLayout(logging_layout)
+
         layout.addWidget(prefs_group)
 
         # --- Action Buttons Row ---
@@ -341,6 +357,10 @@ class SettingsTab(QWidget):
                 "descriptions for screen readers. Requires application restart."
             ),
             self.logcat_buffer_spin: _("Maximum number of Logcat entries kept in memory."),
+            self.logging_level_combo: _(
+                "Select diagnostic logging verbosity level. "
+                "Info is recommended for daily use; Debug provides full diagnostic traces."
+            ),
             self.save_btn: _("Persist and apply the updated settings."),
             self.reset_btn: _("Restore all settings to their default values."),
             self.status_label: _("Status messages for settings actions."),
@@ -398,6 +418,11 @@ class SettingsTab(QWidget):
             settings.enable_detailed_accessible_descriptions
         )
         self.logcat_buffer_spin.setValue(settings.logcat_buffer_size)
+
+        # Logging level
+        log_idx = self.logging_level_combo.findData(settings.logging_level.value)
+        if log_idx >= 0:
+            self.logging_level_combo.setCurrentIndex(log_idx)
 
         self._update_provider_fields_state()
 
@@ -542,6 +567,13 @@ class SettingsTab(QWidget):
         detailed_descriptions = self.detailed_descriptions_check.isChecked()
         buffer_size = self.logcat_buffer_spin.value()
 
+        log_data = self.logging_level_combo.currentData()
+        log_val = str(log_data) if log_data else "info"
+        try:
+            logging_level = LoggingLevel(log_val)
+        except ValueError:
+            logging_level = LoggingLevel.INFO
+
         new_settings = AppSettings(
             adb_provider=provider,
             custom_adb_path=custom_path,
@@ -553,6 +585,7 @@ class SettingsTab(QWidget):
             confirm_destructive_actions=confirm_destructive,
             enable_detailed_accessible_descriptions=detailed_descriptions,
             logcat_buffer_capacity=buffer_size,
+            logging_level=logging_level,
         )
 
         needs_restart = current_saved.has_restart_required_changes(new_settings)

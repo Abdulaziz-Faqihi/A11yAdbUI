@@ -60,3 +60,32 @@ class RebootMode(str, Enum):
         if self == RebootMode.BOOTLOADER:
             return ["bootloader"]
         return []
+
+
+class LoggingLevel(str, Enum):
+    """Diagnostic logging detail level."""
+
+    ERROR = "error"
+    WARNING = "warning"
+    INFO = "info"
+    DEBUG = "debug"
+
+    @property
+    def label(self) -> str:
+        if self == LoggingLevel.ERROR:
+            return _("Error")
+        if self == LoggingLevel.WARNING:
+            return _("Warning")
+        if self == LoggingLevel.DEBUG:
+            return _("Debug")
+        return _("Info")
+
+    @property
+    def python_level(self) -> int:
+        if self == LoggingLevel.ERROR:
+            return 40  # logging.ERROR
+        if self == LoggingLevel.WARNING:
+            return 30  # logging.WARNING
+        if self == LoggingLevel.DEBUG:
+            return 10  # logging.DEBUG
+        return 20  # logging.INFO

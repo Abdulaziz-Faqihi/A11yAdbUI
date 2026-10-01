@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from a11yadbui.core.enums.settings_enums import AdbProviderType, ThemeMode
+from a11yadbui.core.enums.settings_enums import AdbProviderType, LoggingLevel, ThemeMode
 
 
 @dataclass(frozen=True)
@@ -21,6 +21,7 @@ class AppSettings:
     screenshot_save_directory: str = ""
     recording_save_directory: str = ""
     enable_detailed_accessible_descriptions: bool = True
+    logging_level: LoggingLevel = LoggingLevel.INFO
 
     def __init__(
         self,
@@ -34,6 +35,7 @@ class AppSettings:
         screenshot_save_directory: str | None = None,
         recording_save_directory: str | None = None,
         enable_detailed_accessible_descriptions: bool = True,
+        logging_level: LoggingLevel | str = LoggingLevel.INFO,
         *,
         default_save_folder: str | None = None,
         logcat_buffer_size: int | None = None,
@@ -60,6 +62,17 @@ class AppSettings:
             if logcat_buffer_size is not None
             else (logcat_buffer_capacity if logcat_buffer_capacity is not None else 10000)
         )
+        resolved_logging_level: LoggingLevel
+        if isinstance(logging_level, LoggingLevel):
+            resolved_logging_level = logging_level
+        elif isinstance(logging_level, str):
+            try:
+                resolved_logging_level = LoggingLevel(logging_level.strip().lower())
+            except ValueError:
+                resolved_logging_level = LoggingLevel.INFO
+        else:
+            resolved_logging_level = LoggingLevel.INFO
+
         object.__setattr__(self, "adb_provider", adb_provider)
         object.__setattr__(self, "custom_adb_path", custom_adb_path or "")
         object.__setattr__(self, "language", language)
@@ -74,6 +87,7 @@ class AppSettings:
             "enable_detailed_accessible_descriptions",
             enable_detailed_accessible_descriptions,
         )
+        object.__setattr__(self, "logging_level", resolved_logging_level)
 
     @property
     def default_save_folder(self) -> str:
@@ -114,6 +128,7 @@ class AppSettings:
             "enable_detailed_accessible_descriptions": (
                 self.enable_detailed_accessible_descriptions
             ),
+            "logging_level": self.logging_level.value,
         }
 
     @classmethod
@@ -173,6 +188,12 @@ class AppSettings:
         raw_custom_path = data.get("custom_adb_path", "")
         custom_path = raw_custom_path.strip() if isinstance(raw_custom_path, str) else ""
 
+        raw_logging_level = str(data.get("logging_level", "info")).lower()
+        try:
+            logging_level = LoggingLevel(raw_logging_level)
+        except ValueError:
+            logging_level = LoggingLevel.INFO
+
         return cls(
             adb_provider=adb_provider,
             custom_adb_path=custom_path,
@@ -186,6 +207,7 @@ class AppSettings:
             enable_detailed_accessible_descriptions=bool(
                 data.get("enable_detailed_accessible_descriptions", True)
             ),
+            logging_level=logging_level,
         )
 
     def get_effective_save_directory(self) -> Path:

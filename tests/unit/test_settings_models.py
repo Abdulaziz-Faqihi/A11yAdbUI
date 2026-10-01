@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from a11yadbui.core.enums.settings_enums import AdbProviderType, RebootMode, ThemeMode
+from a11yadbui.core.enums.settings_enums import AdbProviderType, LoggingLevel, RebootMode, ThemeMode
 from a11yadbui.core.models.settings import AppSettings
 
 
@@ -24,6 +24,7 @@ def test_app_settings_defaults() -> None:
     assert settings.enable_detailed_accessible_descriptions is True
     assert settings.logcat_buffer_size == 10000
     assert settings.logcat_buffer_capacity == 10000
+    assert settings.logging_level == LoggingLevel.INFO
 
 
 def test_app_settings_to_from_dict_round_trip() -> None:
@@ -39,6 +40,7 @@ def test_app_settings_to_from_dict_round_trip() -> None:
         confirm_destructive_actions=False,
         enable_detailed_accessible_descriptions=False,
         logcat_buffer_size=50000,
+        logging_level=LoggingLevel.DEBUG,
     )
     raw = original.to_dict()
     assert raw["adb_provider"] == "custom"
@@ -55,6 +57,7 @@ def test_app_settings_to_from_dict_round_trip() -> None:
     assert raw["enable_detailed_accessible_descriptions"] is False
     assert raw["logcat_buffer_size"] == 50000
     assert raw["logcat_buffer_capacity"] == 50000
+    assert raw["logging_level"] == "debug"
 
     reconstructed = AppSettings.from_dict(raw)
     assert reconstructed == original
@@ -69,6 +72,7 @@ def test_app_settings_from_dict_with_invalid_values() -> None:
         "theme": "neon_blue",  # invalid theme
         "confirm_destructive_actions": "not_a_bool",
         "logcat_buffer_size": -500,  # below minimum
+        "logging_level": "super_verbose_unknown",
     }
     settings = AppSettings.from_dict(corrupted)
     assert settings.adb_provider == AdbProviderType.BUNDLED
@@ -79,6 +83,7 @@ def test_app_settings_from_dict_with_invalid_values() -> None:
     assert settings.recording_save_folder == ""
     assert settings.confirm_destructive_actions is True
     assert settings.logcat_buffer_size == 10000
+    assert settings.logging_level == LoggingLevel.INFO
 
 
 def test_get_effective_save_directories(tmp_path: Path) -> None:
@@ -140,14 +145,39 @@ def test_theme_mode_enum() -> None:
     assert ThemeMode.HIGH_CONTRAST.label == "High Contrast"
 
 
+def test_logging_level_enum() -> None:
+    """Verify LoggingLevel enum values, labels, and python levels."""
+    import logging
+
+    assert LoggingLevel.ERROR.value == "error"
+    assert LoggingLevel.ERROR.label == "Error"
+    assert LoggingLevel.ERROR.python_level == logging.ERROR
+
+    assert LoggingLevel.WARNING.value == "warning"
+    assert LoggingLevel.WARNING.label == "Warning"
+    assert LoggingLevel.WARNING.python_level == logging.WARNING
+
+    assert LoggingLevel.INFO.value == "info"
+    assert LoggingLevel.INFO.label == "Info"
+    assert LoggingLevel.INFO.python_level == logging.INFO
+
+    assert LoggingLevel.DEBUG.value == "debug"
+    assert LoggingLevel.DEBUG.label == "Debug"
+    assert LoggingLevel.DEBUG.python_level == logging.DEBUG
+
+
 def test_has_restart_required_changes() -> None:
     """Verify has_restart_required_changes detects changes in language and detailed descriptions."""
-    base = AppSettings(language="en", enable_detailed_accessible_descriptions=True)
+    base = AppSettings(
+        language="en",
+        enable_detailed_accessible_descriptions=True,
+        logging_level=LoggingLevel.INFO,
+    )
 
     # Identical settings
     assert base.has_restart_required_changes(base) is False
 
-    # Runtime-only settings changed (theme, save folders, buffer size, adb provider)
+    # Runtime-only settings changed (theme, save folders, buffer size, adb provider, logging_level)
     runtime_diff = AppSettings(
         language="en",
         theme=ThemeMode.DARK,
@@ -157,6 +187,7 @@ def test_has_restart_required_changes() -> None:
         logcat_buffer_size=50000,
         confirm_destructive_actions=False,
         enable_detailed_accessible_descriptions=True,
+        logging_level=LoggingLevel.DEBUG,
     )
     assert base.has_restart_required_changes(runtime_diff) is False
 
