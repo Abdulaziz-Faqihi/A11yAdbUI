@@ -232,6 +232,7 @@ ARABIC_TRANSLATIONS: dict[str, str] = {
     "Please enter pairing IP address or host.": "يرجى إدخال عنوان IP أو اسم المضيف للاقتران.",
     "Pairing code must be exactly 6 numeric digits.": "يجب أن يتكون رمز الاقتران من 6 أرقام بالضبط.",
     "Pairing with {target}...": "جارٍ الاقتران بـ {target}...",
+    "Pairing successful! Secure pairing is established.": "نجح الاقتران! تم إنشاء الاقتران الآمن بنجاح.",
     "Pairing successful! You can now connect to {host} in the Wireless Connection section above.": "نجح الاقتران! يمكنك الآن الاتصال بـ {host} من قسم الاتصال اللاسلكي أعلاه.",
     "Host/IP address cannot be empty.": "لا يمكن أن يكون عنوان IP أو اسم المضيف فارغاً.",
     "Successfully connected to {target}": "تم الاتصال بنجاح بـ {target}",
