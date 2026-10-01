@@ -20,7 +20,13 @@ from PySide6.QtWidgets import (
 from a11yadbui.application.managers.device_manager import DeviceManager
 from a11yadbui.core.enums.connection_type import ConnectionType
 from a11yadbui.core.enums.device_state import DeviceState
-from a11yadbui.core.events.event import CurrentDeviceChangedEvent, DeviceListChangedEvent
+from a11yadbui.core.events.event import (
+    CurrentDeviceChangedEvent,
+    DeviceConnectedEvent,
+    DeviceDisconnectedEvent,
+    DeviceListChangedEvent,
+    DeviceStateChangedEvent,
+)
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.localization import _
@@ -321,8 +327,23 @@ class DevicesTab(QWidget):
         def handle_current_device(event: CurrentDeviceChangedEvent) -> None:
             self._signal_bridge.current_device_updated.emit(event.device)
 
+        def handle_device_connected(event: DeviceConnectedEvent) -> None:
+            if self.device_manager is not None:
+                self._signal_bridge.devices_updated.emit(self.device_manager.get_devices())
+
+        def handle_device_disconnected(event: DeviceDisconnectedEvent) -> None:
+            if self.device_manager is not None:
+                self._signal_bridge.devices_updated.emit(self.device_manager.get_devices())
+
+        def handle_device_state(event: DeviceStateChangedEvent) -> None:
+            if self.device_manager is not None:
+                self._signal_bridge.devices_updated.emit(self.device_manager.get_devices())
+
         self.event_bus.subscribe(DeviceListChangedEvent, handle_device_list)
         self.event_bus.subscribe(CurrentDeviceChangedEvent, handle_current_device)
+        self.event_bus.subscribe(DeviceConnectedEvent, handle_device_connected)
+        self.event_bus.subscribe(DeviceDisconnectedEvent, handle_device_disconnected)
+        self.event_bus.subscribe(DeviceStateChangedEvent, handle_device_state)
 
     def on_refresh_clicked(self) -> None:
         """Trigger device discovery via DeviceManager."""
@@ -587,15 +608,11 @@ class DevicesTab(QWidget):
         """Handle wireless pairing completion on UI thread."""
         self.pair_btn.setEnabled(True)
         if success:
-            # Pre-fill wireless IP for quick connection
-            host = self.pair_ip_edit.text().strip()
-            self.wireless_ip_edit.setText(host)
             self.pair_code_edit.clear()
-            full_msg = _(
-                "Pairing successful! You can now connect to {host} in the "
-                "Wireless Connection section above."
-            ).format(host=host)
-            self._show_pair_status(full_msg, is_error=False)
+            self._show_pair_status(
+                message or _("Pairing successful! Secure pairing is established."),
+                is_error=False,
+            )
             if self.device_manager is not None:
                 self._update_table(self.device_manager.get_devices())
                 self._update_status(self.device_manager.get_current_device())

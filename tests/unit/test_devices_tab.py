@@ -202,12 +202,18 @@ def test_wireless_pair_validation(qapp: QApplication) -> None:
     assert "6" in tab.pair_status_label.text()
 
 
-def test_wireless_pair_success_prefills_connect_ip(qapp: QApplication) -> None:
-    """Successful pairing pre-fills wireless connect IP field and clears pairing code."""
+def test_wireless_pair_success_is_independent_and_does_not_mutate_tcpip_fields(
+    qapp: QApplication,
+) -> None:
+    """Successful pairing clears pairing code and updates status without mutating TCP/IP fields."""
     tab, manager, _ = _create_test_devices_tab([])
     manager.pair_wireless = MagicMock(  # type: ignore[assignment]
         return_value=OperationResult(success=True, data="Successfully paired to 192.168.1.50:37123")
     )
+    manager.connect_wireless = MagicMock()  # type: ignore[assignment]
+
+    tab.wireless_ip_edit.setText("")
+    tab.wireless_port_spin.setValue(5555)
 
     tab.pair_ip_edit.setText("192.168.1.50")
     tab.pair_port_spin.setValue(37123)
@@ -221,9 +227,56 @@ def test_wireless_pair_success_prefills_connect_ip(qapp: QApplication) -> None:
         time.sleep(0.02)
 
     manager.pair_wireless.assert_called_once_with("192.168.1.50", 37123, "654321")
-    assert tab.wireless_ip_edit.text() == "192.168.1.50"
+    # Pairing must NOT invoke connect_wireless
+    manager.connect_wireless.assert_not_called()
+    # TCP/IP fields must remain untouched
+    assert tab.wireless_ip_edit.text() == ""
+    assert tab.wireless_port_spin.value() == 5555
+    # Pairing code must be cleared
     assert tab.pair_code_edit.text() == ""
-    assert "pairing successful" in tab.pair_status_label.text().lower()
+    assert "successful" in tab.pair_status_label.text().lower()
+
+
+def test_independent_lifecycles_usb_and_mdns_discovery(qapp: QApplication) -> None:
+    """Verify USB, TCP/IP, and mDNS/TLS devices appear and update independently."""
+    tab, manager, client = _create_test_devices_tab([])
+    assert tab.table.rowCount() == 0
+
+    # 1. USB device discovered
+    dev_usb = Device(
+        serial="USB_DEV_1",
+        state=DeviceState.CONNECTED,
+        model="Pixel 6",
+        connection_type="usb",
+    )
+    client.devices = [dev_usb]
+    tab.refresh_btn.click()
+    assert tab.table.rowCount() == 1
+    assert tab.table.item(0, 3).text() == "USB"  # type: ignore[union-attr]
+
+    # 2. mDNS / TLS device discovered independently (without running Connect button)
+    dev_mdns = Device(
+        serial="adb-89c758f6-7k9A9_adb-tls-connect._tcp",
+        state=DeviceState.CONNECTED,
+        model="Pixel 7 Pro",
+        connection_type="wireless_mdns_tls",
+    )
+    client.devices = [dev_usb, dev_mdns]
+    tab.refresh_btn.click()
+    assert tab.table.rowCount() == 2
+    assert tab.table.item(1, 3).text() == "Wireless (mDNS / TLS)"  # type: ignore[union-attr]
+
+    # 3. Classic TCP/IP device added
+    dev_tcp = Device(
+        serial="192.168.1.100:5555",
+        state=DeviceState.CONNECTED,
+        model="Galaxy Tab",
+        connection_type="wireless_tcpip",
+    )
+    client.devices = [dev_usb, dev_mdns, dev_tcp]
+    tab.refresh_btn.click()
+    assert tab.table.rowCount() == 3
+    assert tab.table.item(2, 3).text() == "Wireless TCP/IP"  # type: ignore[union-attr]
 
 
 def test_wireless_pair_failure_flow(qapp: QApplication) -> None:
