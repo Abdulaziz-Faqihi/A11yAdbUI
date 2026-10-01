@@ -223,16 +223,27 @@ class DeviceManager:
         cmd = AdbCommand(command="disconnect", arguments=args)
         result = self.adb_client.execute_command(cmd)
 
+        out = (result.stdout or "").strip()
+        err = (result.stderr or "").strip()
+        combined = f"{out}\n{err}".strip().lower()
+
+        has_error = (
+            not result.success
+            or "error:" in combined
+            or "failed" in combined
+            or "no such device" in combined
+        )
+
         self.refresh_devices()
 
-        if result.success:
+        if not has_error:
             if args:
                 msg = _("Disconnected from {target}").format(target=args[0])
             else:
                 msg = _("Disconnected all wireless devices.")
             return OperationResult(success=True, data=msg)
 
-        error_detail = result.stderr or result.stdout or _("Disconnection failed.")
+        error_detail = err or out or _("Disconnection failed.")
         return OperationResult(
             success=False,
             error=OperationError(

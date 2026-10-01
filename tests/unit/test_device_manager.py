@@ -174,19 +174,39 @@ def test_device_manager_disconnect_wireless() -> None:
     state = ApplicationState()
     manager = DeviceManager(adb_client=client, event_bus=event_bus, state=state)
 
-    # 1. Disconnect specific device
+    # 1. Disconnect specific TCP/IP device
     res1 = manager.disconnect_wireless("192.168.1.50:5555")
     assert res1.success is True
     assert "192.168.1.50:5555" in (res1.data or "")
     assert client.executed_commands[-1].command == "disconnect"
     assert client.executed_commands[-1].arguments == ["192.168.1.50:5555"]
 
-    # 2. Disconnect all
+    # 2. Disconnect specific mDNS/TLS device serial
+    mdns_serial = "adb-89c758f6-7Kz9A9._adb-tls-connect._tcp"
+    res_mdns = manager.disconnect_wireless(mdns_serial)
+    assert res_mdns.success is True
+    assert mdns_serial in (res_mdns.data or "")
+    assert client.executed_commands[-1].command == "disconnect"
+    assert client.executed_commands[-1].arguments == [mdns_serial]
+
+    # 3. Disconnect all
     res2 = manager.disconnect_wireless(None)
     assert res2.success is True
     assert "all wireless devices" in (res2.data or "").lower()
     assert client.executed_commands[-1].command == "disconnect"
     assert client.executed_commands[-1].arguments == []
+
+    # 4. Disconnection failure handling
+    from a11yadbui.core.interfaces.adb import AdbResult
+
+    client.responses["disconnect invalid_target"] = AdbResult(
+        exit_code=1,
+        stdout="",
+        stderr="error: no such device 'invalid_target'",
+    )
+    res_err = manager.disconnect_wireless("invalid_target")
+    assert res_err.success is False
+    assert "Failed to disconnect" in (res_err.error.message if res_err.error else "")
 
 
 def test_device_manager_pair_wireless() -> None:
