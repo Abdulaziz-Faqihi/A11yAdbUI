@@ -1,0 +1,230 @@
+"""Unit tests for the DevicesTab presentation component."""
+
+import time
+from unittest.mock import MagicMock
+
+from PySide6.QtWidgets import QApplication
+
+from a11yadbui.application.managers.device_manager import DeviceManager
+from a11yadbui.core.enums.device_state import DeviceState
+from a11yadbui.core.events.event_bus import EventBus
+from a11yadbui.core.models.device import Device
+from a11yadbui.core.operations.operation_result import OperationError, OperationResult
+from a11yadbui.core.state.application_state import ApplicationState
+from a11yadbui.presentation.tabs.devices_tab import DevicesTab
+from tests.mocks.fake_adb import FakeAdbClient
+
+
+def _create_test_devices_tab(
+    devices: list[Device] | None = None,
+) -> tuple[DevicesTab, DeviceManager, FakeAdbClient]:
+    client = FakeAdbClient(devices=devices or [])
+    event_bus = EventBus()
+    state = ApplicationState(devices=devices or [])
+    manager = DeviceManager(adb_client=client, event_bus=event_bus, state=state)
+    tab = DevicesTab(device_manager=manager, event_bus=event_bus)
+    return tab, manager, client
+
+
+def test_devices_tab_ui_initialization(qapp: QApplication) -> None:
+    """Verify DevicesTab initializes with all three connection sections and table."""
+    dev = Device(
+        serial="USB001",
+        state=DeviceState.CONNECTED,
+        model="Pixel 7",
+        connection_type="usb",
+    )
+    tab, manager, _ = _create_test_devices_tab([dev])
+
+    assert tab.table.rowCount() == 1
+    item_serial = tab.table.item(0, 0)
+    item_model = tab.table.item(0, 2)
+    assert item_serial is not None and "USB001" in item_serial.text()
+    assert item_model is not None and item_model.text() == "Pixel 7"
+    assert tab.devices_group is not None
+    assert tab.wireless_group is not None
+    assert tab.pair_group is not None
+    assert tab.usb_info_label is not None
+    assert tab.refresh_btn is not None
+    assert tab.connect_btn is not None
+    assert tab.disconnect_btn is not None
+    assert tab.pair_btn is not None
+
+
+def test_devices_tab_refresh_clicked(qapp: QApplication) -> None:
+    """Verify clicking Refresh Devices triggers discovery and updates table."""
+    tab, manager, client = _create_test_devices_tab([])
+    assert tab.table.rowCount() == 0
+
+    client.devices = [
+        Device(
+            serial="DEV_NEW",
+            state=DeviceState.CONNECTED,
+            model="Galaxy S23",
+            connection_type="usb",
+        )
+    ]
+    tab.refresh_btn.click()
+
+    assert tab.table.rowCount() == 1
+    item_refreshed = tab.table.item(0, 0)
+    assert item_refreshed is not None and "DEV_NEW" in item_refreshed.text()
+
+
+def test_devices_tab_selection_prefills_wireless_fields(qapp: QApplication) -> None:
+    """Selecting a network device in the table automatically pre-fills wireless IP/port."""
+    dev_net = Device(
+        serial="192.168.1.105:5555",
+        state=DeviceState.CONNECTED,
+        model="Android TV",
+        connection_type="network",
+    )
+    tab, manager, _ = _create_test_devices_tab([dev_net])
+
+    tab.table.selectRow(0)
+
+    assert tab.wireless_ip_edit.text() == "192.168.1.105"
+    assert tab.wireless_port_spin.value() == 5555
+
+
+def test_wireless_connect_validation_empty_host(qapp: QApplication) -> None:
+    """Attempting wireless connect with empty host shows error without calling backend."""
+    tab, manager, _ = _create_test_devices_tab([])
+    manager.connect_wireless = MagicMock()  # type: ignore[assignment]
+
+    tab.wireless_ip_edit.setText("   ")
+    tab.connect_btn.click()
+
+    manager.connect_wireless.assert_not_called()
+    assert "error" in tab.wireless_status_label.text().lower()
+
+
+def test_wireless_connect_flow(qapp: QApplication) -> None:
+    """Verify asynchronous wireless connect invokes backend and updates status label."""
+    tab, manager, _ = _create_test_devices_tab([])
+    manager.connect_wireless = MagicMock(  # type: ignore[assignment]
+        return_value=OperationResult(
+            success=True, data="Successfully connected to 192.168.1.50:5555"
+        )
+    )
+
+    tab.wireless_ip_edit.setText("192.168.1.50")
+    tab.wireless_port_spin.setValue(5555)
+    tab.connect_btn.click()
+
+    # Allow worker thread to complete and signal to propagate
+    for _ in range(50):
+        qapp.processEvents()
+        status_text = tab.wireless_status_label.text().lower()
+        if tab.connect_btn.isEnabled() and "successfully connected" in status_text:
+            break
+        time.sleep(0.02)
+
+    manager.connect_wireless.assert_called_once_with("192.168.1.50", 5555)
+    assert "192.168.1.50:5555" in tab.wireless_status_label.text()
+
+
+def test_wireless_disconnect_flow(qapp: QApplication) -> None:
+    """Verify asynchronous wireless disconnect invokes backend and updates status."""
+    tab, manager, _ = _create_test_devices_tab([])
+    manager.disconnect_wireless = MagicMock(  # type: ignore[assignment]
+        return_value=OperationResult(success=True, data="Disconnected from 192.168.1.50:5555")
+    )
+
+    tab.wireless_ip_edit.setText("192.168.1.50")
+    tab.wireless_port_spin.setValue(5555)
+    tab.disconnect_btn.click()
+
+    for _ in range(50):
+        qapp.processEvents()
+        status_text = tab.wireless_status_label.text().lower()
+        if tab.disconnect_btn.isEnabled() and "disconnected" in status_text:
+            break
+        time.sleep(0.02)
+
+    manager.disconnect_wireless.assert_called_once_with("192.168.1.50:5555")
+    assert "Disconnected" in tab.wireless_status_label.text()
+
+
+def test_wireless_pair_validation(qapp: QApplication) -> None:
+    """Verify pairing validation for empty host and non-6-digit pairing code."""
+    tab, manager, _ = _create_test_devices_tab([])
+    manager.pair_wireless = MagicMock()  # type: ignore[assignment]
+
+    # 1. Empty host
+    tab.pair_ip_edit.setText("")
+    tab.pair_code_edit.setText("123456")
+    tab.pair_btn.click()
+    manager.pair_wireless.assert_not_called()
+    assert "error" in tab.pair_status_label.text().lower()
+
+    # 2. Non-6-digit code
+    tab.pair_ip_edit.setText("192.168.1.50")
+    tab.pair_code_edit.setText("123")
+    tab.pair_btn.click()
+    manager.pair_wireless.assert_not_called()
+    assert "6" in tab.pair_status_label.text()
+
+
+def test_wireless_pair_success_prefills_connect_ip(qapp: QApplication) -> None:
+    """Successful pairing pre-fills wireless connect IP field and clears pairing code."""
+    tab, manager, _ = _create_test_devices_tab([])
+    manager.pair_wireless = MagicMock(  # type: ignore[assignment]
+        return_value=OperationResult(success=True, data="Successfully paired to 192.168.1.50:37123")
+    )
+
+    tab.pair_ip_edit.setText("192.168.1.50")
+    tab.pair_port_spin.setValue(37123)
+    tab.pair_code_edit.setText("654321")
+    tab.pair_btn.click()
+
+    for _ in range(50):
+        qapp.processEvents()
+        if tab.pair_btn.isEnabled() and "successful" in tab.pair_status_label.text().lower():
+            break
+        time.sleep(0.02)
+
+    manager.pair_wireless.assert_called_once_with("192.168.1.50", 37123, "654321")
+    assert tab.wireless_ip_edit.text() == "192.168.1.50"
+    assert tab.pair_code_edit.text() == ""
+    assert "pairing successful" in tab.pair_status_label.text().lower()
+
+
+def test_wireless_pair_failure_flow(qapp: QApplication) -> None:
+    """Failed pairing shows clear error message."""
+    tab, manager, _ = _create_test_devices_tab([])
+    manager.pair_wireless = MagicMock(  # type: ignore[assignment]
+        return_value=OperationResult(
+            success=False,
+            error=OperationError(message="Failed to pair with 192.168.1.50:37123"),
+        )
+    )
+
+    tab.pair_ip_edit.setText("192.168.1.50")
+    tab.pair_port_spin.setValue(37123)
+    tab.pair_code_edit.setText("000000")
+    tab.pair_btn.click()
+
+    for _ in range(50):
+        qapp.processEvents()
+        if tab.pair_btn.isEnabled() and "failed" in tab.pair_status_label.text().lower():
+            break
+        time.sleep(0.02)
+
+    manager.pair_wireless.assert_called_once_with("192.168.1.50", 37123, "000000")
+    assert "failed" in tab.pair_status_label.text().lower()
+
+
+def test_devices_tab_detailed_descriptions_toggle(qapp: QApplication) -> None:
+    """Verify apply_detailed_descriptions updates accessible descriptions on all controls."""
+    tab, _, _ = _create_test_devices_tab([])
+
+    tab.apply_detailed_descriptions(True)
+    assert tab.wireless_ip_edit.accessibleDescription() != ""
+    assert tab.pair_code_edit.accessibleDescription() != ""
+    assert tab.refresh_btn.accessibleDescription() != ""
+
+    tab.apply_detailed_descriptions(False)
+    assert tab.wireless_ip_edit.accessibleDescription() == ""
+    assert tab.pair_code_edit.accessibleDescription() == ""
+    assert tab.refresh_btn.accessibleDescription() == ""

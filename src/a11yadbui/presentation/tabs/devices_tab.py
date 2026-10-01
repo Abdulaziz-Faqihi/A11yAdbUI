@@ -1,11 +1,17 @@
-"""Devices tab displaying connected devices with accessible table navigation."""
+"""Devices tab displaying connected devices and managing USB, TCP/IP, and pairing connections."""
+
+import threading
 
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import (
+    QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
+    QLineEdit,
     QPushButton,
+    QScrollArea,
+    QSpinBox,
     QTableWidgetItem,
     QVBoxLayout,
     QWidget,
@@ -22,14 +28,17 @@ from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidge
 
 
 class DeviceSignalBridge(QObject):
-    """Bridges Core EventBus events to Qt Signals for thread-safe UI updates."""
+    """Bridges Core EventBus events and background threads to Qt Signals for UI updates."""
 
     devices_updated = Signal(list)
     current_device_updated = Signal(object)
+    connect_completed = Signal(bool, str)
+    disconnect_completed = Signal(bool, str)
+    pair_completed = Signal(bool, str)
 
 
 class DevicesTab(QWidget):
-    """Tab displaying connected Android devices with selection and refresh capabilities."""
+    """Tab displaying connected Android devices with selection, refresh, and wireless controls."""
 
     def __init__(
         self,
@@ -50,6 +59,9 @@ class DevicesTab(QWidget):
         self._signal_bridge = DeviceSignalBridge()
         self._signal_bridge.devices_updated.connect(self._on_devices_updated_ui)
         self._signal_bridge.current_device_updated.connect(self._on_current_device_updated_ui)
+        self._signal_bridge.connect_completed.connect(self._on_connect_completed)
+        self._signal_bridge.disconnect_completed.connect(self._on_disconnect_completed)
+        self._signal_bridge.pair_completed.connect(self._on_pair_completed)
 
         self._init_ui()
         self._subscribe_events()
@@ -59,32 +71,189 @@ class DevicesTab(QWidget):
             self._update_status(self.device_manager.get_current_device())
 
     def _init_ui(self) -> None:
-        layout = QVBoxLayout(self)
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+
+        # Scrollable container for accessibility with high scaling and smaller screens
+        scroll = QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        content_widget = QWidget(scroll)
+        layout = QVBoxLayout(content_widget)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(12)
+
+        # --- Section 1: Connected Devices & USB Discovery ---
+        self.devices_group = QGroupBox(_("Connected Devices & Discovery"), content_widget)
+        self.devices_group.setAccessibleName(_("Connected Devices & Discovery"))
+        devices_layout = QVBoxLayout(self.devices_group)
+        devices_layout.setSpacing(8)
 
         # Header controls
         header_layout = QHBoxLayout()
-        self.status_label = QLabel(_("No devices detected."), self)
+        self.status_label = QLabel(_("No devices detected."), self.devices_group)
         self.status_label.setAccessibleName(_("Device status summary"))
         header_layout.addWidget(self.status_label)
 
         header_layout.addStretch()
 
-        self.refresh_btn = QPushButton(_("&Refresh Devices"), self)
+        self.refresh_btn = QPushButton(_("&Refresh Devices"), self.devices_group)
         self.refresh_btn.setAccessibleName(_("Refresh Devices"))
         self.refresh_btn.clicked.connect(self.on_refresh_clicked)
         header_layout.addWidget(self.refresh_btn)
 
-        layout.addLayout(header_layout)
+        devices_layout.addLayout(header_layout)
 
         # Devices table
-        self.table = AccessibleTableWidget(self)
+        self.table = AccessibleTableWidget(self.devices_group)
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels([_("Serial"), _("State"), _("Model"), _("Connection")])
         self.table.set_accessible_name(_("Connected Android Devices"))
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.itemSelectionChanged.connect(self._on_selection_changed)
+        devices_layout.addWidget(self.table)
 
-        layout.addWidget(self.table)
+        # USB Discovery explanation note
+        self.usb_info_label = QLabel(
+            _(
+                "Note: Devices connected via USB cable are discovered automatically "
+                "when USB Debugging is enabled on the device."
+            ),
+            self.devices_group,
+        )
+        self.usb_info_label.setWordWrap(True)
+        self.usb_info_label.setAccessibleName(_("USB Discovery information"))
+        devices_layout.addWidget(self.usb_info_label)
+
+        layout.addWidget(self.devices_group)
+
+        # --- Section 2: Wireless TCP/IP Connection ---
+        self.wireless_group = QGroupBox(_("Wireless Connection (TCP/IP)"), content_widget)
+        self.wireless_group.setAccessibleName(_("Wireless Connection (TCP/IP)"))
+        wireless_layout = QVBoxLayout(self.wireless_group)
+        wireless_layout.setSpacing(8)
+
+        wireless_desc = QLabel(
+            _("Connect to or disconnect from an Android device over your Wi-Fi network."),
+            self.wireless_group,
+        )
+        wireless_desc.setWordWrap(True)
+        wireless_layout.addWidget(wireless_desc)
+
+        # IP and Port inputs
+        wireless_inputs_layout = QHBoxLayout()
+        self.wireless_ip_label = QLabel(_("&Device IP / Host:"), self.wireless_group)
+        self.wireless_ip_edit = QLineEdit(self.wireless_group)
+        self.wireless_ip_edit.setPlaceholderText(_("e.g. 192.168.1.100"))
+        self.wireless_ip_edit.setAccessibleName(_("Device IP Address or Hostname"))
+        self.wireless_ip_label.setBuddy(self.wireless_ip_edit)
+
+        self.wireless_port_label = QLabel(_("P&ort:"), self.wireless_group)
+        self.wireless_port_spin = QSpinBox(self.wireless_group)
+        self.wireless_port_spin.setRange(1, 65535)
+        self.wireless_port_spin.setValue(5555)
+        self.wireless_port_spin.setAccessibleName(_("Wireless Connection Port"))
+        self.wireless_port_label.setBuddy(self.wireless_port_spin)
+
+        wireless_inputs_layout.addWidget(self.wireless_ip_label)
+        wireless_inputs_layout.addWidget(self.wireless_ip_edit)
+        wireless_inputs_layout.addWidget(self.wireless_port_label)
+        wireless_inputs_layout.addWidget(self.wireless_port_spin)
+        wireless_layout.addLayout(wireless_inputs_layout)
+
+        # Action buttons
+        wireless_btn_layout = QHBoxLayout()
+        self.connect_btn = QPushButton(_("&Connect Wirelessly"), self.wireless_group)
+        self.connect_btn.setAccessibleName(_("Connect Wirelessly"))
+        self.connect_btn.clicked.connect(self._on_connect_clicked)
+
+        self.disconnect_btn = QPushButton(_("&Disconnect Wireless"), self.wireless_group)
+        self.disconnect_btn.setAccessibleName(_("Disconnect Wireless"))
+        self.disconnect_btn.clicked.connect(self._on_disconnect_clicked)
+
+        wireless_btn_layout.addWidget(self.connect_btn)
+        wireless_btn_layout.addWidget(self.disconnect_btn)
+        wireless_btn_layout.addStretch()
+        wireless_layout.addLayout(wireless_btn_layout)
+
+        # Wireless status label
+        self.wireless_status_label = QLabel("", self.wireless_group)
+        self.wireless_status_label.setWordWrap(True)
+        self.wireless_status_label.setAccessibleName(_("Wireless connection status"))
+        wireless_layout.addWidget(self.wireless_status_label)
+
+        layout.addWidget(self.wireless_group)
+
+        # --- Section 3: Secure Wireless Pairing (Android 11+) ---
+        self.pair_group = QGroupBox(_("Wireless Pairing (Android 11+)"), content_widget)
+        self.pair_group.setAccessibleName(_("Wireless Pairing (Android 11+)"))
+        pair_layout = QVBoxLayout(self.pair_group)
+        pair_layout.setSpacing(8)
+
+        pair_desc = QLabel(
+            _(
+                "Pair with an Android 11+ device using the 6-digit Wi-Fi pairing code "
+                "displayed under Developer Options > Wireless Debugging > "
+                "Pair device with pairing code."
+            ),
+            self.pair_group,
+        )
+        pair_desc.setWordWrap(True)
+        pair_layout.addWidget(pair_desc)
+
+        # Pairing IP, Port, and Code inputs
+        pair_inputs_layout = QHBoxLayout()
+        self.pair_ip_label = QLabel(_("Pairing &IP / Host:"), self.pair_group)
+        self.pair_ip_edit = QLineEdit(self.pair_group)
+        self.pair_ip_edit.setPlaceholderText(_("e.g. 192.168.1.100"))
+        self.pair_ip_edit.setAccessibleName(_("Pairing IP Address or Hostname"))
+        self.pair_ip_label.setBuddy(self.pair_ip_edit)
+
+        self.pair_port_label = QLabel(_("Pairing P&ort:"), self.pair_group)
+        self.pair_port_spin = QSpinBox(self.pair_group)
+        self.pair_port_spin.setRange(1, 65535)
+        self.pair_port_spin.setValue(5555)
+        self.pair_port_spin.setAccessibleName(_("Pairing Port"))
+        self.pair_port_label.setBuddy(self.pair_port_spin)
+
+        self.pair_code_label = QLabel(_("6-Digit &Pairing Code:"), self.pair_group)
+        self.pair_code_edit = QLineEdit(self.pair_group)
+        self.pair_code_edit.setMaxLength(6)
+        self.pair_code_edit.setPlaceholderText(_("6 digits"))
+        self.pair_code_edit.setAccessibleName(_("6-Digit Wi-Fi Pairing Code"))
+        self.pair_code_label.setBuddy(self.pair_code_edit)
+
+        pair_inputs_layout.addWidget(self.pair_ip_label)
+        pair_inputs_layout.addWidget(self.pair_ip_edit)
+        pair_inputs_layout.addWidget(self.pair_port_label)
+        pair_inputs_layout.addWidget(self.pair_port_spin)
+        pair_inputs_layout.addWidget(self.pair_code_label)
+        pair_inputs_layout.addWidget(self.pair_code_edit)
+        pair_layout.addLayout(pair_inputs_layout)
+
+        # Pairing action button
+        pair_btn_layout = QHBoxLayout()
+        self.pair_btn = QPushButton(_("&Pair Device"), self.pair_group)
+        self.pair_btn.setAccessibleName(_("Pair Device"))
+        self.pair_btn.clicked.connect(self._on_pair_clicked)
+
+        pair_btn_layout.addWidget(self.pair_btn)
+        pair_btn_layout.addStretch()
+        pair_layout.addLayout(pair_btn_layout)
+
+        # Pairing status label
+        self.pair_status_label = QLabel("", self.pair_group)
+        self.pair_status_label.setWordWrap(True)
+        self.pair_status_label.setAccessibleName(_("Wireless pairing status"))
+        pair_layout.addWidget(self.pair_status_label)
+
+        layout.addWidget(self.pair_group)
+
+        layout.addStretch()
+
+        scroll.setWidget(content_widget)
+        main_layout.addWidget(scroll)
+
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
 
     def apply_detailed_descriptions(self, enabled: bool) -> None:
@@ -92,13 +261,50 @@ class DevicesTab(QWidget):
         self._enable_detailed_descriptions = enabled
         descriptions = {
             self: _(
-                "View connected Android devices, refresh connections, and select active device."
+                "View connected Android devices, refresh connections, "
+                "and manage wireless connections."
             ),
             self.refresh_btn: _("Scan for connected Android devices. Keyboard shortcut: Alt+R."),
             self.table: _(
                 "Table of detected Android devices. "
                 "Use Up and Down arrow keys to navigate and select."
             ),
+            self.devices_group: _(
+                "Section displaying detected Android devices connected via USB or Wi-Fi."
+            ),
+            self.usb_info_label: _(
+                "Information explaining automatic discovery of USB debugging devices."
+            ),
+            self.wireless_group: _(
+                "Section to establish or terminate classic TCP/IP wireless ADB connections."
+            ),
+            self.wireless_ip_edit: _(
+                "Enter the IPv4 address or hostname of the target Android device."
+            ),
+            self.wireless_port_spin: _("Port number for wireless ADB connection. Default is 5555."),
+            self.connect_btn: _(
+                "Connect to the Android device at the specified IP address and port."
+            ),
+            self.disconnect_btn: _(
+                "Disconnect the specified wireless device or all wireless devices."
+            ),
+            self.wireless_status_label: _(
+                "Status messages for wireless connection and disconnection."
+            ),
+            self.pair_group: _(
+                "Section to securely pair with an Android 11+ device using Wi-Fi pairing code."
+            ),
+            self.pair_ip_edit: _(
+                "Enter IP address displayed in Wireless Debugging pairing dialog on device."
+            ),
+            self.pair_port_spin: _(
+                "Port number displayed in Wireless Debugging pairing dialog on device."
+            ),
+            self.pair_code_edit: _(
+                "Enter the 6-digit numeric pairing code displayed on device screen."
+            ),
+            self.pair_btn: _("Execute secure wireless pairing with the Android 11+ device."),
+            self.pair_status_label: _("Status messages for Android 11+ wireless pairing."),
         }
         apply_accessible_descriptions(descriptions, enabled=enabled)
 
@@ -132,6 +338,14 @@ class DevicesTab(QWidget):
         if serial_item:
             serial = serial_item.text().split()[0].strip()
             self.device_manager.select_device(serial)
+            # If a wireless device is selected, populate wireless IP field for easy disconnect
+            if ":" in serial and not serial.startswith("emulator-"):
+                parts = serial.split(":", 1)
+                self.wireless_ip_edit.setText(parts[0])
+                try:
+                    self.wireless_port_spin.setValue(int(parts[1]))
+                except ValueError:
+                    pass
 
     def _on_devices_updated_ui(self, devices: list[Device]) -> None:
         self._update_table(devices)
@@ -217,3 +431,152 @@ class DevicesTab(QWidget):
             DeviceState.UNKNOWN: _("Unknown State"),
         }
         return mapping.get(state, _("Unknown"))
+
+    # --- Wireless TCP/IP Handlers ---
+
+    def _on_connect_clicked(self) -> None:
+        """Validate input and trigger wireless connection asynchronously."""
+        if self.device_manager is None:
+            self._show_wireless_status(_("Device manager unavailable."), is_error=True)
+            return
+
+        host = self.wireless_ip_edit.text().strip()
+        port = self.wireless_port_spin.value()
+
+        if not host:
+            self._show_wireless_status(
+                _("Please enter a device IP address or host."), is_error=True
+            )
+            return
+
+        if not (1 <= port <= 65535):
+            self._show_wireless_status(_("Port must be between 1 and 65535."), is_error=True)
+            return
+
+        target = f"{host}:{port}"
+        self.connect_btn.setEnabled(False)
+        self.disconnect_btn.setEnabled(False)
+        self._show_wireless_status(
+            _("Connecting to {target}...").format(target=target), is_error=False
+        )
+
+        def _worker() -> None:
+            assert self.device_manager is not None
+            res = self.device_manager.connect_wireless(host, port)
+            msg = res.data if res.success else (res.error.message if res.error else "")
+            self._signal_bridge.connect_completed.emit(res.success, msg)
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_connect_completed(self, success: bool, message: str) -> None:
+        """Handle wireless connection completion on UI thread."""
+        self.connect_btn.setEnabled(True)
+        self.disconnect_btn.setEnabled(True)
+        self._show_wireless_status(message, is_error=not success)
+        if success and self.device_manager is not None:
+            self._update_table(self.device_manager.get_devices())
+            self._update_status(self.device_manager.get_current_device())
+
+    def _on_disconnect_clicked(self) -> None:
+        """Validate input and trigger wireless disconnection asynchronously."""
+        if self.device_manager is None:
+            self._show_wireless_status(_("Device manager unavailable."), is_error=True)
+            return
+
+        host = self.wireless_ip_edit.text().strip()
+        port = self.wireless_port_spin.value()
+        target: str | None = None
+        if host:
+            target = f"{host}:{port}" if ":" not in host else host
+        else:
+            cur = self.device_manager.get_current_device()
+            if cur and cur.connection_type == "network":
+                target = cur.serial
+
+        self.connect_btn.setEnabled(False)
+        self.disconnect_btn.setEnabled(False)
+        self._show_wireless_status(_("Disconnecting wireless device..."), is_error=False)
+
+        def _worker() -> None:
+            assert self.device_manager is not None
+            res = self.device_manager.disconnect_wireless(target)
+            msg = res.data if res.success else (res.error.message if res.error else "")
+            self._signal_bridge.disconnect_completed.emit(res.success, msg)
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_disconnect_completed(self, success: bool, message: str) -> None:
+        """Handle wireless disconnection completion on UI thread."""
+        self.connect_btn.setEnabled(True)
+        self.disconnect_btn.setEnabled(True)
+        self._show_wireless_status(message, is_error=not success)
+        if success and self.device_manager is not None:
+            self._update_table(self.device_manager.get_devices())
+            self._update_status(self.device_manager.get_current_device())
+
+    def _show_wireless_status(self, message: str, is_error: bool = False) -> None:
+        text = _("Error: {message}").format(message=message) if is_error else message
+        self.wireless_status_label.setText(text)
+        self.wireless_status_label.setAccessibleName(text)
+
+    # --- Secure Wireless Pairing Handlers ---
+
+    def _on_pair_clicked(self) -> None:
+        """Validate input and trigger wireless pairing asynchronously."""
+        if self.device_manager is None:
+            self._show_pair_status(_("Device manager unavailable."), is_error=True)
+            return
+
+        host = self.pair_ip_edit.text().strip()
+        port = self.pair_port_spin.value()
+        code = self.pair_code_edit.text().strip()
+
+        if not host:
+            self._show_pair_status(_("Please enter pairing IP address or host."), is_error=True)
+            return
+
+        if not (1 <= port <= 65535):
+            self._show_pair_status(_("Port must be between 1 and 65535."), is_error=True)
+            return
+
+        if not (code.isdigit() and len(code) == 6):
+            self._show_pair_status(
+                _("Pairing code must be exactly 6 numeric digits."), is_error=True
+            )
+            return
+
+        target = f"{host}:{port}"
+        self.pair_btn.setEnabled(False)
+        self._show_pair_status(_("Pairing with {target}...").format(target=target), is_error=False)
+
+        def _worker() -> None:
+            assert self.device_manager is not None
+            res = self.device_manager.pair_wireless(host, port, code)
+            msg = res.data if res.success else (res.error.message if res.error else "")
+            self._signal_bridge.pair_completed.emit(res.success, msg)
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_pair_completed(self, success: bool, message: str) -> None:
+        """Handle wireless pairing completion on UI thread."""
+        self.pair_btn.setEnabled(True)
+        if success:
+            # Pre-fill wireless IP for quick connection
+            host = self.pair_ip_edit.text().strip()
+            self.wireless_ip_edit.setText(host)
+            self.pair_code_edit.clear()
+            full_msg = _(
+                "Pairing successful! You can now connect to {host} in the "
+                "Wireless Connection section above."
+            ).format(host=host)
+            self._show_pair_status(full_msg, is_error=False)
+            if self.device_manager is not None:
+                self._update_table(self.device_manager.get_devices())
+                self._update_status(self.device_manager.get_current_device())
+        else:
+            self._show_pair_status(message, is_error=True)
+
+    def _show_pair_status(self, message: str, is_error: bool = False) -> None:
+        text = _("Error: {message}").format(message=message) if is_error else message
+        self.pair_status_label.setText(text)
+        self.pair_status_label.setAccessibleName(text)
