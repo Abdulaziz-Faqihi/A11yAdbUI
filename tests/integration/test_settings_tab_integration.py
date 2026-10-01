@@ -120,7 +120,8 @@ def test_settings_tab_save_and_reset(tmp_path: Path) -> None:
     tab.logcat_buffer_spin.setValue(35000)
 
     # 2. Click Save
-    tab.save_btn.click()
+    with patch.object(tab, "_prompt_restart", return_value=False):
+        tab.save_btn.click()
 
     saved = manager.get_settings()
     assert saved.adb_provider == AdbProviderType.CUSTOM
@@ -133,10 +134,11 @@ def test_settings_tab_save_and_reset(tmp_path: Path) -> None:
     assert saved.confirm_destructive_actions is False
     assert saved.enable_detailed_accessible_descriptions is False
     assert saved.logcat_buffer_size == 35000
-    assert "Settings saved successfully" in tab.status_label.text()
+    assert "Settings saved" in tab.status_label.text()
 
     # 3. Click Reset to Defaults
-    tab.reset_btn.click()
+    with patch.object(tab, "_prompt_restart", return_value=False):
+        tab.reset_btn.click()
 
     reset_settings = manager.get_settings()
     assert reset_settings == AppSettings()
@@ -319,7 +321,8 @@ def test_settings_tab_dynamic_languages_populating(tmp_path: Path) -> None:
     fr_idx = tab.language_combo.findData("fr")
     assert fr_idx >= 0
     tab.language_combo.setCurrentIndex(fr_idx)
-    tab.save_btn.click()
+    with patch.object(tab, "_prompt_restart", return_value=False):
+        tab.save_btn.click()
 
     assert manager.get_settings().language == "fr"
 
