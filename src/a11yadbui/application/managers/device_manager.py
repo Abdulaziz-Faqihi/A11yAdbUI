@@ -148,3 +148,161 @@ class DeviceManager:
                 stderr=result.stderr,
             ),
         )
+
+    def connect_wireless(self, host: str, port: int = 5555) -> OperationResult:
+        """Connect to an Android device over TCP/IP wireless debugging.
+
+        Args:
+            host: Hostname or IP address of the device.
+            port: Port number (default: 5555).
+
+        Returns:
+            OperationResult indicating connection success or failure.
+        """
+        host_clean = host.strip()
+        if not host_clean:
+            return OperationResult(
+                success=False,
+                error=OperationError(
+                    message=_("Host/IP address cannot be empty."),
+                ),
+            )
+
+        if not (1 <= port <= 65535):
+            return OperationResult(
+                success=False,
+                error=OperationError(
+                    message=_("Port must be between 1 and 65535."),
+                ),
+            )
+
+        target = f"{host_clean}:{port}"
+        cmd = AdbCommand(command="connect", arguments=[target])
+        result = self.adb_client.execute_command(cmd)
+
+        out = (result.stdout or "").strip()
+        err = (result.stderr or "").strip()
+        combined = f"{out}\n{err}".strip().lower()
+
+        if (
+            result.success
+            and ("connected to" in combined or "already connected to" in combined)
+            and "cannot connect" not in combined
+            and "failed to connect" not in combined
+        ):
+            self.refresh_devices()
+            return OperationResult(
+                success=True,
+                data=_("Successfully connected to {target}").format(target=target),
+            )
+
+        error_detail = err or out or _("Unknown connection failure.")
+        return OperationResult(
+            success=False,
+            error=OperationError(
+                message=_("Failed to connect to {target}").format(target=target),
+                technical_details=error_detail,
+                exit_code=result.exit_code,
+                stderr=err,
+            ),
+        )
+
+    def disconnect_wireless(self, host_or_serial: str | None = None) -> OperationResult:
+        """Disconnect from a wireless Android device or all wireless devices.
+
+        Args:
+            host_or_serial: Specific host:port or serial to disconnect, or None for all.
+
+        Returns:
+            OperationResult indicating disconnection status.
+        """
+        args: list[str] = []
+        if host_or_serial and host_or_serial.strip():
+            args.append(host_or_serial.strip())
+
+        cmd = AdbCommand(command="disconnect", arguments=args)
+        result = self.adb_client.execute_command(cmd)
+
+        self.refresh_devices()
+
+        if result.success:
+            if args:
+                msg = _("Disconnected from {target}").format(target=args[0])
+            else:
+                msg = _("Disconnected all wireless devices.")
+            return OperationResult(success=True, data=msg)
+
+        error_detail = result.stderr or result.stdout or _("Disconnection failed.")
+        return OperationResult(
+            success=False,
+            error=OperationError(
+                message=_("Failed to disconnect wireless device."),
+                technical_details=error_detail,
+                exit_code=result.exit_code,
+                stderr=result.stderr,
+            ),
+        )
+
+    def pair_wireless(self, host: str, port: int, pairing_code: str) -> OperationResult:
+        """Pair with an Android 11+ device using Wi-Fi pairing code and port.
+
+        Args:
+            host: Hostname or IP address displayed on the device pairing dialog.
+            port: Pairing port displayed on the device.
+            pairing_code: 6-digit Wi-Fi pairing code.
+
+        Returns:
+            OperationResult indicating pairing success or failure.
+        """
+        host_clean = host.strip()
+        code_clean = pairing_code.strip()
+
+        if not host_clean:
+            return OperationResult(
+                success=False,
+                error=OperationError(
+                    message=_("Host/IP address cannot be empty."),
+                ),
+            )
+
+        if not (1 <= port <= 65535):
+            return OperationResult(
+                success=False,
+                error=OperationError(
+                    message=_("Port must be between 1 and 65535."),
+                ),
+            )
+
+        if not (code_clean.isdigit() and len(code_clean) == 6):
+            return OperationResult(
+                success=False,
+                error=OperationError(
+                    message=_("Pairing code must be exactly 6 numeric digits."),
+                ),
+            )
+
+        target = f"{host_clean}:{port}"
+        cmd = AdbCommand(command="pair", arguments=[target, code_clean])
+        result = self.adb_client.execute_command(cmd)
+
+        out = (result.stdout or "").strip()
+        err = (result.stderr or "").strip()
+        combined = f"{out}\n{err}".strip().lower()
+
+        if result.success and "successfully paired" in combined and "failed" not in combined:
+            self.refresh_devices()
+            return OperationResult(
+                success=True,
+                data=_("Successfully paired to {target}").format(target=target),
+            )
+
+        error_detail = err or out or _("Pairing failed.")
+        return OperationResult(
+            success=False,
+            error=OperationError(
+                message=_("Failed to pair with {target}").format(target=target),
+                technical_details=error_detail,
+                exit_code=result.exit_code,
+                stderr=err,
+            ),
+        )

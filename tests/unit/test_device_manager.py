@@ -125,3 +125,101 @@ def test_manual_device_selection() -> None:
     assert manager.get_current_device() is None
     assert len(current_events) == 2
     assert current_events[1].device is None
+
+
+def test_device_manager_connect_wireless() -> None:
+    """Verify wireless connection validation, command execution, and device refresh."""
+    client = FakeAdbClient()
+    event_bus = EventBus()
+    state = ApplicationState()
+    manager = DeviceManager(adb_client=client, event_bus=event_bus, state=state)
+
+    # 1. Empty host validation
+    res = manager.connect_wireless("   ")
+    assert res.success is False
+    assert "cannot be empty" in (res.error.message if res.error else "")
+
+    # 2. Invalid port validation
+    res = manager.connect_wireless("192.168.1.50", port=70000)
+    assert res.success is False
+    assert "between 1 and 65535" in (res.error.message if res.error else "")
+
+    # 3. Successful connection
+    from a11yadbui.core.interfaces.adb import AdbResult
+
+    client.responses["connect 192.168.1.50:5555"] = AdbResult(
+        exit_code=0,
+        stdout="connected to 192.168.1.50:5555",
+        stderr="",
+    )
+    res_success = manager.connect_wireless("192.168.1.50", 5555)
+    assert res_success.success is True
+    assert "192.168.1.50:5555" in (res_success.data or "")
+
+    # 4. Failed connection
+    client.responses["connect 192.168.1.99:5555"] = AdbResult(
+        exit_code=1,
+        stdout="",
+        stderr="failed to connect to 192.168.1.99:5555: Connection refused",
+    )
+    res_fail = manager.connect_wireless("192.168.1.99", 5555)
+    assert res_fail.success is False
+    assert "Failed to connect" in (res_fail.error.message if res_fail.error else "")
+
+
+def test_device_manager_disconnect_wireless() -> None:
+    """Verify wireless disconnection for specific device and all devices."""
+    client = FakeAdbClient()
+    event_bus = EventBus()
+    state = ApplicationState()
+    manager = DeviceManager(adb_client=client, event_bus=event_bus, state=state)
+
+    # 1. Disconnect specific device
+    res1 = manager.disconnect_wireless("192.168.1.50:5555")
+    assert res1.success is True
+    assert "192.168.1.50:5555" in (res1.data or "")
+    assert client.executed_commands[-1].command == "disconnect"
+    assert client.executed_commands[-1].arguments == ["192.168.1.50:5555"]
+
+    # 2. Disconnect all
+    res2 = manager.disconnect_wireless(None)
+    assert res2.success is True
+    assert "all wireless devices" in (res2.data or "").lower()
+    assert client.executed_commands[-1].command == "disconnect"
+    assert client.executed_commands[-1].arguments == []
+
+
+def test_device_manager_pair_wireless() -> None:
+    """Verify wireless pairing validation, command execution, and device refresh."""
+    client = FakeAdbClient()
+    event_bus = EventBus()
+    state = ApplicationState()
+    manager = DeviceManager(adb_client=client, event_bus=event_bus, state=state)
+
+    # 1. Validation
+    assert manager.pair_wireless("", 5555, "123456").success is False
+    assert manager.pair_wireless("192.168.1.50", 0, "123456").success is False
+    assert manager.pair_wireless("192.168.1.50", 5555, "123").success is False
+    assert manager.pair_wireless("192.168.1.50", 5555, "abcdef").success is False
+
+    # 2. Successful pairing
+    from a11yadbui.core.interfaces.adb import AdbResult
+
+    client.responses["pair 192.168.1.50:37123 654321"] = AdbResult(
+        exit_code=0,
+        stdout="Successfully paired to 192.168.1.50:37123 [guid=adb-12345]",
+        stderr="",
+    )
+    res_pair = manager.pair_wireless("192.168.1.50", 37123, "654321")
+    assert res_pair.success is True
+    assert "Successfully paired" in (res_pair.data or "")
+
+    # 3. Failed pairing
+    client.responses["pair 192.168.1.50:37123 000000"] = AdbResult(
+        exit_code=1,
+        stdout="",
+        stderr="Failed: Wrong password or connection was dropped.",
+    )
+    res_fail = manager.pair_wireless("192.168.1.50", 37123, "000000")
+    assert res_fail.success is False
+    assert "Failed to pair" in (res_fail.error.message if res_fail.error else "")
