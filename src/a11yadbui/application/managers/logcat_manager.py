@@ -1,5 +1,6 @@
 """LogcatManager coordinating real-time logcat streaming, parsing, and filtering."""
 
+import logging
 import re
 import threading
 import time
@@ -20,6 +21,8 @@ from a11yadbui.core.models.log_entry import LogEntry
 from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.core.state.application_state import ApplicationState
 from a11yadbui.localization import _
+
+logger = logging.getLogger(__name__)
 
 # Threadtime format: MM-DD HH:MM:SS.mmm PID TID L TAG: Message
 THREADTIME_REGEX = re.compile(
@@ -159,14 +162,15 @@ class LogcatManager:
         serial: str,
         on_batch_callback: Callable[[list[LogEntry]], None] | None = None,
     ) -> OperationResult:
-        """Start streaming Android logcat in a background worker thread.
-
-        Args:
-            serial: Serial of the target Android device.
-            on_batch_callback: Optional callback invoked with batches of parsed entries.
-        """
+        """Start streaming Android logcat in a background worker thread."""
+        logger.info("Logcat streaming requested for device: %s", serial)
         device = self._get_device(serial)
         if device is None or device.state != DeviceState.CONNECTED:
+            logger.warning(
+                "Cannot start logcat for device %s: invalid state (%s)",
+                serial,
+                getattr(device, "state", "None"),
+            )
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -192,6 +196,7 @@ class LogcatManager:
             self._current_serial = serial
 
         def _streaming_task(context: OperationTaskContext) -> None:
+            logger.debug("Logcat streaming background task started for device: %s", serial)
             cmd = AdbCommand(command="logcat", arguments=["-v", "threadtime"])
             batch: list[LogEntry] = []
             last_batch_time = time.time()
@@ -224,6 +229,7 @@ class LogcatManager:
                         on_batch_callback(list(batch))
                     except Exception:
                         pass
+                logger.debug("Logcat streaming background task terminated for device: %s", serial)
                 with self._lock:
                     if self._active_operation_id == op.id:
                         self._active_operation_id = None
@@ -244,6 +250,9 @@ class LogcatManager:
 
     def stop_logcat(self, serial: str | None = None, timeout: float = 2.0) -> OperationResult:
         """Stop active logcat streaming by cancelling its operation and joining worker."""
+        logger.info(
+            "Logcat streaming stop requested (serial=%s, current=%s)", serial, self._current_serial
+        )
         worker_to_join: OperationWorker | None = None
         with self._lock:
             if serial and self._current_serial != serial:
@@ -267,13 +276,18 @@ class LogcatManager:
 
     def shutdown(self, timeout: float = 2.0) -> None:
         """Gracefully terminate logcat streaming and worker thread."""
+        logger.debug("LogcatManager shutting down")
         self.stop_logcat(timeout=timeout)
 
     def clear_device_buffer(self, serial: str) -> OperationResult:
         """Clear the device-side ring buffer using 'adb logcat -c'."""
+        logger.info("Clearing device logcat buffer for device: %s", serial)
         cmd = AdbCommand(command="logcat", arguments=["-c"])
         res = self.adb_client.execute_command(cmd, target_device=serial)
         if not res.success:
+            logger.error(
+                "Failed to clear device logcat buffer for %s: %s", serial, res.stderr or res.stdout
+            )
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -285,6 +299,7 @@ class LogcatManager:
 
     def clear_local_buffer(self) -> None:
         """Clear in-memory local logcat buffer."""
+        logger.debug("Clearing in-memory logcat buffer")
         self._buffer.clear()
 
     def get_all_entries(self) -> list[LogEntry]:
@@ -313,14 +328,17 @@ class LogcatManager:
     ) -> OperationResult:
         """Export logs to text file destination using UTF-8 encoding."""
         path = Path(target_path)
+        logger.info("Exporting logcat entries to: %s", path)
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             export_list = entries if entries is not None else self._buffer.get_all()
             with path.open("w", encoding="utf-8") as f:
                 for entry in export_list:
                     f.write(entry.formatted() + "\n")
+            logger.info("Exported %d logcat entries to %s", len(export_list), path)
             return OperationResult(success=True, data=str(path))
         except OSError as e:
+            logger.error("Failed to export logcat entries to %s: %s", path, e, exc_info=True)
             return OperationResult(
                 success=False,
                 error=OperationError(

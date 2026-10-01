@@ -56,6 +56,7 @@ class OperationWorker:
     def run_async(self) -> threading.Thread:
         """Start task execution in a background daemon thread."""
         self.operation_manager.register_worker(self.operation.id, self)
+        self.operation_manager.start_operation(self.operation)
         self._thread = threading.Thread(
             target=self._execute,
             daemon=True,
@@ -71,12 +72,6 @@ class OperationWorker:
 
     def _execute(self) -> None:
         try:
-            try:
-                self.operation_manager.start_operation(self.operation)
-            except Exception:
-                # Operation could not be started (e.g. concurrency violation)
-                return
-
             context = OperationTaskContext(
                 operation_id=self.operation.id,
                 cancellation_token=self.cancellation_token,

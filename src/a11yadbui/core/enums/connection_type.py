@@ -1,6 +1,9 @@
 """Device connection type enumeration and classification."""
 
+import logging
 from enum import Enum
+
+logger = logging.getLogger(__name__)
 
 
 class ConnectionType(str, Enum):
@@ -38,17 +41,25 @@ def classify_connection_type(serial: str, metadata: dict[str, str] | None = None
 
     # Check for explicit USB in metadata if available
     if "usb" in meta:
-        return ConnectionType.USB
+        conn = ConnectionType.USB
+        logger.debug(
+            "Classified '%s' as %s (metadata usb=%s)", cleaned_serial, conn.value, meta.get("usb")
+        )
+        return conn
 
     serial_lower = cleaned_serial.lower()
 
     # 1. Local Android Emulator
     if serial_lower.startswith("emulator-"):
-        return ConnectionType.EMULATOR
+        conn = ConnectionType.EMULATOR
+        logger.debug("Classified '%s' as %s (emulator prefix)", cleaned_serial, conn.value)
+        return conn
 
     # 2. Wireless ADB over mDNS / TLS (Android 11+ ZeroConf discovery)
     if "_adb-tls-pairing" in serial_lower or "tls-pairing" in serial_lower:
-        return ConnectionType.WIRELESS_PAIRING
+        conn = ConnectionType.WIRELESS_PAIRING
+        logger.debug("Classified '%s' as %s (tls-pairing pattern)", cleaned_serial, conn.value)
+        return conn
 
     if (
         "_adb-tls-connect" in serial_lower
@@ -58,11 +69,19 @@ def classify_connection_type(serial: str, metadata: dict[str, str] | None = None
         or serial_lower.endswith("._tcp")
         or (serial_lower.startswith("adb-") and "_tcp" in serial_lower)
     ):
-        return ConnectionType.WIRELESS_MDNS_TLS
+        conn = ConnectionType.WIRELESS_MDNS_TLS
+        logger.debug(
+            "Classified '%s' as %s (mDNS/TLS ZeroConf pattern)", cleaned_serial, conn.value
+        )
+        return conn
 
     # 3. Classic Wireless TCP/IP (host:port or ip:port)
     if ":" in cleaned_serial and not cleaned_serial.startswith("emulator-"):
-        return ConnectionType.WIRELESS_TCPIP
+        conn = ConnectionType.WIRELESS_TCPIP
+        logger.debug("Classified '%s' as %s (host:port pattern)", cleaned_serial, conn.value)
+        return conn
 
     # 4. Default to USB for physical hardware serials
-    return ConnectionType.USB
+    conn = ConnectionType.USB
+    logger.debug("Classified '%s' as %s (default physical/USB)", cleaned_serial, conn.value)
+    return conn

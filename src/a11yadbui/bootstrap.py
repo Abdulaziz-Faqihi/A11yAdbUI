@@ -1,6 +1,8 @@
 """Application bootstrap and composition root."""
 
+import logging
 import os
+import platform
 import sys
 import threading
 from dataclasses import dataclass, field
@@ -27,10 +29,17 @@ from a11yadbui.core.state.application_state import ApplicationState
 from a11yadbui.infrastructure.adb.adb_client import StandardAdbClient
 from a11yadbui.infrastructure.adb.adb_resolver import DefaultAdbResolver
 from a11yadbui.infrastructure.adb.subprocess_transport import SubprocessAdbTransport
+from a11yadbui.infrastructure.logging.logger_config import (
+    get_default_log_file,
+    setup_logging,
+    shutdown_logging,
+)
 from a11yadbui.infrastructure.processes.subprocess_runner import SubprocessProcessRunner
 from a11yadbui.infrastructure.settings.json_settings_repository import JsonSettingsRepository
 from a11yadbui.presentation.theme import apply_theme
 from a11yadbui.presentation.windows.main_window import MainWindow
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -62,43 +71,54 @@ class AppContext:
                 return
             self._is_shutdown = True
 
+        logger.info("Application shutdown initiated")
+
         # 1. Stop background device monitoring
         try:
+            logger.debug("Stopping device monitor")
             self.device_monitor.stop(timeout=1.0)
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning("Error stopping device monitor: %s", e)
 
         # 2. Stop streaming logcat operations and join worker
         try:
+            logger.debug("Shutting down logcat manager")
             self.logcat_manager.shutdown(timeout=1.0)
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning("Error shutting down logcat manager: %s", e)
 
         # 3. Cancel all active operations and join running workers
         try:
+            logger.debug("Shutting down operation manager")
             self.operation_manager.shutdown(timeout=1.0)
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning("Error shutting down operation manager: %s", e)
 
         # 4. Stop any active screen recordings
         try:
+            logger.debug("Shutting down screen manager")
             self.screen_manager.shutdown()
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning("Error shutting down screen manager: %s", e)
 
         # 5. Close ADB client and transport
         try:
             if hasattr(self.adb_client, "close"):
+                logger.debug("Closing ADB client")
                 self.adb_client.close()
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning("Error closing ADB client: %s", e)
 
         # 6. Terminate any remaining child processes owned by ProcessRunner
         try:
             if hasattr(self.process_runner, "close"):
+                logger.debug("Closing ProcessRunner")
                 self.process_runner.close()
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning("Error closing ProcessRunner: %s", e)
+
+        logger.info("Application shutdown complete")
+        shutdown_logging()
 
 
 def create_app(
@@ -109,6 +129,15 @@ def create_app(
     settings_repository: SettingsRepository | None = None,
 ) -> AppContext:
     """Create and assemble the application components (Composition Root)."""
+    # 0. Initialize Centralized Diagnostic Logging
+    setup_logging()
+    logger.info("=" * 60)
+    logger.info("A11yAdbUI starting up")
+    logger.info("Python: %s (%s)", sys.version.replace("\n", " "), platform.architecture()[0])
+    logger.info("Platform: %s %s (%s)", platform.system(), platform.release(), platform.version())
+    logger.info("Log file: %s", get_default_log_file())
+    logger.info("=" * 60)
+
     # 1. Initialize Core
     state = ApplicationState()
     event_bus = EventBus()

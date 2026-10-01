@@ -127,7 +127,9 @@ def test_shell_tab_execute_adb_command(tmp_path: Path) -> None:
 
     # Wait for operation worker thread
     start_time = time.time()
-    while op_manager.has_active_operation() and time.time() - start_time < 3.0:
+    while (
+        op_manager.has_active_operation() or tab._current_op_id is not None
+    ) and time.time() - start_time < 3.0:
         _get_qapp().processEvents()
         time.sleep(0.05)
 
@@ -180,7 +182,9 @@ def test_shell_tab_execute_android_shell_command(tmp_path: Path) -> None:
 
     # Wait for execution
     start_time = time.time()
-    while op_manager.has_active_operation() and time.time() - start_time < 3.0:
+    while (
+        op_manager.has_active_operation() or tab._current_op_id is not None
+    ) and time.time() - start_time < 3.0:
         _get_qapp().processEvents()
         time.sleep(0.05)
 
@@ -385,7 +389,9 @@ def test_shell_tab_adb_console_executes_host_commands_without_adb_prefix(tmp_pat
     tab.on_execute_clicked()
 
     start_time = time.time()
-    while op_manager.has_active_operation() and time.time() - start_time < 3.0:
+    while (
+        op_manager.has_active_operation() or tab._current_op_id is not None
+    ) and time.time() - start_time < 3.0:
         _get_qapp().processEvents()
         time.sleep(0.05)
 
@@ -400,7 +406,9 @@ def test_shell_tab_adb_console_executes_host_commands_without_adb_prefix(tmp_pat
     tab.on_execute_clicked()
 
     start_time = time.time()
-    while op_manager.has_active_operation() and time.time() - start_time < 3.0:
+    while (
+        op_manager.has_active_operation() or tab._current_op_id is not None
+    ) and time.time() - start_time < 3.0:
         _get_qapp().processEvents()
         time.sleep(0.05)
 

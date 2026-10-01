@@ -1,14 +1,17 @@
-"""Subprocess-based implementation of ProcessRunner."""
-
+import logging
 import subprocess
 import sys
 import threading
+import time
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 from a11yadbui.core.interfaces.adb import ProcessResult, ProcessRunner
 from a11yadbui.core.operations.cancellation import CancellationToken
+from a11yadbui.infrastructure.logging.logger_config import sanitize_adb_args, truncate_for_log
+
+logger = logging.getLogger(__name__)
 
 
 class SubprocessProcessRunner(ProcessRunner):
@@ -43,6 +46,8 @@ class SubprocessProcessRunner(ProcessRunner):
     @staticmethod
     def _terminate_process(process: subprocess.Popen[Any], timeout: float = 1.0) -> None:
         """Terminate a process safely, using process-tree termination on Windows if needed."""
+        pid = getattr(process, "pid", "unknown")
+        logger.debug("Terminating process [PID %s]", pid)
         try:
             if process.poll() is None:
                 if sys.platform == "win32":
@@ -124,7 +129,14 @@ class SubprocessProcessRunner(ProcessRunner):
         binary: bool = False,
     ) -> ProcessResult:
         """Run an external process with argument list safely."""
+        start_time = time.perf_counter()
+        sanitized_args = sanitize_adb_args(args)
         if cancellation_token and cancellation_token.is_cancelled:
+            logger.info(
+                "Process execution cancelled before start: %s %s",
+                executable,
+                sanitized_args,
+            )
             return ProcessResult(
                 exit_code=-1,
                 stdout="",
@@ -134,6 +146,15 @@ class SubprocessProcessRunner(ProcessRunner):
 
         cmd = [str(executable), *args]
         creationflags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+
+        logger.debug(
+            "Starting process: %s args=%s (timeout=%s, binary=%s, cwd=%s)",
+            executable,
+            sanitized_args,
+            timeout,
+            binary,
+            cwd,
+        )
 
         process: subprocess.Popen[Any]
         try:
@@ -158,6 +179,14 @@ class SubprocessProcessRunner(ProcessRunner):
                     creationflags=creationflags,
                 )
         except OSError as e:
+            duration_ms = (time.perf_counter() - start_time) * 1000
+            logger.error(
+                "Failed to start process '%s': %s (duration_ms=%.1f)",
+                cmd[0],
+                e,
+                duration_ms,
+                exc_info=True,
+            )
             return ProcessResult(
                 exit_code=-1,
                 stdout="",
@@ -165,19 +194,30 @@ class SubprocessProcessRunner(ProcessRunner):
                 stdout_bytes=b"",
             )
 
+        pid = process.pid
+        logger.debug("Process started [PID %s]: %s", pid, cmd[0])
+
         with self._lock:
             self._active_processes.add(process)
 
         if cancellation_token:
 
             def _kill_on_cancel() -> None:
+                logger.info("Cancellation requested for process [PID %s]", pid)
                 self._terminate_process(process)
 
             cancellation_token.add_callback(_kill_on_cancel)
 
         try:
             raw_stdout, raw_stderr = process.communicate(timeout=timeout)
+            duration_ms = (time.perf_counter() - start_time) * 1000
+
             if cancellation_token and cancellation_token.is_cancelled:
+                logger.info(
+                    "Process terminated due to cancellation [PID %s] (duration_ms=%.1f)",
+                    pid,
+                    duration_ms,
+                )
                 if binary:
                     return ProcessResult(
                         exit_code=-1,
@@ -203,6 +243,14 @@ class SubprocessProcessRunner(ProcessRunner):
                     if isinstance(raw_stderr, bytes)
                     else str(raw_stderr or "")
                 )
+                logger.debug(
+                    "Process completed [PID %s] exit_code=%s duration_ms=%.1f bytes=%d stderr=%s",
+                    pid,
+                    process.returncode,
+                    duration_ms,
+                    len(stdout_b),
+                    truncate_for_log(stderr_str, 200),
+                )
                 return ProcessResult(
                     exit_code=process.returncode,
                     stdout="",
@@ -210,12 +258,30 @@ class SubprocessProcessRunner(ProcessRunner):
                     stdout_bytes=stdout_b,
                 )
 
+            out_str = str(raw_stdout or "")
+            err_str = str(raw_stderr or "")
+            logger.debug(
+                "Process completed [PID %s] exit_code=%s duration_ms=%.1f "
+                "| stdout: %s | stderr: %s",
+                pid,
+                process.returncode,
+                duration_ms,
+                truncate_for_log(out_str, 300),
+                truncate_for_log(err_str, 300),
+            )
             return ProcessResult(
                 exit_code=process.returncode,
-                stdout=str(raw_stdout or ""),
-                stderr=str(raw_stderr or ""),
+                stdout=out_str,
+                stderr=err_str,
             )
         except subprocess.TimeoutExpired:
+            duration_ms = (time.perf_counter() - start_time) * 1000
+            logger.warning(
+                "Process timed out [PID %s] after %.1fs (duration_ms=%.1f)",
+                pid,
+                timeout or 0,
+                duration_ms,
+            )
             self._terminate_process(process)
             t_stdout, t_stderr = process.communicate()
             t_stderr_str = (
@@ -253,11 +319,24 @@ class SubprocessProcessRunner(ProcessRunner):
         cancellation_token: CancellationToken | None = None,
     ) -> Iterator[str]:
         """Run process and yield stdout lines incrementally."""
+        sanitized_args = sanitize_adb_args(args)
         if cancellation_token and cancellation_token.is_cancelled:
+            logger.info(
+                "Streaming process execution cancelled before start: %s %s",
+                executable,
+                sanitized_args,
+            )
             return
 
         cmd = [str(executable), *args]
         creationflags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+
+        logger.debug(
+            "Starting streaming process: %s args=%s (cwd=%s)",
+            executable,
+            sanitized_args,
+            cwd,
+        )
 
         process: subprocess.Popen[Any]
         try:
@@ -272,8 +351,12 @@ class SubprocessProcessRunner(ProcessRunner):
                 cwd=str(cwd) if cwd is not None else None,
                 creationflags=creationflags,
             )
-        except OSError:
+        except OSError as e:
+            logger.error("Failed to start streaming process '%s': %s", cmd[0], e, exc_info=True)
             return
+
+        pid = process.pid
+        logger.debug("Streaming process started [PID %s]: %s", pid, cmd[0])
 
         with self._lock:
             self._active_processes.add(process)
@@ -281,6 +364,7 @@ class SubprocessProcessRunner(ProcessRunner):
         if cancellation_token:
 
             def _kill_on_cancel() -> None:
+                logger.info("Cancellation requested for streaming process [PID %s]", pid)
                 self._terminate_process(process)
 
             cancellation_token.add_callback(_kill_on_cancel)

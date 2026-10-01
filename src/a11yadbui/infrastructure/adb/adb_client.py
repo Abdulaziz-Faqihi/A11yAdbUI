@@ -1,5 +1,6 @@
 """Standard implementation of AdbClient using AdbTransport."""
 
+import logging
 import re
 from collections.abc import Iterator
 
@@ -10,6 +11,8 @@ from a11yadbui.core.interfaces.adb import AdbClient, AdbResult, AdbTransport
 from a11yadbui.core.models.adb_version import AdbVersion
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.operations.cancellation import CancellationToken
+
+logger = logging.getLogger(__name__)
 
 
 class StandardAdbClient(AdbClient):
@@ -52,6 +55,10 @@ class StandardAdbClient(AdbClient):
         """Query and parse 'adb version' output."""
         result = self.transport.execute(AdbCommand(command="version"))
         if not result.success:
+            logger.warning(
+                "AdbClient failed to query adb version: %s",
+                result.stderr or result.stdout,
+            )
             return AdbVersion(
                 raw=result.stderr or result.stdout,
                 version_string="unknown",
@@ -64,6 +71,12 @@ class StandardAdbClient(AdbClient):
         installed_match = re.search(r"Installed as\s+(.+)", raw, re.IGNORECASE)
         installed_path = installed_match.group(1).strip() if installed_match else None
 
+        logger.debug(
+            "AdbClient version query succeeded: version=%s path=%s",
+            version_string,
+            installed_path,
+        )
+
         return AdbVersion(
             raw=raw,
             version_string=version_string,
@@ -72,16 +85,27 @@ class StandardAdbClient(AdbClient):
 
     def get_devices(self) -> list[Device]:
         """Query 'adb devices -l' and parse into structured Device domain models."""
+        logger.debug("AdbClient querying 'adb devices -l'")
         result = self.transport.execute(AdbCommand(command="devices", arguments=["-l"]))
         if not result.success:
+            logger.warning(
+                "AdbClient 'adb devices -l' query failed: %s",
+                result.stderr or result.stdout,
+            )
             return []
 
         devices: list[Device] = []
-        for line in result.stdout.splitlines():
+        raw_lines = result.stdout.splitlines()
+        for line in raw_lines:
             device = self._parse_device_line(line)
             if device is not None:
                 devices.append(device)
 
+        logger.debug(
+            "AdbClient parsed %d device(s) from %d raw line(s)",
+            len(devices),
+            len(raw_lines),
+        )
         return devices
 
     def _parse_device_line(self, line: str) -> Device | None:
@@ -123,12 +147,20 @@ class StandardAdbClient(AdbClient):
         model = metadata.get("model")
         connection_type = classify_connection_type(serial, metadata)
 
-        return Device(
+        device = Device(
             serial=serial,
             state=state,
             model=model,
             connection_type=connection_type,
         )
+        logger.debug(
+            "Parsed device entry: serial=%s state=%s conn_type=%s model=%s",
+            serial,
+            state.value,
+            connection_type.value if hasattr(connection_type, "value") else connection_type,
+            model,
+        )
+        return device
 
     def close(self) -> None:
         """Close ADB client and underlying transport/processes."""

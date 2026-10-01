@@ -1,5 +1,6 @@
 """PackageManager application manager coordinating package operations."""
 
+import logging
 from pathlib import Path
 
 from a11yadbui.application.managers.operation_manager import OperationManager
@@ -12,6 +13,8 @@ from a11yadbui.core.operations.cancellation import CancellationToken
 from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.core.state.application_state import ApplicationState
 from a11yadbui.localization import _
+
+logger = logging.getLogger(__name__)
 
 SYSTEM_PATH_PREFIXES = (
     "/system",
@@ -49,6 +52,7 @@ class PackageManager:
         Returns:
             List of PackageInfo domain objects.
         """
+        logger.debug("Listing packages for device %s (filter: %s)", serial, filter_type)
         # 1. Query full package list with APK paths: "pm list packages -f -u"
         cmd_f = AdbCommand(
             command="shell",
@@ -57,6 +61,9 @@ class PackageManager:
         )
         res_f = self.adb_client.execute_command(cmd_f, target_device=serial)
         if not res_f.success and not res_f.stdout:
+            logger.warning(
+                "Failed to query package list for device %s (exit: %d)", serial, res_f.exit_code
+            )
             return []
 
         # 2. Query disabled packages: "pm list packages -d"
@@ -114,6 +121,9 @@ class PackageManager:
             )
 
         packages.sort(key=lambda p: p.package_name.lower())
+        logger.info(
+            "Found %d packages on device %s (filter: %s)", len(packages), serial, filter_type
+        )
         return packages
 
     def get_package_details(self, serial: str, package_name: str) -> PackageInfo:
@@ -172,7 +182,9 @@ class PackageManager:
     ) -> OperationResult:
         """Install an APK file onto the target device."""
         path = Path(apk_path)
+        logger.info("Installing APK %s onto device %s (reinstall=%s)", path.name, serial, reinstall)
         if not path.exists():
+            logger.warning("APK file not found: %s", path)
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -181,6 +193,7 @@ class PackageManager:
                 ),
             )
         if not path.is_file():
+            logger.warning("APK path is not a file: %s", path)
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -200,6 +213,7 @@ class PackageManager:
 
         output = (res.stdout + " " + res.stderr).strip()
         if cancellation_token and cancellation_token.is_cancelled:
+            logger.info("APK installation cancelled by user for %s on device %s", path.name, serial)
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -210,12 +224,20 @@ class PackageManager:
             )
 
         if "Success" in res.stdout:
+            logger.info("Successfully installed APK %s on device %s", path.name, serial)
             return OperationResult(
                 success=True,
                 data=_("Application installed successfully."),
             )
 
         explanation = explain_adb_install_error(output)
+        logger.error(
+            "Failed to install APK %s on device %s: %s (exit: %d)",
+            path.name,
+            serial,
+            explanation,
+            res.exit_code,
+        )
         return OperationResult(
             success=False,
             error=OperationError(
@@ -232,12 +254,16 @@ class PackageManager:
         keep_data: bool = False,
     ) -> OperationResult:
         """Uninstall an application from the target device."""
+        logger.info(
+            "Uninstalling package %s from device %s (keep_data=%s)", package_name, serial, keep_data
+        )
         args = ["-k", package_name] if keep_data else [package_name]
         cmd = AdbCommand(command="uninstall", arguments=args, target_device=serial)
         res = self.adb_client.execute_command(cmd, target_device=serial)
 
         output = (res.stdout + " " + res.stderr).strip()
         if "Success" in res.stdout:
+            logger.info("Successfully uninstalled package %s from device %s", package_name, serial)
             return OperationResult(
                 success=True,
                 data=_("Package '{package_name}' uninstalled successfully.").format(
@@ -245,6 +271,9 @@ class PackageManager:
                 ),
             )
 
+        logger.error(
+            "Failed to uninstall package %s from device %s: %s", package_name, serial, output
+        )
         return OperationResult(
             success=False,
             error=OperationError(

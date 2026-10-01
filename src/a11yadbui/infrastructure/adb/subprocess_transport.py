@@ -1,11 +1,15 @@
 """ADB transport implementation using ProcessRunner."""
 
+import logging
 from collections.abc import Iterator
 
 from a11yadbui.core.commands.adb_command import AdbCommand
 from a11yadbui.core.interfaces.adb import AdbResult, AdbTransport, ProcessRunner
 from a11yadbui.core.interfaces.adb_resolver import AdbResolver
 from a11yadbui.core.operations.cancellation import CancellationToken
+from a11yadbui.infrastructure.logging.logger_config import sanitize_adb_args
+
+logger = logging.getLogger(__name__)
 
 
 class SubprocessAdbTransport(AdbTransport):
@@ -26,6 +30,7 @@ class SubprocessAdbTransport(AdbTransport):
         """Translate structured command into adb arguments and execute."""
         adb_path = self.adb_resolver.resolve_adb_path()
         if not adb_path:
+            logger.error("AdbTransport execution failed: ADB executable could not be resolved.")
             return AdbResult(
                 exit_code=-1,
                 stdout="",
@@ -41,12 +46,25 @@ class SubprocessAdbTransport(AdbTransport):
         args.append(command.command)
         args.extend(command.arguments)
 
+        logger.debug(
+            "AdbTransport executing adb command='%s' target='%s' args=%s",
+            command.command,
+            target,
+            sanitize_adb_args(command.arguments),
+        )
+
         proc_result = self.process_runner.run(
             executable=adb_path,
             args=args,
             timeout=timeout,
             cancellation_token=cancellation_token,
             binary=binary,
+        )
+
+        logger.debug(
+            "AdbTransport completed adb command='%s' (exit_code=%s)",
+            command.command,
+            proc_result.exit_code,
         )
 
         return AdbResult(

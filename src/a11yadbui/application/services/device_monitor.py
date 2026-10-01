@@ -1,9 +1,12 @@
 """Background device monitoring service."""
 
+import logging
 import threading
 from collections.abc import Callable
 
 from a11yadbui.application.managers.device_manager import DeviceManager
+
+logger = logging.getLogger(__name__)
 
 
 class DeviceMonitor:
@@ -31,6 +34,7 @@ class DeviceMonitor:
         if self.is_running:
             return
 
+        logger.info("Starting background DeviceMonitor (interval=%.1fs)", self.interval_seconds)
         self._stop_event.clear()
         self._thread = threading.Thread(
             target=self._monitor_loop,
@@ -41,10 +45,12 @@ class DeviceMonitor:
 
     def stop(self, timeout: float = 2.0) -> None:
         """Signal the monitoring thread to stop and wait for it to finish."""
+        logger.info("Stopping background DeviceMonitor")
         self._stop_event.set()
         if self._thread is not None:
             self._thread.join(timeout=timeout)
             self._thread = None
+        logger.debug("Background DeviceMonitor stopped")
 
     def _monitor_loop(self) -> None:
         """Periodic loop executing device refresh."""
@@ -52,6 +58,7 @@ class DeviceMonitor:
             try:
                 self.device_manager.refresh_devices()
             except Exception as e:
+                logger.error("Error during periodic device refresh: %s", e, exc_info=True)
                 if self.error_callback is not None:
                     self.error_callback(e)
 

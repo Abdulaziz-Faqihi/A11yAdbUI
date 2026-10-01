@@ -1,5 +1,6 @@
 """ScreenManager application service coordinating screenshot and screen recording operations."""
 
+import logging
 import tempfile
 import uuid
 from pathlib import Path
@@ -16,6 +17,8 @@ from a11yadbui.core.operations.cancellation import CancellationToken
 from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.core.state.application_state import ApplicationState
 from a11yadbui.localization import _
+
+logger = logging.getLogger(__name__)
 
 PNG_HEADER = b"\x89PNG\r\n\x1a\n"
 
@@ -56,8 +59,10 @@ class ScreenManager:
         files on the device. Falls back to device temp file capture and pull if streaming
         is unsupported or fails.
         """
+        logger.info("Taking screenshot from device %s", serial)
         device = self._get_device(serial)
         if device is None or device.state != DeviceState.CONNECTED:
+            logger.warning("Cannot take screenshot: device %s is not connected or ready", serial)
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -67,6 +72,7 @@ class ScreenManager:
             )
 
         if cancellation_token and cancellation_token.is_cancelled:
+            logger.info("Screenshot capture cancelled before execution for device %s", serial)
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -76,6 +82,7 @@ class ScreenManager:
             )
 
         # 1. Try direct streaming via exec-out (preferred, no device files)
+        logger.debug("Attempting direct screenshot streaming via exec-out screencap -p")
         exec_cmd = AdbCommand(
             command="exec-out",
             arguments=["screencap", "-p"],
@@ -89,6 +96,7 @@ class ScreenManager:
         )
 
         if cancellation_token and cancellation_token.is_cancelled:
+            logger.info("Screenshot capture cancelled during streaming for device %s", serial)
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -98,11 +106,17 @@ class ScreenManager:
             )
 
         if res.success and len(res.stdout_bytes) >= 8 and res.stdout_bytes.startswith(PNG_HEADER):
+            logger.info(
+                "Screenshot successfully captured via exec-out (%d bytes) from %s",
+                len(res.stdout_bytes),
+                serial,
+            )
             return OperationResult(
                 success=True,
                 data=ScreenshotResult(data=res.stdout_bytes, format="png"),
             )
 
+        logger.debug("Direct exec-out screenshot failed; falling back to temporary file")
         # 2. Fallback: device-side temporary screencap and pull
         device_temp = f"/sdcard/a11y_screen_{uuid.uuid4().hex[:8]}.png"
         cap_cmd = AdbCommand(

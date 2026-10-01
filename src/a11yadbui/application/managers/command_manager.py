@@ -1,5 +1,6 @@
 """CommandManager application service coordinating ADB Console and Android Shell execution."""
 
+import logging
 import re
 import shlex
 import time
@@ -15,6 +16,8 @@ from a11yadbui.core.models.device import Device
 from a11yadbui.core.operations.cancellation import CancellationToken
 from a11yadbui.core.state.application_state import ApplicationState
 from a11yadbui.localization import _
+
+logger = logging.getLogger(__name__)
 
 GLOBAL_ADB_COMMANDS = {
     "devices",

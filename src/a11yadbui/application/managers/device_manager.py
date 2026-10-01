@@ -1,6 +1,9 @@
 """DeviceManager coordinating device discovery, tracking, and selection."""
 
+import logging
+
 from a11yadbui.core.commands.adb_command import AdbCommand
+from a11yadbui.core.enums.connection_type import ConnectionType
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.enums.settings_enums import RebootMode
 from a11yadbui.core.events.event import (
@@ -16,6 +19,8 @@ from a11yadbui.core.models.device import Device
 from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.core.state.application_state import ApplicationState
 from a11yadbui.localization import _
+
+logger = logging.getLogger(__name__)
 
 
 class DeviceManager:
@@ -43,12 +48,16 @@ class DeviceManager:
         """Set the active device by serial number, or deselect if None."""
         if serial is None:
             if self.state.current_device is not None:
+                logger.info("Deselected active device (was: %s)", self.state.current_device.serial)
                 self.state.current_device = None
                 self.event_bus.publish(CurrentDeviceChangedEvent(device=None))
             return
 
         matching = next((d for d in self.state.devices if d.serial == serial), None)
         if matching != self.state.current_device:
+            logger.info(
+                "Selected active device: %s (%s)", serial, matching.model if matching else "unknown"
+            )
             self.state.current_device = matching
             self.event_bus.publish(CurrentDeviceChangedEvent(device=matching))
 
@@ -62,11 +71,24 @@ class DeviceManager:
         # 1. Detect disconnected devices
         for serial in prev_by_serial:
             if serial not in new_by_serial:
+                logger.info("Device disconnected: serial=%s", serial)
                 self.event_bus.publish(DeviceDisconnectedEvent(serial=serial))
 
         # 2. Detect newly connected devices
         for serial, device in new_by_serial.items():
             if serial not in prev_by_serial:
+                conn_label = (
+                    device.connection_type.value
+                    if isinstance(device.connection_type, ConnectionType)
+                    else str(device.connection_type)
+                )
+                logger.info(
+                    "Device connected: serial=%s state=%s conn_type=%s model=%s",
+                    serial,
+                    device.state.value,
+                    conn_label,
+                    device.model,
+                )
                 self.event_bus.publish(DeviceConnectedEvent(device=device))
 
         # 3. Detect state changes for existing devices
@@ -74,6 +96,12 @@ class DeviceManager:
             if serial in prev_by_serial:
                 prev_device = prev_by_serial[serial]
                 if prev_device.state != device.state:
+                    logger.info(
+                        "Device state transition: serial=%s %s -> %s",
+                        serial,
+                        prev_device.state.value,
+                        device.state.value,
+                    )
                     self.event_bus.publish(
                         DeviceStateChangedEvent(
                             device=device,
@@ -86,6 +114,11 @@ class DeviceManager:
         list_changed = prev_by_serial != new_by_serial
         self.state.devices = discovered
         if list_changed:
+            logger.debug(
+                "Device list changed: total=%d (connected=%d)",
+                len(discovered),
+                sum(1 for d in discovered if d.state == DeviceState.CONNECTED),
+            )
             self.event_bus.publish(DeviceListChangedEvent(devices=discovered))
 
         # 5. Reconcile current device
@@ -99,6 +132,7 @@ class DeviceManager:
                     self.event_bus.publish(CurrentDeviceChangedEvent(device=updated_current))
             else:
                 # Current device disappeared!
+                logger.info("Current active device disappeared: %s", current_serial)
                 self.state.current_device = None
                 self.event_bus.publish(CurrentDeviceChangedEvent(device=None))
         else:
@@ -107,6 +141,7 @@ class DeviceManager:
                 (d for d in discovered if d.state == DeviceState.CONNECTED), None
             )
             if first_connected is not None:
+                logger.info("Auto-selected first connected device: %s", first_connected.serial)
                 self.state.current_device = first_connected
                 self.event_bus.publish(CurrentDeviceChangedEvent(device=first_connected))
             elif discovered:
@@ -117,15 +152,8 @@ class DeviceManager:
         return discovered
 
     def reboot_device(self, serial: str, mode: RebootMode = RebootMode.SYSTEM) -> OperationResult:
-        """Reboot an Android device into the specified mode.
-
-        Args:
-            serial: Serial number of the target device.
-            mode: RebootMode enum (SYSTEM, RECOVERY, or BOOTLOADER).
-
-        Returns:
-            OperationResult indicating success or failure.
-        """
+        """Reboot an Android device into the specified mode."""
+        logger.info("Reboot requested: serial=%s mode=%s", serial, mode.label)
         cmd = AdbCommand(
             command="reboot",
             arguments=list(mode.adb_args),
@@ -133,10 +161,18 @@ class DeviceManager:
         )
         result = self.adb_client.execute_command(cmd, target_device=serial)
         if result.success:
+            logger.info("Device reboot succeeded: serial=%s mode=%s", serial, mode.label)
             return OperationResult(
                 success=True,
                 data=_("Device {serial} rebooted to {mode}").format(serial=serial, mode=mode.label),
             )
+        logger.error(
+            "Device reboot failed: serial=%s mode=%s (exit_code=%s, stderr=%s)",
+            serial,
+            mode.label,
+            result.exit_code,
+            result.stderr,
+        )
         return OperationResult(
             success=False,
             error=OperationError(
@@ -150,17 +186,11 @@ class DeviceManager:
         )
 
     def connect_wireless(self, host: str, port: int = 5555) -> OperationResult:
-        """Connect to an Android device over TCP/IP wireless debugging.
-
-        Args:
-            host: Hostname or IP address of the device.
-            port: Port number (default: 5555).
-
-        Returns:
-            OperationResult indicating connection success or failure.
-        """
+        """Connect to an Android device over TCP/IP wireless debugging."""
         host_clean = host.strip()
+        logger.info("Wireless connect requested: host=%s port=%d", host_clean, port)
         if not host_clean:
+            logger.warning("Wireless connect rejected: empty host/IP")
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -169,6 +199,7 @@ class DeviceManager:
             )
 
         if not (1 <= port <= 65535):
+            logger.warning("Wireless connect rejected: invalid port %d", port)
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -190,6 +221,7 @@ class DeviceManager:
             and "cannot connect" not in combined
             and "failed to connect" not in combined
         ):
+            logger.info("Wireless connect succeeded: target=%s", target)
             self.refresh_devices()
             return OperationResult(
                 success=True,
@@ -197,6 +229,12 @@ class DeviceManager:
             )
 
         error_detail = err or out or _("Unknown connection failure.")
+        logger.error(
+            "Wireless connect failed: target=%s (exit_code=%s, error=%s)",
+            target,
+            result.exit_code,
+            error_detail,
+        )
         return OperationResult(
             success=False,
             error=OperationError(
@@ -208,14 +246,8 @@ class DeviceManager:
         )
 
     def disconnect_wireless(self, host_or_serial: str | None = None) -> OperationResult:
-        """Disconnect from a wireless Android device or all wireless devices.
-
-        Args:
-            host_or_serial: Specific host:port or serial to disconnect, or None for all.
-
-        Returns:
-            OperationResult indicating disconnection status.
-        """
+        """Disconnect from a wireless Android device or all wireless devices."""
+        logger.info("Wireless disconnect requested: target=%s", host_or_serial or "all")
         args: list[str] = []
         if host_or_serial and host_or_serial.strip():
             args.append(host_or_serial.strip())
@@ -238,12 +270,20 @@ class DeviceManager:
 
         if not has_error:
             if args:
+                logger.info("Wireless disconnect succeeded: target=%s", args[0])
                 msg = _("Disconnected from {target}").format(target=args[0])
             else:
+                logger.info("Wireless disconnect all succeeded")
                 msg = _("Disconnected all wireless devices.")
             return OperationResult(success=True, data=msg)
 
         error_detail = err or out or _("Disconnection failed.")
+        logger.error(
+            "Wireless disconnect failed: target=%s (exit_code=%s, error=%s)",
+            host_or_serial,
+            result.exit_code,
+            error_detail,
+        )
         return OperationResult(
             success=False,
             error=OperationError(
@@ -255,20 +295,15 @@ class DeviceManager:
         )
 
     def pair_wireless(self, host: str, port: int, pairing_code: str) -> OperationResult:
-        """Pair with an Android 11+ device using Wi-Fi pairing code and port.
-
-        Args:
-            host: Hostname or IP address displayed on the device pairing dialog.
-            port: Pairing port displayed on the device.
-            pairing_code: 6-digit Wi-Fi pairing code.
-
-        Returns:
-            OperationResult indicating pairing success or failure.
-        """
+        """Pair with an Android 11+ device using Wi-Fi pairing code and port."""
         host_clean = host.strip()
         code_clean = pairing_code.strip()
+        logger.info(
+            "Wireless pairing requested: host=%s port=%d (code=[REDACTED])", host_clean, port
+        )
 
         if not host_clean:
+            logger.warning("Wireless pairing rejected: empty host/IP")
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -277,6 +312,7 @@ class DeviceManager:
             )
 
         if not (1 <= port <= 65535):
+            logger.warning("Wireless pairing rejected: invalid port %d", port)
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -285,6 +321,7 @@ class DeviceManager:
             )
 
         if not (code_clean.isdigit() and len(code_clean) == 6):
+            logger.warning("Wireless pairing rejected: invalid code format (not 6 digits)")
             return OperationResult(
                 success=False,
                 error=OperationError(
@@ -301,6 +338,7 @@ class DeviceManager:
         combined = f"{out}\n{err}".strip().lower()
 
         if result.success and "successfully paired" in combined and "failed" not in combined:
+            logger.info("Wireless pairing succeeded: target=%s", target)
             self.refresh_devices()
             return OperationResult(
                 success=True,
@@ -308,6 +346,12 @@ class DeviceManager:
             )
 
         error_detail = err or out or _("Pairing failed.")
+        logger.error(
+            "Wireless pairing failed: target=%s (exit_code=%s, error=%s)",
+            target,
+            result.exit_code,
+            error_detail,
+        )
         return OperationResult(
             success=False,
             error=OperationError(

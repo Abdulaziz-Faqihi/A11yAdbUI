@@ -130,7 +130,9 @@ def test_screen_tab_take_and_save_screenshot(tmp_path: Path) -> None:
     import time
 
     start_time = time.time()
-    while op_manager.has_active_operation() and time.time() - start_time < 3.0:
+    while (
+        op_manager.has_active_operation() or bool(tab._active_op_ids)
+    ) and time.time() - start_time < 3.0:
         _get_qapp().processEvents()
         time.sleep(0.05)
 

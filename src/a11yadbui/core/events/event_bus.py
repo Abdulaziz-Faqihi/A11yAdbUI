@@ -1,10 +1,13 @@
 """Central Event Bus for application-wide decoupled communication."""
 
+import logging
 from collections import defaultdict
 from collections.abc import Callable
 from typing import Any, TypeVar
 
 from a11yadbui.core.events.event import Event
+
+logger = logging.getLogger(__name__)
 
 E = TypeVar("E", bound=Event)
 EventHandler = Callable[[E], None]
@@ -32,8 +35,18 @@ class EventBus:
     def publish(self, event: Event) -> None:
         """Publish an event to all subscribers matching its type or supertypes."""
         event_cls = type(event)
+        logger.debug("EventBus publishing: %s", event_cls.__name__)
         # Notify subscribers of exact type and base types
         for registered_type, handlers in list(self._subscribers.items()):
             if issubclass(event_cls, registered_type):
                 for handler in list(handlers):
-                    handler(event)
+                    try:
+                        handler(event)
+                    except Exception as e:
+                        logger.error(
+                            "Unhandled exception in EventBus handler '%s' for event '%s': %s",
+                            getattr(handler, "__qualname__", str(handler)),
+                            event_cls.__name__,
+                            e,
+                            exc_info=True,
+                        )

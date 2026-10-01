@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Callable
 
 from PySide6.QtCore import QObject, Qt, Signal
@@ -36,6 +37,8 @@ from a11yadbui.presentation.tabs.screen_tab import ScreenTab
 from a11yadbui.presentation.tabs.settings_tab import SettingsTab
 from a11yadbui.presentation.tabs.shell_tab import ShellTab
 from a11yadbui.presentation.theme import apply_theme
+
+logger = logging.getLogger(__name__)
 
 
 class MainWindowSignalBridge(QObject):
@@ -301,9 +304,10 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """Handle window close event by invoking graceful application shutdown."""
+        logger.info("MainWindow closeEvent received")
         if self._shutdown_callback is not None:
             try:
                 self._shutdown_callback()
-            except Exception:
-                pass
+            except Exception as e:
+                logger.warning("Exception during shutdown callback: %s", e)
         super().closeEvent(event)

@@ -1,5 +1,6 @@
 """OperationManager coordinating lifecycle, execution state, and single-operation policy."""
 
+import logging
 import threading
 import uuid
 from typing import Any
@@ -18,6 +19,8 @@ from a11yadbui.core.operations.cancellation import CancellationToken
 from a11yadbui.core.operations.operation import Operation
 from a11yadbui.core.operations.operation_result import OperationError
 from a11yadbui.core.state.application_state import ApplicationState
+
+logger = logging.getLogger(__name__)
 
 
 class OperationManager:
@@ -40,6 +43,14 @@ class OperationManager:
     ) -> Operation:
         """Create and track a new pending operation."""
         op_id = uuid.uuid4().hex[:8]
+        logger.debug(
+            "Created operation: id=%s type=%s cancellable=%s exclusive=%s msg=%s",
+            op_id,
+            type,
+            cancellable,
+            exclusive,
+            message,
+        )
         operation = Operation(
             id=op_id,
             type=type,
@@ -85,10 +96,16 @@ class OperationManager:
 
     def start_operation(self, operation: Operation) -> None:
         """Start an operation, enforcing concurrency rules."""
+        logger.info("Starting operation: id=%s type=%s", operation.id, operation.type)
         with self._lock:
             if operation.exclusive and self.has_active_operation(exclusive_only=True):
                 active = self.get_active_operation(exclusive_only=True)
                 active_id = active.id if active else "unknown"
+                logger.warning(
+                    "Cannot start exclusive operation %s: operation %s already running",
+                    operation.id,
+                    active_id,
+                )
                 raise OperationAlreadyRunningError(
                     f"Cannot start operation '{operation.id}': "
                     f"operation '{active_id}' is already running."
@@ -98,6 +115,11 @@ class OperationManager:
                 and op.status in {OperationStatus.RUNNING, OperationStatus.CANCELLING}
                 for op in self.state.active_operations
             ):
+                logger.warning(
+                    "Cannot start non-exclusive operation %s: another %s operation already running",
+                    operation.id,
+                    operation.type,
+                )
                 raise OperationAlreadyRunningError(
                     f"Cannot start operation '{operation.id}': "
                     f"an operation of type '{operation.type}' is already running."
@@ -124,6 +146,7 @@ class OperationManager:
             operation.set_progress(progress, message)
             msg = message or operation.message
 
+        logger.debug("Operation progress: id=%s progress=%s%% msg=%s", operation_id, progress, msg)
         self.event_bus.publish(
             OperationProgressEvent(
                 operation_id=operation_id,
@@ -134,6 +157,7 @@ class OperationManager:
 
     def complete_operation(self, operation_id: str, result: Any = None) -> None:
         """Mark an operation as completed and remove from active list."""
+        logger.info("Operation completed: id=%s", operation_id)
         with self._lock:
             operation = self._operations.get(operation_id)
             if not operation:
@@ -152,6 +176,7 @@ class OperationManager:
         error_details: OperationError | None = None,
     ) -> None:
         """Mark an operation as failed and remove from active list."""
+        logger.error("Operation failed: id=%s error=%s", operation_id, error)
         with self._lock:
             operation = self._operations.get(operation_id)
             if not operation:
@@ -165,6 +190,7 @@ class OperationManager:
 
     def request_cancellation(self, operation_id: str) -> bool:
         """Request cancellation on an operation and invoke its cancellation token."""
+        logger.info("Cancellation requested for operation: id=%s", operation_id)
         token_to_cancel: CancellationToken | None = None
         with self._lock:
             operation = self._operations.get(operation_id)
@@ -182,6 +208,7 @@ class OperationManager:
 
     def cancel_operation(self, operation_id: str) -> None:
         """Confirm operation cancellation and publish event."""
+        logger.info("Operation confirmed cancelled: id=%s", operation_id)
         with self._lock:
             operation = self._operations.get(operation_id)
             if not operation:
@@ -205,6 +232,7 @@ class OperationManager:
 
     def cancel_all_operations(self) -> None:
         """Request cancellation for all currently pending or running operations."""
+        logger.info("Cancelling all pending and running operations")
         tokens_to_cancel: list[CancellationToken] = []
         with self._lock:
             for op_id, op in list(self._operations.items()):
@@ -219,6 +247,7 @@ class OperationManager:
 
     def shutdown(self, timeout: float = 2.0) -> None:
         """Gracefully shut down all operations and join running worker threads."""
+        logger.debug("OperationManager shutting down")
         self.cancel_all_operations()
 
         with self._lock:
@@ -230,8 +259,8 @@ class OperationManager:
                 try:
                     if hasattr(worker, "join"):
                         worker.join(timeout=per_worker_timeout)
-                except Exception:
-                    pass
+                except Exception as e:
+                    logger.warning("Error joining operation worker: %s", e)
 
         with self._lock:
             self._active_workers.clear()
