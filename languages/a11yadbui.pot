@@ -54,6 +54,10 @@ msgstr ""
 msgid "&Close"
 msgstr ""
 
+#: src/a11yadbui/presentation/tabs/devices_tab.py:166
+msgid "&Connect Wirelessly"
+msgstr ""
+
 #: src/a11yadbui/presentation/tabs/about_tab.py:91
 msgid "&Copy Application Information"
 msgstr ""
@@ -66,12 +70,20 @@ msgstr ""
 msgid "&Custom Executable"
 msgstr ""
 
+#: src/a11yadbui/presentation/tabs/devices_tab.py:145
+msgid "&Device IP / Host:"
+msgstr ""
+
 #: src/a11yadbui/presentation/windows/main_window.py:173
 msgid "&Devices"
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:178 src/a11yadbui/presentation/tabs/apps_tab.py:406 src/a11yadbui/presentation/tabs/apps_tab.py:395
 msgid "&Disable"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:170
+msgid "&Disconnect Wireless"
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:400
@@ -118,11 +130,15 @@ msgstr ""
 msgid "&PID:"
 msgstr ""
 
+#: src/a11yadbui/presentation/tabs/devices_tab.py:235
+msgid "&Pair Device"
+msgstr ""
+
 #: src/a11yadbui/presentation/tabs/apps_tab.py:120
 msgid "&Refresh"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:72
+#: src/a11yadbui/presentation/tabs/devices_tab.py:100
 msgid "&Refresh Devices"
 msgstr ""
 
@@ -168,6 +184,18 @@ msgstr ""
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:168 src/a11yadbui/presentation/tabs/apps_tab.py:429
 msgid "&View Details"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:221
+msgid "6 digits"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:218
+msgid "6-Digit &Pairing Code:"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:222
+msgid "6-Digit Wi-Fi Pairing Code"
 msgstr ""
 
 #: src/a11yadbui/core/errors/adb_error.py:63
@@ -632,23 +660,43 @@ msgstr ""
 msgid "Confirmation description"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:212
+#: src/a11yadbui/presentation/tabs/devices_tab.py:167
+msgid "Connect Wirelessly"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:137
+msgid "Connect to or disconnect from an Android device over your Wi-Fi network."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:285
+msgid "Connect to the Android device at the specified IP address and port."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:430
 msgid "Connected / Authorized"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:83
+#: src/a11yadbui/presentation/tabs/devices_tab.py:111
 msgid "Connected Android Devices"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:87 src/a11yadbui/presentation/tabs/devices_tab.py:88
+msgid "Connected Devices & Discovery"
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/screen_tab.py:118
 msgid "Connected device status"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:215
+#: src/a11yadbui/presentation/tabs/devices_tab.py:462
+msgid "Connecting to {target}..."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:433
 msgid "Connecting..."
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:82
+#: src/a11yadbui/presentation/tabs/devices_tab.py:110
 msgid "Connection"
 msgstr ""
 
@@ -764,7 +812,11 @@ msgstr ""
 msgid "Details - {name}"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:214
+#: src/a11yadbui/presentation/tabs/devices_tab.py:148
+msgid "Device IP Address or Hostname"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:432
 msgid "Device Offline"
 msgstr ""
 
@@ -780,7 +832,7 @@ msgstr ""
 msgid "Device disconnected during recording. Recording was aborted. Temporary file may remain on device."
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:189
+#: src/a11yadbui/presentation/tabs/devices_tab.py:407 src/a11yadbui/presentation/tabs/devices_tab.py:444 src/a11yadbui/presentation/tabs/devices_tab.py:485 src/a11yadbui/presentation/tabs/devices_tab.py:529
 msgid "Device manager unavailable."
 msgstr ""
 
@@ -788,7 +840,7 @@ msgstr ""
 msgid "Device status banner"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:67
+#: src/a11yadbui/presentation/tabs/devices_tab.py:95
 msgid "Device status summary"
 msgstr ""
 
@@ -812,7 +864,7 @@ msgstr ""
 msgid "Device: {serial} ({model})"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:48
+#: src/a11yadbui/presentation/tabs/devices_tab.py:57
 msgid "Devices Tab"
 msgstr ""
 
@@ -847,8 +899,32 @@ msgstr ""
 msgid "Disabling {name}..."
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:216
+#: src/a11yadbui/presentation/tabs/devices_tab.py:171
+msgid "Disconnect Wireless"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:288
+msgid "Disconnect the specified wireless device or all wireless devices."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:434
 msgid "Disconnected"
+msgstr ""
+
+#: src/a11yadbui/application/managers/device_manager.py:232
+msgid "Disconnected all wireless devices."
+msgstr ""
+
+#: src/a11yadbui/application/managers/device_manager.py:230
+msgid "Disconnected from {target}"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:500
+msgid "Disconnecting wireless device..."
+msgstr ""
+
+#: src/a11yadbui/application/managers/device_manager.py:235
+msgid "Disconnection failed."
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:275
@@ -907,12 +983,24 @@ msgstr ""
 msgid "Enabling {name}..."
 msgstr ""
 
+#: src/a11yadbui/presentation/tabs/devices_tab.py:297
+msgid "Enter IP address displayed in Wireless Debugging pairing dialog on device."
+msgstr ""
+
 #: src/a11yadbui/presentation/tabs/shell_tab.py:67
 msgid "Enter command here... (Press Enter to execute)"
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/shell_tab.py:282 src/a11yadbui/presentation/tabs/shell_tab.py:71
 msgid "Enter command. Press Enter or Ctrl+Enter to execute, Up/Down arrow keys to navigate history."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:303
+msgid "Enter the 6-digit numeric pairing code displayed on device screen."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:279
+msgid "Enter the IPv4 address or hostname of the target Android device."
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/logcat_tab.py:141
@@ -947,7 +1035,7 @@ msgstr ""
 msgid "Error: Shell command is empty."
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/settings_tab.py:615
+#: src/a11yadbui/presentation/tabs/devices_tab.py:520 src/a11yadbui/presentation/tabs/devices_tab.py:585 src/a11yadbui/presentation/tabs/settings_tab.py:615
 msgid "Error: {message}"
 msgstr ""
 
@@ -965,6 +1053,10 @@ msgstr ""
 
 #: src/a11yadbui/presentation/tabs/shell_tab.py:239
 msgid "Execute command"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:306
+msgid "Execute secure wireless pairing with the Android 11+ device."
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/shell_tab.py:277
@@ -1011,8 +1103,20 @@ msgstr ""
 msgid "Failed to clear device logcat buffer."
 msgstr ""
 
+#: src/a11yadbui/application/managers/device_manager.py:203
+msgid "Failed to connect to {target}"
+msgstr ""
+
+#: src/a11yadbui/application/managers/device_manager.py:239
+msgid "Failed to disconnect wireless device."
+msgstr ""
+
 #: src/a11yadbui/application/managers/logcat_manager.py:327
 msgid "Failed to export logs: {error}"
+msgstr ""
+
+#: src/a11yadbui/application/managers/device_manager.py:303
+msgid "Failed to pair with {target}"
 msgstr ""
 
 #: src/a11yadbui/application/managers/device_manager.py:143
@@ -1115,8 +1219,16 @@ msgstr ""
 msgid "High Contrast"
 msgstr ""
 
+#: src/a11yadbui/application/managers/device_manager.py:167 src/a11yadbui/application/managers/device_manager.py:264
+msgid "Host/IP address cannot be empty."
+msgstr ""
+
 #: src/a11yadbui/presentation/tabs/logcat_tab.py:139
 msgid "Info"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:273
+msgid "Information explaining automatic discovery of USB debugging devices."
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:92
@@ -1247,7 +1359,7 @@ msgstr ""
 msgid "Missing ADB subcommand."
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:82
+#: src/a11yadbui/presentation/tabs/devices_tab.py:110
 msgid "Model"
 msgstr ""
 
@@ -1255,7 +1367,7 @@ msgstr ""
 msgid "No ADB output available."
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:196
+#: src/a11yadbui/presentation/tabs/devices_tab.py:414
 msgid "No Android devices connected."
 msgstr ""
 
@@ -1279,7 +1391,7 @@ msgstr ""
 msgid "No device connected. Screen tools require an active Android device."
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:66
+#: src/a11yadbui/presentation/tabs/devices_tab.py:94
 msgid "No devices detected."
 msgstr ""
 
@@ -1293,6 +1405,10 @@ msgstr ""
 
 #: src/a11yadbui/presentation/dialogs/app_details_dialog.py:109
 msgid "Not available"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:118
+msgid "Note: Devices connected via USB cable are discovered automatically when USB Debugging is enabled on the device."
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:500
@@ -1354,6 +1470,10 @@ msgstr ""
 msgid "Output:"
 msgstr ""
 
+#: src/a11yadbui/presentation/tabs/devices_tab.py:151
+msgid "P&ort:"
+msgstr ""
+
 #: src/a11yadbui/presentation/tabs/screen_tab.py:407
 msgid "PNG Images (*.png);;All Files (*.*)"
 msgstr ""
@@ -1374,6 +1494,46 @@ msgstr ""
 msgid "Package ID: {package}"
 msgstr ""
 
+#: src/a11yadbui/presentation/tabs/devices_tab.py:236
+msgid "Pair Device"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:194
+msgid "Pair with an Android 11+ device using the 6-digit Wi-Fi pairing code displayed under Developer Options > Wireless Debugging > Pair device with pairing code."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:205
+msgid "Pairing &IP / Host:"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:208
+msgid "Pairing IP Address or Hostname"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:211
+msgid "Pairing P&ort:"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:215
+msgid "Pairing Port"
+msgstr ""
+
+#: src/a11yadbui/application/managers/device_manager.py:280 src/a11yadbui/presentation/tabs/devices_tab.py:548
+msgid "Pairing code must be exactly 6 numeric digits."
+msgstr ""
+
+#: src/a11yadbui/application/managers/device_manager.py:299
+msgid "Pairing failed."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:574
+msgid "Pairing successful! You can now connect to {host} in the Wireless Connection section above."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:555
+msgid "Pairing with {target}..."
+msgstr ""
+
 #: src/a11yadbui/presentation/tabs/settings_tab.py:344
 msgid "Persist and apply the updated settings."
 msgstr ""
@@ -1382,8 +1542,28 @@ msgstr ""
 msgid "Please enter a command to execute."
 msgstr ""
 
+#: src/a11yadbui/presentation/tabs/devices_tab.py:451
+msgid "Please enter a device IP address or host."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:538
+msgid "Please enter pairing IP address or host."
+msgstr ""
+
 #: src/a11yadbui/presentation/tabs/settings_tab.py:462
 msgid "Please specify an ADB executable path to test."
+msgstr ""
+
+#: src/a11yadbui/application/managers/device_manager.py:175 src/a11yadbui/application/managers/device_manager.py:272 src/a11yadbui/presentation/tabs/devices_tab.py:455 src/a11yadbui/presentation/tabs/devices_tab.py:543
+msgid "Port must be between 1 and 65535."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:300
+msgid "Port number displayed in Wireless Debugging pairing dialog on device."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:282
+msgid "Port number for wireless ADB connection. Default is 5555."
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/logcat_tab.py:161
@@ -1466,7 +1646,7 @@ msgstr ""
 msgid "Recovery"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:73
+#: src/a11yadbui/presentation/tabs/devices_tab.py:101
 msgid "Refresh Devices"
 msgstr ""
 
@@ -1541,7 +1721,7 @@ msgstr ""
 msgid "Save the captured screenshot to a PNG file on your computer"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:97
+#: src/a11yadbui/presentation/tabs/devices_tab.py:265
 msgid "Scan for connected Android devices. Keyboard shortcut: Alt+R."
 msgstr ""
 
@@ -1625,6 +1805,18 @@ msgstr ""
 msgid "Search:"
 msgstr ""
 
+#: src/a11yadbui/presentation/tabs/devices_tab.py:270
+msgid "Section displaying detected Android devices connected via USB or Wi-Fi."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:276
+msgid "Section to establish or terminate classic TCP/IP wireless ADB connections."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:294
+msgid "Section to securely pair with an Android 11+ device using Wi-Fi pairing code."
+msgstr ""
+
 #: src/a11yadbui/presentation/tabs/settings_tab.py:415
 msgid "Select ADB Executable"
 msgstr ""
@@ -1673,7 +1865,7 @@ msgstr ""
 msgid "Select whether to use the bundled ADB executable or a custom ADB binary."
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:82
+#: src/a11yadbui/presentation/tabs/devices_tab.py:110
 msgid "Serial"
 msgstr ""
 
@@ -1741,7 +1933,7 @@ msgstr ""
 msgid "Starting logcat on {serial}..."
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:82
+#: src/a11yadbui/presentation/tabs/devices_tab.py:110
 msgid "State"
 msgstr ""
 
@@ -1757,8 +1949,16 @@ msgstr ""
 msgid "Status bar"
 msgstr ""
 
+#: src/a11yadbui/presentation/tabs/devices_tab.py:309
+msgid "Status messages for Android 11+ wireless pairing."
+msgstr ""
+
 #: src/a11yadbui/presentation/tabs/settings_tab.py:346
 msgid "Status messages for settings actions."
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:291
+msgid "Status messages for wireless connection and disconnection."
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/logcat_tab.py:191
@@ -1809,6 +2009,14 @@ msgstr ""
 msgid "Success"
 msgstr ""
 
+#: src/a11yadbui/application/managers/device_manager.py:196
+msgid "Successfully connected to {target}"
+msgstr ""
+
+#: src/a11yadbui/application/managers/device_manager.py:296
+msgid "Successfully paired to {target}"
+msgstr ""
+
 #: src/a11yadbui/presentation/tabs/shell_tab.py:357
 msgid "Switched to {mode} mode."
 msgstr ""
@@ -1833,7 +2041,7 @@ msgstr ""
 msgid "Ta&g:"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:98
+#: src/a11yadbui/presentation/tabs/devices_tab.py:266
 msgid "Table of detected Android devices. Use Up and Down arrow keys to navigate and select."
 msgstr ""
 
@@ -1925,7 +2133,11 @@ msgstr ""
 msgid "Type: {type}"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:213
+#: src/a11yadbui/presentation/tabs/devices_tab.py:125
+msgid "USB Discovery information"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:431
 msgid "Unauthorized (Accept prompt on device)"
 msgstr ""
 
@@ -1949,16 +2161,20 @@ msgstr ""
 msgid "Uninstalling {name}..."
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:219 src/a11yadbui/presentation/tabs/devices_tab.py:161
+#: src/a11yadbui/presentation/tabs/devices_tab.py:437 src/a11yadbui/presentation/tabs/devices_tab.py:379
 msgid "Unknown"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:160
+#: src/a11yadbui/presentation/tabs/devices_tab.py:378
 msgid "Unknown Model"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:217
+#: src/a11yadbui/presentation/tabs/devices_tab.py:435
 msgid "Unknown State"
+msgstr ""
+
+#: src/a11yadbui/application/managers/device_manager.py:199
+msgid "Unknown connection failure."
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/logcat_tab.py:279
@@ -2013,8 +2229,8 @@ msgstr ""
 msgid "View application version, license, repository details, and ADB environment information."
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:94
-msgid "View connected Android devices, refresh connections, and select active device."
+#: src/a11yadbui/presentation/tabs/devices_tab.py:262
+msgid "View connected Android devices, refresh connections, and manage wireless connections."
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/logcat_tab.py:201
@@ -2037,6 +2253,26 @@ msgstr ""
 msgid "When enabled, buttons and inputs provide extended guidance descriptions for screen readers. Requires application restart."
 msgstr ""
 
+#: src/a11yadbui/presentation/tabs/devices_tab.py:131 src/a11yadbui/presentation/tabs/devices_tab.py:132
+msgid "Wireless Connection (TCP/IP)"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:155
+msgid "Wireless Connection Port"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:188 src/a11yadbui/presentation/tabs/devices_tab.py:189
+msgid "Wireless Pairing (Android 11+)"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:182
+msgid "Wireless connection status"
+msgstr ""
+
+#: src/a11yadbui/presentation/tabs/devices_tab.py:246
+msgid "Wireless pairing status"
+msgstr ""
+
 #: src/a11yadbui/presentation/tabs/shell_tab.py:377
 msgid ""
 "[ERROR: Device disconnected during command execution.]\n"
@@ -2053,6 +2289,10 @@ msgstr ""
 msgid "[Exit Code: {code} | Status: {status} | Time: {time:.2f}s]"
 msgstr ""
 
+#: src/a11yadbui/presentation/tabs/devices_tab.py:147 src/a11yadbui/presentation/tabs/devices_tab.py:207
+msgid "e.g. 192.168.1.100"
+msgstr ""
+
 #: src/a11yadbui/presentation/tabs/apps_tab.py:651
 msgid "system application"
 msgstr ""
@@ -2065,11 +2305,11 @@ msgstr ""
 msgid "{action} action"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:200
+#: src/a11yadbui/presentation/tabs/devices_tab.py:418
 msgid "{count} device(s) detected. Active: {serial} ({state})"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:206
+#: src/a11yadbui/presentation/tabs/devices_tab.py:424
 msgid "{count} device(s) detected. No active device selected."
 msgstr ""
 
@@ -2077,6 +2317,6 @@ msgstr ""
 msgid "{message} {progress}%"
 msgstr ""
 
-#: src/a11yadbui/presentation/tabs/devices_tab.py:156
+#: src/a11yadbui/presentation/tabs/devices_tab.py:374
 msgid "{serial} (Active)"
 msgstr ""
