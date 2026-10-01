@@ -2,7 +2,7 @@
 
 import threading
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QLocale, QObject, Signal
 from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from a11yadbui.application.managers.device_manager import DeviceManager
+from a11yadbui.core.enums.connection_type import ConnectionType
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.events.event import CurrentDeviceChangedEvent, DeviceListChangedEvent
 from a11yadbui.core.events.event_bus import EventBus
@@ -150,6 +151,7 @@ class DevicesTab(QWidget):
 
         self.wireless_port_label = QLabel(_("P&ort:"), self.wireless_group)
         self.wireless_port_spin = QSpinBox(self.wireless_group)
+        self.wireless_port_spin.setLocale(QLocale.c())
         self.wireless_port_spin.setRange(1, 65535)
         self.wireless_port_spin.setValue(5555)
         self.wireless_port_spin.setAccessibleName(_("Wireless Connection Port"))
@@ -211,6 +213,7 @@ class DevicesTab(QWidget):
 
         self.pair_port_label = QLabel(_("Pairing P&ort:"), self.pair_group)
         self.pair_port_spin = QSpinBox(self.pair_group)
+        self.pair_port_spin.setLocale(QLocale.c())
         self.pair_port_spin.setRange(1, 65535)
         self.pair_port_spin.setValue(5555)
         self.pair_port_spin.setAccessibleName(_("Pairing Port"))
@@ -346,6 +349,8 @@ class DevicesTab(QWidget):
                     self.wireless_port_spin.setValue(int(parts[1]))
                 except ValueError:
                     pass
+            elif "_adb-tls" in serial or "._tcp" in serial:
+                self.wireless_ip_edit.setText(serial)
 
     def _on_devices_updated_ui(self, devices: list[Device]) -> None:
         self._update_table(devices)
@@ -372,7 +377,7 @@ class DevicesTab(QWidget):
 
             state_text = self._format_state(dev.state)
             model_text = dev.model or _("Unknown Model")
-            conn_text = dev.connection_type.capitalize() if dev.connection_type else _("Unknown")
+            conn_text = self._format_connection_type(dev.connection_type)
 
             item_serial = QTableWidgetItem(serial_text)
             item_state = QTableWidgetItem(state_text)
@@ -432,6 +437,27 @@ class DevicesTab(QWidget):
         }
         return mapping.get(state, _("Unknown"))
 
+    @staticmethod
+    def _format_connection_type(conn_type: ConnectionType | str | None) -> str:
+        if conn_type is None:
+            return _("Unknown")
+        if isinstance(conn_type, ConnectionType):
+            val = conn_type.value
+        else:
+            val = str(conn_type).lower()
+
+        if val == ConnectionType.USB.value:
+            return _("USB")
+        elif val in (ConnectionType.WIRELESS_TCPIP.value, "network"):
+            return _("Wireless TCP/IP")
+        elif val == ConnectionType.WIRELESS_MDNS_TLS.value:
+            return _("Wireless (mDNS / TLS)")
+        elif val == ConnectionType.WIRELESS_PAIRING.value:
+            return _("Wireless (Pairing)")
+        elif val == ConnectionType.EMULATOR.value:
+            return _("Emulator")
+        return val.capitalize()
+
     # --- Wireless TCP/IP Handlers ---
 
     def _on_connect_clicked(self) -> None:
@@ -490,7 +516,7 @@ class DevicesTab(QWidget):
             target = f"{host}:{port}" if ":" not in host else host
         else:
             cur = self.device_manager.get_current_device()
-            if cur and cur.connection_type == "network":
+            if cur and cur.is_wireless:
                 target = cur.serial
 
         self.connect_btn.setEnabled(False)

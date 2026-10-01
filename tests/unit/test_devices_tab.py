@@ -28,19 +28,39 @@ def _create_test_devices_tab(
 
 def test_devices_tab_ui_initialization(qapp: QApplication) -> None:
     """Verify DevicesTab initializes with all three connection sections and table."""
-    dev = Device(
+    dev_usb = Device(
         serial="USB001",
         state=DeviceState.CONNECTED,
         model="Pixel 7",
         connection_type="usb",
     )
-    tab, manager, _ = _create_test_devices_tab([dev])
+    dev_tls = Device(
+        serial="adb-89c758f6-7k9A9_adb-tls-connect._tcp",
+        state=DeviceState.CONNECTED,
+        model="Pixel 6 Pro",
+        connection_type="wireless_mdns_tls",
+    )
+    dev_tcp = Device(
+        serial="192.168.1.50:5555",
+        state=DeviceState.CONNECTED,
+        model="Galaxy S22",
+        connection_type="wireless_tcpip",
+    )
+    tab, manager, _ = _create_test_devices_tab([dev_usb, dev_tls, dev_tcp])
 
-    assert tab.table.rowCount() == 1
-    item_serial = tab.table.item(0, 0)
-    item_model = tab.table.item(0, 2)
-    assert item_serial is not None and "USB001" in item_serial.text()
-    assert item_model is not None and item_model.text() == "Pixel 7"
+    assert tab.table.rowCount() == 3
+    # Check connection column formatting
+    item_usb_conn = tab.table.item(0, 3)
+    item_tls_conn = tab.table.item(1, 3)
+    item_tcp_conn = tab.table.item(2, 3)
+    assert item_usb_conn is not None and item_usb_conn.text() == "USB"
+    assert item_tls_conn is not None and item_tls_conn.text() == "Wireless (mDNS / TLS)"
+    assert item_tcp_conn is not None and item_tcp_conn.text() == "Wireless TCP/IP"
+
+    # Default port must be 5555 and not 0 or 0000
+    assert tab.wireless_port_spin.value() == 5555
+    assert tab.wireless_port_spin.text() == "5555"
+
     assert tab.devices_group is not None
     assert tab.wireless_group is not None
     assert tab.pair_group is not None
@@ -77,13 +97,29 @@ def test_devices_tab_selection_prefills_wireless_fields(qapp: QApplication) -> N
         serial="192.168.1.105:5555",
         state=DeviceState.CONNECTED,
         model="Android TV",
-        connection_type="network",
+        connection_type="wireless_tcpip",
     )
     tab, manager, _ = _create_test_devices_tab([dev_net])
 
     tab.table.selectRow(0)
 
     assert tab.wireless_ip_edit.text() == "192.168.1.105"
+    assert tab.wireless_port_spin.value() == 5555
+
+
+def test_devices_tab_selection_prefills_mdns_tls_device(qapp: QApplication) -> None:
+    """Selecting an mDNS TLS device in the table pre-fills the IP/host field with the serial."""
+    dev_tls = Device(
+        serial="adb-89c758f6-7k9A9_adb-tls-connect._tcp",
+        state=DeviceState.CONNECTED,
+        model="Pixel 6 Pro",
+        connection_type="wireless_mdns_tls",
+    )
+    tab, manager, _ = _create_test_devices_tab([dev_tls])
+
+    tab.table.selectRow(0)
+
+    assert tab.wireless_ip_edit.text() == "adb-89c758f6-7k9A9_adb-tls-connect._tcp"
     assert tab.wireless_port_spin.value() == 5555
 
 
