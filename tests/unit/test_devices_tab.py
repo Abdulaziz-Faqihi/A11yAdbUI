@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 from PySide6.QtWidgets import QApplication
 
 from a11yadbui.application.managers.device_manager import DeviceManager
+from a11yadbui.core.enums.connection_type import ConnectionType
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
@@ -107,19 +108,24 @@ def test_devices_tab_selection_prefills_wireless_fields(qapp: QApplication) -> N
     assert tab.wireless_port_spin.value() == 5555
 
 
-def test_devices_tab_selection_prefills_mdns_tls_device(qapp: QApplication) -> None:
-    """Selecting an mDNS TLS device in the table pre-fills the IP/host field with the serial."""
+def test_devices_tab_selection_does_not_prefill_mdns_tls_device(
+    qapp: QApplication,
+) -> None:
+    """Selecting an mDNS TLS device in the table does NOT pre-fill the classic IP/host field."""
     dev_tls = Device(
         serial="adb-89c758f6-7k9A9_adb-tls-connect._tcp",
         state=DeviceState.CONNECTED,
         model="Pixel 6 Pro",
-        connection_type="wireless_mdns_tls",
+        connection_type=ConnectionType.WIRELESS_MDNS_TLS,
     )
     tab, manager, _ = _create_test_devices_tab([dev_tls])
 
+    tab.wireless_ip_edit.setText("")
+    tab.wireless_port_spin.setValue(5555)
+
     tab.table.selectRow(0)
 
-    assert tab.wireless_ip_edit.text() == "adb-89c758f6-7k9A9_adb-tls-connect._tcp"
+    assert tab.wireless_ip_edit.text() == ""
     assert tab.wireless_port_spin.value() == 5555
 
 
@@ -180,6 +186,91 @@ def test_wireless_disconnect_flow(qapp: QApplication) -> None:
 
     manager.disconnect_wireless.assert_called_once_with("192.168.1.50:5555")
     assert "Disconnected" in tab.wireless_status_label.text()
+
+
+def test_wireless_disconnect_mdns_tls_device_does_not_pass_port_or_fill_ip(
+    qapp: QApplication,
+) -> None:
+    """Verify mDNS/TLS disconnect passes raw serial without modifying TCP/IP fields."""
+    mdns_serial = "adb-89c758f6-7Kz9A9._adb-tls-connect._tcp"
+    dev_mdns = Device(
+        serial=mdns_serial,
+        state=DeviceState.CONNECTED,
+        model="Pixel 7 Pro",
+        connection_type=ConnectionType.WIRELESS_MDNS_TLS,
+    )
+    tab, manager, client = _create_test_devices_tab([dev_mdns])
+    manager.disconnect_wireless = MagicMock(  # type: ignore[assignment]
+        return_value=OperationResult(success=True, data=f"Disconnected from {mdns_serial}")
+    )
+
+    # Ensure IP input is empty
+    tab.wireless_ip_edit.setText("")
+    tab.wireless_port_spin.setValue(5555)
+
+    # Select the mDNS device row
+    tab.table.selectRow(0)
+    qapp.processEvents()
+
+    # Selecting mDNS/TLS device must NEVER populate classic TCP/IP field
+    assert tab.wireless_ip_edit.text() == ""
+    assert tab.wireless_port_spin.value() == 5555
+
+    # Click disconnect
+    tab.disconnect_btn.click()
+
+    for _ in range(50):
+        qapp.processEvents()
+        status_text = tab.wireless_status_label.text().lower()
+        if tab.disconnect_btn.isEnabled() and "disconnected" in status_text:
+            break
+        time.sleep(0.02)
+
+    # Backend must be called with exact mDNS serial, without :5555 appended
+    manager.disconnect_wireless.assert_called_once_with(mdns_serial)
+    assert tab.wireless_ip_edit.text() == ""
+    assert mdns_serial in tab.wireless_status_label.text()
+
+
+def test_table_selection_populates_only_tcpip_fields(qapp: QApplication) -> None:
+    """Verify selection only populates wireless IP/port fields for classic TCP/IP devices."""
+    dev_usb = Device(
+        serial="USB_DEV_1",
+        state=DeviceState.CONNECTED,
+        model="Phone",
+        connection_type=ConnectionType.USB,
+    )
+    dev_mdns = Device(
+        serial="adb-89c758f6-7Kz9A9._adb-tls-connect._tcp",
+        state=DeviceState.CONNECTED,
+        model="Pixel",
+        connection_type=ConnectionType.WIRELESS_MDNS_TLS,
+    )
+    dev_tcp = Device(
+        serial="192.168.1.75:6666",
+        state=DeviceState.CONNECTED,
+        model="Tablet",
+        connection_type=ConnectionType.WIRELESS_TCPIP,
+    )
+
+    tab, manager, client = _create_test_devices_tab([dev_usb, dev_mdns, dev_tcp])
+
+    # 1. Select USB device -> does not modify fields
+    tab.wireless_ip_edit.setText("")
+    tab.table.selectRow(0)
+    qapp.processEvents()
+    assert tab.wireless_ip_edit.text() == ""
+
+    # 2. Select mDNS device -> does not modify fields
+    tab.table.selectRow(1)
+    qapp.processEvents()
+    assert tab.wireless_ip_edit.text() == ""
+
+    # 3. Select TCP/IP device -> populates IP and Port
+    tab.table.selectRow(2)
+    qapp.processEvents()
+    assert tab.wireless_ip_edit.text() == "192.168.1.75"
+    assert tab.wireless_port_spin.value() == 6666
 
 
 def test_wireless_pair_validation(qapp: QApplication) -> None:

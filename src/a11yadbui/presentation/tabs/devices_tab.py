@@ -362,16 +362,20 @@ class DevicesTab(QWidget):
         if serial_item:
             serial = serial_item.text().split()[0].strip()
             self.device_manager.select_device(serial)
-            # If a wireless device is selected, populate wireless IP field for easy disconnect
-            if ":" in serial and not serial.startswith("emulator-"):
-                parts = serial.split(":", 1)
+            # If a classic wireless TCP/IP device is selected, populate wireless IP/port fields
+            device = self.device_manager.get_current_device()
+            if (
+                device is not None
+                and device.connection_type == ConnectionType.WIRELESS_TCPIP
+                and ":" in serial
+                and not serial.startswith("emulator-")
+            ):
+                parts = serial.rsplit(":", 1)
                 self.wireless_ip_edit.setText(parts[0])
                 try:
                     self.wireless_port_spin.setValue(int(parts[1]))
                 except ValueError:
                     pass
-            elif "_adb-tls" in serial or "._tcp" in serial:
-                self.wireless_ip_edit.setText(serial)
 
     def _on_devices_updated_ui(self, devices: list[Device]) -> None:
         self._update_table(devices)
@@ -530,15 +534,20 @@ class DevicesTab(QWidget):
             self._show_wireless_status(_("Device manager unavailable."), is_error=True)
             return
 
-        host = self.wireless_ip_edit.text().strip()
-        port = self.wireless_port_spin.value()
+        cur = self.device_manager.get_current_device()
         target: str | None = None
-        if host:
-            target = f"{host}:{port}" if ":" not in host else host
+
+        if cur is not None and cur.connection_type == ConnectionType.WIRELESS_MDNS_TLS:
+            target = cur.serial
         else:
-            cur = self.device_manager.get_current_device()
-            if cur and cur.is_wireless:
+            host = self.wireless_ip_edit.text().strip()
+            port = self.wireless_port_spin.value()
+            if host:
+                target = f"{host}:{port}" if ":" not in host else host
+            elif cur is not None and cur.is_wireless:
                 target = cur.serial
+            else:
+                target = None
 
         self.connect_btn.setEnabled(False)
         self.disconnect_btn.setEnabled(False)
