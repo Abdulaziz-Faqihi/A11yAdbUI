@@ -47,7 +47,7 @@ class MainWindowSignalBridge(QObject):
     current_device_changed = Signal(object)
     operation_started = Signal(str, str)
     operation_progress = Signal(str, object, str)
-    operation_completed = Signal(str)
+    operation_completed = Signal(str, object)
     operation_failed = Signal(str, str)
     operation_cancelled = Signal(str)
     settings_changed = Signal(object)
@@ -234,7 +234,7 @@ class MainWindow(QMainWindow):
             )
 
         def handle_op_completed(event: OperationCompletedEvent) -> None:
-            self._signal_bridge.operation_completed.emit(event.operation_id)
+            self._signal_bridge.operation_completed.emit(event.operation_id, event.result)
 
         def handle_op_failed(event: OperationFailedEvent) -> None:
             self._signal_bridge.operation_failed.emit(event.operation_id, event.error)
@@ -284,7 +284,15 @@ class MainWindow(QMainWindow):
         elif message:
             self.status_bar.showMessage(message)
 
-    def _on_operation_completed(self, op_id: str) -> None:
+    def _on_operation_completed(self, op_id: str, result: object = None) -> None:
+        if isinstance(result, OperationResult):
+            if not result.success:
+                err = result.error_message or _("Unknown error")
+                self.status_bar.showMessage(_("Operation failed: {error}").format(error=err))
+                return
+            if isinstance(result.data, str) and result.data:
+                self.status_bar.showMessage(result.data)
+                return
         self.status_bar.showMessage(_("Operation completed successfully."))
 
     def _on_operation_failed(self, op_id: str, error: str) -> None:

@@ -3,6 +3,7 @@
 import threading
 
 from PySide6.QtCore import QLocale, QObject, Signal
+from PySide6.QtGui import QAccessible, QAccessibleEvent
 from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
@@ -574,6 +575,9 @@ class DevicesTab(QWidget):
         text = _("Error: {message}").format(message=message) if is_error else message
         self.wireless_status_label.setText(text)
         self.wireless_status_label.setAccessibleName(text)
+        if QAccessible.isActive():
+            event = QAccessibleEvent(self.wireless_status_label, QAccessible.Event.Alert)
+            QAccessible.updateAccessibility(event)
 
     # --- Secure Wireless Pairing Handlers ---
 
@@ -632,3 +636,6 @@ class DevicesTab(QWidget):
         text = _("Error: {message}").format(message=message) if is_error else message
         self.pair_status_label.setText(text)
         self.pair_status_label.setAccessibleName(text)
+        if QAccessible.isActive():
+            event = QAccessibleEvent(self.pair_status_label, QAccessible.Event.Alert)
+            QAccessible.updateAccessibility(event)

@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QObject, QPoint, Qt, Signal
+from PySide6.QtGui import QAccessible, QAccessibleEvent
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -27,6 +28,7 @@ from a11yadbui.core.events.event import (
     CurrentDeviceChangedEvent,
     OperationCompletedEvent,
     OperationFailedEvent,
+    OperationStartedEvent,
 )
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
@@ -42,6 +44,7 @@ from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidge
 class AppsSignalBridge(QObject):
     """Bridges background thread operations to Qt UI thread."""
 
+    operation_started = Signal(str, str)
     operation_completed = Signal(str, object)
     operation_failed = Signal(str, str)
     error_occurred = Signal(str, str)
@@ -74,8 +77,10 @@ class AppsTab(QWidget):
         self._displayed_packages: list[PackageInfo] = []
         self._active_op_ids: set[str] = set()
         self._current_worker: OperationWorker | None = None
+        self._silent_refresh: bool = False
 
         self._signal_bridge = AppsSignalBridge()
+        self._signal_bridge.operation_started.connect(self._on_operation_started_ui)
         self._signal_bridge.operation_completed.connect(self._on_operation_completed_ui)
         self._signal_bridge.operation_failed.connect(self._on_operation_failed_ui)
         self._signal_bridge.error_occurred.connect(self._show_error_dialog)
@@ -208,12 +213,42 @@ class AppsTab(QWidget):
         }
         apply_accessible_descriptions(descriptions, enabled=enabled)
 
+    def _set_status_message(self, message: str, is_alert: bool = False) -> None:
+        """Update status label and announce accessibility event for assistive tech."""
+        self.status_label.setText(message)
+        self.status_label.setAccessibleName(message)
+        if is_alert and QAccessible.isActive():
+            event = QAccessibleEvent(self.status_label, QAccessible.Event.Alert)
+            QAccessible.updateAccessibility(event)
+
+    def _set_controls_busy(self, busy: bool) -> None:
+        """Disable or re-enable controls while an asynchronous operation is running."""
+        if busy:
+            self.refresh_btn.setEnabled(False)
+            self.install_btn.setEnabled(False)
+            self.launch_btn.setEnabled(False)
+            self.force_stop_btn.setEnabled(False)
+            self.details_btn.setEnabled(False)
+            self.clear_data_btn.setEnabled(False)
+            self.toggle_enable_btn.setEnabled(False)
+            self.uninstall_btn.setEnabled(False)
+        else:
+            is_connected = bool(self._get_active_serial())
+            self.refresh_btn.setEnabled(is_connected)
+            self.install_btn.setEnabled(is_connected)
+            self.search_input.setEnabled(is_connected)
+            self.type_combo.setEnabled(is_connected)
+            self._on_table_selection_changed()
+
     def _subscribe_events(self) -> None:
         if self.event_bus is None:
             return
 
         def handle_current_device(event: CurrentDeviceChangedEvent) -> None:
             self._update_device_state(event.device)
+
+        def handle_op_started(event: OperationStartedEvent) -> None:
+            self._signal_bridge.operation_started.emit(event.operation.id, event.operation.message)
 
         def handle_op_completed(event: OperationCompletedEvent) -> None:
             self._signal_bridge.operation_completed.emit(event.operation_id, event.result)
@@ -222,6 +257,7 @@ class AppsTab(QWidget):
             self._signal_bridge.operation_failed.emit(event.operation_id, event.error)
 
         self.event_bus.subscribe(CurrentDeviceChangedEvent, handle_current_device)
+        self.event_bus.subscribe(OperationStartedEvent, handle_op_started)
         self.event_bus.subscribe(OperationCompletedEvent, handle_op_completed)
         self.event_bus.subscribe(OperationFailedEvent, handle_op_failed)
 
@@ -247,7 +283,7 @@ class AppsTab(QWidget):
             self.table.setRowCount(0)
             self._all_packages = []
             self._displayed_packages = []
-            self.status_label.setText(
+            self._set_status_message(
                 _(
                     "No connected Android device selected. "
                     "Select an active device in the Devices tab."
@@ -255,12 +291,12 @@ class AppsTab(QWidget):
             )
             self._update_action_buttons_state(None)
         else:
-            self.status_label.setText(
+            self._set_status_message(
                 _("Active Device: {serial}. Ready.").format(serial=device.serial)
             )
             self.refresh_packages()
 
-    def refresh_packages(self) -> None:
+    def refresh_packages(self, silent: bool = False) -> None:
         """Fetch package list asynchronously via OperationManager and OperationWorker."""
         serial = self._get_active_serial()
         if not serial or not self.package_manager or not self.operation_manager:
@@ -269,6 +305,7 @@ class AppsTab(QWidget):
         if self.operation_manager.has_active_operation():
             return
 
+        self._silent_refresh = silent
         op = self.operation_manager.create_operation(
             type="list_packages",
             cancellable=False,
@@ -286,13 +323,23 @@ class AppsTab(QWidget):
             operation_manager=self.operation_manager,
         )
         self._current_worker = worker
-        self.status_label.setText(_("Scanning packages from device..."))
+        if not silent:
+            self._set_status_message(_("Scanning packages from device..."), is_alert=False)
         worker.run_async()
+
+    def _on_operation_started_ui(self, op_id: str, message: str) -> None:
+        if op_id in self._active_op_ids:
+            op = self.operation_manager.get_operation(op_id) if self.operation_manager else None
+            if op and op.type == "list_packages" and self._silent_refresh:
+                return
+            self._set_status_message(message or _("Operation in progress..."), is_alert=True)
+            self._set_controls_busy(True)
 
     def _on_operation_completed_ui(self, op_id: str, result: Any) -> None:
         if op_id not in self._active_op_ids:
             return
         self._active_op_ids.discard(op_id)
+        self._set_controls_busy(False)
 
         op = self.operation_manager.get_operation(op_id) if self.operation_manager else None
         if not op:
@@ -303,8 +350,17 @@ class AppsTab(QWidget):
             self._apply_filter()
         elif isinstance(result, OperationResult):
             if not result.success:
-                self._show_error_dialog(_("Operation Failed"), result.error_message)
+                err_msg = result.error_message or _("Unknown error")
+                self._set_status_message(
+                    _("Operation failed: {error}").format(error=err_msg), is_alert=True
+                )
             else:
+                success_msg = (
+                    result.data
+                    if (isinstance(result.data, str) and result.data)
+                    else _("Operation completed successfully.")
+                )
+                self._set_status_message(success_msg, is_alert=True)
                 if op.type in {
                     "install_apk",
                     "uninstall_package",
@@ -312,13 +368,16 @@ class AppsTab(QWidget):
                     "disable_package",
                     "clear_data",
                 }:
-                    self.refresh_packages()
+                    self.refresh_packages(silent=True)
+        else:
+            self._set_status_message(_("Operation completed successfully."), is_alert=True)
 
     def _on_operation_failed_ui(self, op_id: str, error: str) -> None:
         if op_id not in self._active_op_ids:
             return
         self._active_op_ids.discard(op_id)
-        self._show_error_dialog(_("Operation Failed"), error)
+        self._set_controls_busy(False)
+        self._set_status_message(_("Operation failed: {error}").format(error=error), is_alert=True)
 
     def _apply_filter(self) -> None:
         search_query = self.search_input.text().strip().lower()
@@ -358,11 +417,14 @@ class AppsTab(QWidget):
             self.table.setItem(row, 3, item_version)
 
         self.table.blockSignals(False)
-        self.status_label.setText(
-            _("Showing {shown} of {total} application(s).").format(
-                shown=len(packages), total=len(self._all_packages)
+        if self._silent_refresh:
+            self._silent_refresh = False
+        else:
+            self._set_status_message(
+                _("Showing {shown} of {total} application(s).").format(
+                    shown=len(packages), total=len(self._all_packages)
+                )
             )
-        )
         self._on_table_selection_changed()
 
     def _get_selected_package(self) -> PackageInfo | None:
@@ -557,7 +619,11 @@ class AppsTab(QWidget):
         details = self.package_manager.get_package_details(
             serial=serial, package_name=pkg.package_name
         )
-        dialog = AppDetailsDialog(package_info=details, parent=self)
+        dialog = AppDetailsDialog(
+            package_info=details,
+            parent=self,
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
+        )
         dialog.exec()
 
     def on_clear_data_clicked(self) -> None:
@@ -577,6 +643,7 @@ class AppsTab(QWidget):
             title=_("Clear Data - {name}").format(name=pkg.display_name),
             message=msg,
             confirm_text=_("Clear Data"),
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
         )
         if not confirmed:
             return
@@ -611,6 +678,7 @@ class AppsTab(QWidget):
                 title=_("Disable - {name}").format(name=pkg.display_name),
                 message=msg,
                 confirm_text=_("Disable"),
+                enable_detailed_descriptions=self._enable_detailed_descriptions,
             )
             if not confirmed:
                 return
@@ -658,6 +726,7 @@ class AppsTab(QWidget):
             title=_("Uninstall - {name}").format(name=pkg.display_name),
             message=msg,
             confirm_text=_("Uninstall"),
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
         )
         if not confirmed:
             return
@@ -684,6 +753,8 @@ class AppsTab(QWidget):
         """Helper to run task in OperationWorker."""
         assert self.operation_manager is not None
         self._active_op_ids.add(operation.id)
+        self._set_status_message(operation.message or _("Operation in progress..."), is_alert=True)
+        self._set_controls_busy(True)
 
         worker = OperationWorker(
             operation=operation,
@@ -694,4 +765,4 @@ class AppsTab(QWidget):
         worker.run_async()
 
     def _show_error_dialog(self, title: str, message: str) -> None:
-        self.status_label.setText(f"{title}: {message}")
+        self._set_status_message(f"{title}: {message}", is_alert=True)
