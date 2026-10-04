@@ -30,11 +30,16 @@ class AppDetailsDialog(QDialog):
         package_info: PackageInfo,
         parent: QWidget | None = None,
         *,
-        enable_detailed_descriptions: bool = True,
+        enable_detailed_descriptions: bool | None = None,
     ) -> None:
         super().__init__(parent)
         self.package_info = package_info
-        self._enable_detailed_descriptions = enable_detailed_descriptions
+        if enable_detailed_descriptions is not None:
+            self._enable_detailed_descriptions = enable_detailed_descriptions
+        elif parent is not None and hasattr(parent, "_enable_detailed_descriptions"):
+            self._enable_detailed_descriptions = bool(parent._enable_detailed_descriptions)
+        else:
+            self._enable_detailed_descriptions = True
 
         title = _("Details - {name}").format(name=package_info.display_name)
         self.setWindowTitle(title)

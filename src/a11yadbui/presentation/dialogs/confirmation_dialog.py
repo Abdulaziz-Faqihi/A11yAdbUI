@@ -25,13 +25,18 @@ class ConfirmationDialog(QDialog):
         is_destructive: bool = True,
         parent: QWidget | None = None,
         *,
-        enable_detailed_descriptions: bool = True,
+        enable_detailed_descriptions: bool | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(title)
         self.setModal(True)
         self.setAccessibleName(title)
-        self._enable_detailed_descriptions = enable_detailed_descriptions
+        if enable_detailed_descriptions is not None:
+            self._enable_detailed_descriptions = enable_detailed_descriptions
+        elif parent is not None and hasattr(parent, "_enable_detailed_descriptions"):
+            self._enable_detailed_descriptions = bool(parent._enable_detailed_descriptions)
+        else:
+            self._enable_detailed_descriptions = True
         self.resize(460, 200)
 
         confirm_text = confirm_button_text if confirm_button_text is not None else _("Confirm")
@@ -88,15 +93,23 @@ class ConfirmationDialog(QDialog):
         title: str,
         message: str,
         confirm_text: str | None = None,
-        enable_detailed_descriptions: bool = True,
+        enable_detailed_descriptions: bool | None = None,
     ) -> bool:
         """Helper to display confirmation dialog and return whether user confirmed."""
+        if enable_detailed_descriptions is None:
+            if parent is not None and hasattr(parent, "_enable_detailed_descriptions"):
+                effective_descriptions = bool(parent._enable_detailed_descriptions)
+            else:
+                effective_descriptions = True
+        else:
+            effective_descriptions = enable_detailed_descriptions
+
         dialog = cls(
             title=title,
             message=message,
             confirm_button_text=confirm_text,
             is_destructive=True,
             parent=parent,
-            enable_detailed_descriptions=enable_detailed_descriptions,
+            enable_detailed_descriptions=effective_descriptions,
         )
         return dialog.exec() == QDialog.DialogCode.Accepted

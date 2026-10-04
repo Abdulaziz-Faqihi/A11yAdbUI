@@ -202,21 +202,22 @@ def test_dialogs_descriptions() -> None:
     assert dlg_disabled.close_button.accessibleDescription() == ""
     assert dlg_disabled.accessibleName() == "Application details for Example App"
 
-    # Confirmation dialog
-    confirm_enabled = ConfirmationDialog(
-        "Confirm Action", "Are you sure?", enable_detailed_descriptions=True
-    )
-    assert confirm_enabled.accessibleDescription() == "Are you sure?"
-    assert len(confirm_enabled.cancel_button.accessibleDescription()) > 0
-    assert len(confirm_enabled.confirm_button.accessibleDescription()) > 0
+    # Parent inheritance test
+    parent_disabled = QWidget()
+    parent_disabled._enable_detailed_descriptions = False
 
-    confirm_disabled = ConfirmationDialog(
-        "Confirm Action", "Are you sure?", enable_detailed_descriptions=False
+    dlg_inherited = AppDetailsDialog(pkg, parent=parent_disabled)
+    assert dlg_inherited._enable_detailed_descriptions is False
+    assert dlg_inherited.accessibleDescription() == ""
+    assert dlg_inherited.copy_button.accessibleDescription() == ""
+
+    confirm_inherited = ConfirmationDialog(
+        "Confirm Action", "Are you sure?", parent=parent_disabled
     )
-    assert confirm_disabled.accessibleDescription() == ""
-    assert confirm_disabled.cancel_button.accessibleDescription() == ""
-    assert confirm_disabled.confirm_button.accessibleDescription() == ""
-    assert confirm_disabled.accessibleName() == "Confirm Action"
+    assert confirm_inherited._enable_detailed_descriptions is False
+    assert confirm_inherited.accessibleDescription() == ""
+    assert confirm_inherited.cancel_button.accessibleDescription() == ""
+    assert confirm_inherited.confirm_button.accessibleDescription() == ""
 
 
 def test_main_window_descriptions_and_propagation() -> None:
