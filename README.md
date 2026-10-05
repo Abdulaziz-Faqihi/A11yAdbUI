@@ -76,13 +76,9 @@ Run the test suite:
 - Windows: `scripts\test.bat`
 - macOS / Linux: `./scripts/test.sh`
 
-Run code formatting and lint checks:
-- Windows: `scripts\lint.bat`
-- macOS / Linux: `./scripts/lint.sh`
-
-Run static type analysis:
-- Windows: `scripts\typecheck.bat`
-- macOS / Linux: `./scripts/typecheck.sh`
+Run code formatting, lint, and static type analysis:
+- Windows: `scripts\check.bat`
+- macOS / Linux: `./scripts/check.sh`
 
 ---
 
@@ -90,7 +86,7 @@ Run static type analysis:
 
 ### Building the Standalone Application
 
-To package A11yAdbUI into a standalone distribution:
+To package A11yAdbUI into a standalone distribution (automatically cleans previous artifacts before building):
 
 **Windows:**
 ```cmd
@@ -109,10 +105,6 @@ dist/A11yAdbUI/
     lib/
     ...
 ```
-
-To clean previous build and distribution artifacts:
-- Windows: `scripts\clean_build.bat`
-- macOS / Linux: `./scripts/clean_build.sh`
 
 ### Running the Packaged Executable
 

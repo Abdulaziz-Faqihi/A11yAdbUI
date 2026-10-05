@@ -68,8 +68,28 @@ if not errorlevel 1 (
 
 :: Clean previous build directories before running cx-Freeze
 echo Cleaning previous build artifacts ...
-call "%~dp0clean_build.bat"
-if errorlevel 1 (
+set "CLEAN_FAILED=0"
+if exist "%REPO_ROOT%\build" (
+    echo Removing build\ ...
+    rmdir /s /q "%REPO_ROOT%\build" >nul 2>&1
+    if exist "%REPO_ROOT%\build" (
+        echo [ERROR] Failed to remove directory: "%REPO_ROOT%\build"
+        echo Files or folders inside build\ are locked by another process.
+        set "CLEAN_FAILED=1"
+    )
+)
+if exist "%REPO_ROOT%\dist" (
+    echo Removing dist\ ...
+    rmdir /s /q "%REPO_ROOT%\dist" >nul 2>&1
+    if exist "%REPO_ROOT%\dist" (
+        echo [ERROR] Failed to remove directory: "%REPO_ROOT%\dist"
+        echo Files inside dist\ like dist\A11yAdbUI\A11yAdbUI.exe or DLLs are locked.
+        echo A previous build of A11yAdbUI may still be running in the background.
+        echo Please terminate A11yAdbUI.exe or close any process using files in dist\ and try again.
+        set "CLEAN_FAILED=1"
+    )
+)
+if "!CLEAN_FAILED!"=="1" (
     echo [ERROR] Pre-build cleanup failed. Cannot proceed with build while output is locked.
     popd
     exit /b 1

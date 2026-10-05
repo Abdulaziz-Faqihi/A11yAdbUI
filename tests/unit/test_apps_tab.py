@@ -21,9 +21,7 @@ def _create_test_apps_tab(
     devices: list[Device] | None = None,
     packages: list[PackageInfo] | None = None,
 ) -> tuple[AppsTab, PackageManager, OperationManager, EventBus]:
-    devs = devices or [
-        Device(serial="device123", state=DeviceState.CONNECTED, model="Pixel 7")
-    ]
+    devs = devices or [Device(serial="device123", state=DeviceState.CONNECTED, model="Pixel 7")]
     client = FakeAdbClient(devices=devs)
     event_bus = EventBus()
     state = ApplicationState(devices=devs, current_device=devs[0])

@@ -77,8 +77,7 @@ echo Environment setup completed successfully!
 echo You can now run:
 echo   scripts\run.bat       - Launch the application
 echo   scripts\test.bat      - Run test suite
-echo   scripts\lint.bat      - Run linter and formatting checks
-echo   scripts\typecheck.bat - Run static type analysis
+echo   scripts\check.bat     - Run linter, format, and static type checks
 echo   scripts\build.bat     - Build standalone package with cx-Freeze
 echo ========================================================
 

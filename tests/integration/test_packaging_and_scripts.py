@@ -1,6 +1,7 @@
 """Integration tests for packaging configuration, build scripts, and entry points."""
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -34,10 +35,8 @@ def test_scripts_exist_and_executable() -> None:
         "setup_env.bat",
         "run.bat",
         "test.bat",
-        "lint.bat",
-        "typecheck.bat",
+        "check.bat",
         "build.bat",
-        "clean_build.bat",
     ]
 
     for script_name in expected_scripts:
@@ -53,7 +52,7 @@ def test_scripts_prefer_local_venv() -> None:
     repo_root = Path(__file__).resolve().parents[2]
     scripts_dir = repo_root / "scripts"
 
-    scripts_to_check = ["run.bat", "build.bat", "test.bat", "lint.bat", "typecheck.bat"]
+    scripts_to_check = ["run.bat", "build.bat", "test.bat", "check.bat"]
     for script_name in scripts_to_check:
         content = (scripts_dir / script_name).read_text(encoding="utf-8")
         local_pos = content.find(r"%REPO_ROOT%\.venv")
@@ -73,10 +72,8 @@ def test_unix_shell_scripts_exist_and_valid() -> None:
         "setup_env.sh",
         "run.sh",
         "test.sh",
-        "lint.sh",
-        "typecheck.sh",
+        "check.sh",
         "build.sh",
-        "clean_build.sh",
     ]
 
     for script_name in expected_scripts:
@@ -95,7 +92,7 @@ def test_unix_shell_scripts_prefer_local_venv() -> None:
     repo_root = Path(__file__).resolve().parents[2]
     scripts_dir = repo_root / "scripts"
 
-    scripts_to_check = ["run.sh", "build.sh", "test.sh", "lint.sh", "typecheck.sh"]
+    scripts_to_check = ["run.sh", "build.sh", "test.sh", "check.sh"]
     for script_name in scripts_to_check:
         content = (scripts_dir / script_name).read_text(encoding="utf-8")
         local_pos = content.find("$REPO_ROOT/.venv")
@@ -221,42 +218,6 @@ def test_frozen_executable_launch() -> None:
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows batch script test")
-def test_clean_build_returns_failure_when_deletion_fails() -> None:
-    """clean_build.bat must detect locked files, print an error, and return non-zero exit code."""
-    repo_root = Path(__file__).resolve().parents[2]
-    dist_dir = repo_root / "dist" / "A11yAdbUI"
-    dist_dir.mkdir(parents=True, exist_ok=True)
-    locked_file = dist_dir / "lock_test.bin"
-
-    # Open file exclusively to simulate an active process locking build artifacts
-    with open(locked_file, "wb") as lock_handle:
-        lock_handle.write(b"locked_payload")
-        lock_handle.flush()
-
-        proc = subprocess.run(
-            ["cmd.exe", "/c", str(repo_root / "scripts" / "clean_build.bat")],
-            cwd=str(repo_root),
-            capture_output=True,
-            text=True,
-        )
-
-        assert proc.returncode != 0, "clean_build.bat must fail when files cannot be removed"
-        combined_output = proc.stdout + proc.stderr
-        assert "[ERROR]" in combined_output
-        assert "[OK] Clean build completed successfully." not in combined_output
-
-    # After lock is released, clean_build must succeed
-    clean_proc = subprocess.run(
-        ["cmd.exe", "/c", str(repo_root / "scripts" / "clean_build.bat")],
-        cwd=str(repo_root),
-        capture_output=True,
-        text=True,
-    )
-    assert clean_proc.returncode == 0
-    assert not dist_dir.exists()
-
-
-@pytest.mark.skipif(sys.platform != "win32", reason="Windows batch script test")
 def test_build_script_propagates_failure_when_output_locked() -> None:
     """build.bat must detect that pre-build cleanup fails and return non-zero exit code."""
     repo_root = Path(__file__).resolve().parents[2]
@@ -279,8 +240,4 @@ def test_build_script_propagates_failure_when_output_locked() -> None:
         assert "[ERROR]" in (proc.stdout + proc.stderr)
 
     # Clean up after test
-    subprocess.run(
-        ["cmd.exe", "/c", str(repo_root / "scripts" / "clean_build.bat")],
-        cwd=str(repo_root),
-        capture_output=True,
-    )
+    shutil.rmtree(dist_dir, ignore_errors=True)

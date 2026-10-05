@@ -204,7 +204,7 @@ def test_dialogs_descriptions() -> None:
 
     # Parent inheritance test
     parent_disabled = QWidget()
-    parent_disabled._enable_detailed_descriptions = False
+    setattr(parent_disabled, "_enable_detailed_descriptions", False)
 
     dlg_inherited = AppDetailsDialog(pkg, parent=parent_disabled)
     assert dlg_inherited._enable_detailed_descriptions is False

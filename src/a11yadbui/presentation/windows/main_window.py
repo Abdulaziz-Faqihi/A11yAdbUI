@@ -27,6 +27,7 @@ from a11yadbui.core.interfaces.adb import AdbClient
 from a11yadbui.core.interfaces.adb_resolver import AdbResolver
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.settings import AppSettings
+from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.tabs.about_tab import AboutTab

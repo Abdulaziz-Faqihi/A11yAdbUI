@@ -54,7 +54,27 @@ fi
 
 # Clean previous build directories before running cx-Freeze
 echo "Cleaning previous build artifacts ..."
-bash "$SCRIPT_DIR/clean_build.sh"
+CLEAN_FAILED=0
+if [ -d "$REPO_ROOT/build" ]; then
+    echo "Removing build/ ..."
+    rm -rf "$REPO_ROOT/build" || CLEAN_FAILED=1
+    if [ -d "$REPO_ROOT/build" ]; then
+        echo "[ERROR] Failed to remove directory: \"$REPO_ROOT/build\""
+        CLEAN_FAILED=1
+    fi
+fi
+if [ -d "$REPO_ROOT/dist" ]; then
+    echo "Removing dist/ ..."
+    rm -rf "$REPO_ROOT/dist" || CLEAN_FAILED=1
+    if [ -d "$REPO_ROOT/dist" ]; then
+        echo "[ERROR] Failed to remove directory: \"$REPO_ROOT/dist\""
+        CLEAN_FAILED=1
+    fi
+fi
+if [ "$CLEAN_FAILED" -ne 0 ]; then
+    echo "[ERROR] Pre-build cleanup failed. Cannot proceed with build while output is locked."
+    exit 1
+fi
 
 echo "========================================================"
 echo "Building A11yAdbUI standalone distribution with cx-Freeze"
