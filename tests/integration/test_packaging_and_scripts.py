@@ -63,6 +63,48 @@ def test_scripts_prefer_local_venv() -> None:
             assert local_pos < user_pos, f"{script_name} must prefer local .venv over user venv"
 
 
+def test_unix_shell_scripts_exist_and_valid() -> None:
+    """Verify that all required Unix shell scripts exist with valid bash contents."""
+    repo_root = Path(__file__).resolve().parents[2]
+    scripts_dir = repo_root / "scripts"
+    assert scripts_dir.is_dir()
+
+    expected_scripts = [
+        "setup_env.sh",
+        "run.sh",
+        "test.sh",
+        "lint.sh",
+        "typecheck.sh",
+        "build.sh",
+        "clean_build.sh",
+    ]
+
+    for script_name in expected_scripts:
+        script_path = scripts_dir / script_name
+        assert script_path.is_file(), f"Missing Unix script: {script_name}"
+        content = script_path.read_text(encoding="utf-8")
+        assert content.startswith("#!/usr/bin/env bash"), (
+            f"{script_name} must start with bash shebang"
+        )
+        assert "REPO_ROOT" in content, f"{script_name} must define REPO_ROOT"
+        assert "\r\n" not in content, f"{script_name} must use Unix LF line endings"
+
+
+def test_unix_shell_scripts_prefer_local_venv() -> None:
+    """Verify that Unix shell scripts inspect the repository-local .venv before any fallback."""
+    repo_root = Path(__file__).resolve().parents[2]
+    scripts_dir = repo_root / "scripts"
+
+    scripts_to_check = ["run.sh", "build.sh", "test.sh", "lint.sh", "typecheck.sh"]
+    for script_name in scripts_to_check:
+        content = (scripts_dir / script_name).read_text(encoding="utf-8")
+        local_pos = content.find("$REPO_ROOT/.venv")
+        user_pos = content.find("$HOME/.venv")
+        assert local_pos != -1, f"{script_name} must check $REPO_ROOT/.venv"
+        if user_pos != -1:
+            assert local_pos < user_pos, f"{script_name} must prefer local .venv over user venv"
+
+
 def test_bootstrap_default_bundled_search_dirs(tmp_path: Path) -> None:
     """Verify that bootstrap DefaultAdbResolver configures bundled candidate search paths."""
     repo = JsonSettingsRepository(file_path=tmp_path / "settings.json")

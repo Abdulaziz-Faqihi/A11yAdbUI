@@ -6,12 +6,17 @@ An accessible graphical user interface for Android Debug Bridge (ADB), designed 
 
 ## Development Setup
 
-### Automated Setup (Windows)
+### Automated Setup
 
-Run the setup batch script from the repository root:
-
+**Windows:**
 ```cmd
 scripts\setup_env.bat
+```
+
+**macOS / Linux:**
+```bash
+chmod +x scripts/*.sh
+./scripts/setup_env.sh
 ```
 
 This script:
@@ -21,26 +26,46 @@ This script:
 
 ### Manual Setup
 
+**Windows:**
 ```cmd
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install --upgrade pip
 .venv\Scripts\python.exe -m pip install -e .[dev]
 ```
 
+**macOS / Linux:**
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -e .[dev]
+```
+
 ---
 
 ## Running the Application
 
-### Via Batch Script
+### Via Script
 
+**Windows:**
 ```cmd
 scripts\run.bat
 ```
 
+**macOS / Linux:**
+```bash
+./scripts/run.sh
+```
+
 ### Via Python Module
 
+**Windows:**
 ```cmd
 .venv\Scripts\python.exe -m a11yadbui
+```
+
+**macOS / Linux:**
+```bash
+.venv/bin/python -m a11yadbui
 ```
 
 ---
@@ -48,19 +73,16 @@ scripts\run.bat
 ## Testing & Quality Assurance
 
 Run the test suite:
-```cmd
-scripts\test.bat
-```
+- Windows: `scripts\test.bat`
+- macOS / Linux: `./scripts/test.sh`
 
 Run code formatting and lint checks:
-```cmd
-scripts\lint.bat
-```
+- Windows: `scripts\lint.bat`
+- macOS / Linux: `./scripts/lint.sh`
 
 Run static type analysis:
-```cmd
-scripts\typecheck.bat
-```
+- Windows: `scripts\typecheck.bat`
+- macOS / Linux: `./scripts/typecheck.sh`
 
 ---
 
@@ -68,31 +90,35 @@ scripts\typecheck.bat
 
 ### Building the Standalone Application
 
-To package A11yAdbUI into a standalone Windows distribution:
+To package A11yAdbUI into a standalone distribution:
 
+**Windows:**
 ```cmd
 scripts\build.bat
 ```
 
+**macOS / Linux:**
+```bash
+./scripts/build.sh
+```
+
 The resulting distribution is built into:
 ```
-dist\A11yAdbUI\
-    A11yAdbUI.exe
-    lib\
+dist/A11yAdbUI/
+    A11yAdbUI (or A11yAdbUI.exe on Windows)
+    lib/
     ...
 ```
 
 To clean previous build and distribution artifacts:
-```cmd
-scripts\clean_build.bat
-```
+- Windows: `scripts\clean_build.bat`
+- macOS / Linux: `./scripts/clean_build.sh`
 
 ### Running the Packaged Executable
 
 Launch directly without activating the virtual environment:
-```cmd
-dist\A11yAdbUI\A11yAdbUI.exe
-```
+- Windows: `dist\A11yAdbUI\A11yAdbUI.exe`
+- macOS / Linux: `dist/A11yAdbUI/A11yAdbUI`
 
 ---
 
