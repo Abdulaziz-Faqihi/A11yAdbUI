@@ -241,3 +241,19 @@ def test_logging_level_combo_populated_and_saved_without_restart(
         saved = manager.get_settings()
         assert saved.logging_level == LoggingLevel.DEBUG
         assert "successfully" in tab.status_label.text().lower()
+
+
+def test_update_settings_controls(tmp_path: Path, qapp: QApplication) -> None:
+    """Verify that update controls exist, populate correctly, and persist state."""
+    initial = AppSettings(check_for_updates_on_startup=False)
+    tab, manager, _ = _create_test_settings_tab(tmp_path, initial_settings=initial)
+
+    assert tab.check_updates_startup_check.isChecked() is False
+    assert tab.check_updates_btn.isEnabled() is True
+
+    # Toggle checkbox to True and save
+    tab.check_updates_startup_check.setChecked(True)
+    tab.save_btn.click()
+
+    saved = manager.get_settings()
+    assert saved.check_for_updates_on_startup is True

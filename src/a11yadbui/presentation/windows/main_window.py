@@ -1,10 +1,11 @@
 import logging
 from collections.abc import Callable
 
-from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QMainWindow, QStatusBar, QTabWidget, QWidget
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
+from PySide6.QtGui import QCloseEvent, QKeySequence, QShortcut
+from PySide6.QtWidgets import QMainWindow, QMessageBox, QStatusBar, QTabWidget, QWidget
 
+from a11yadbui import __version__
 from a11yadbui.application.managers.command_manager import CommandManager
 from a11yadbui.application.managers.device_manager import DeviceManager
 from a11yadbui.application.managers.logcat_manager import LogcatManager
@@ -27,9 +28,13 @@ from a11yadbui.core.interfaces.adb import AdbClient
 from a11yadbui.core.interfaces.adb_resolver import AdbResolver
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.settings import AppSettings
+from a11yadbui.core.models.update_info import UpdateInfo
 from a11yadbui.core.operations.operation_result import OperationResult
+from a11yadbui.infrastructure.updates.update_checker import UpdateChecker
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.dialogs.update_dialog import UpdateDialog
+from a11yadbui.presentation.helpers.doc_viewer import open_documentation
 from a11yadbui.presentation.tabs.about_tab import AboutTab
 from a11yadbui.presentation.tabs.apps_tab import AppsTab
 from a11yadbui.presentation.tabs.devices_tab import DevicesTab
@@ -190,6 +195,24 @@ class MainWindow(QMainWindow):
         self.setStatusBar(self.status_bar)
         self.status_bar.showMessage(_("Ready"))
 
+        self._update_checker: UpdateChecker | None = None
+
+        # Global keyboard shortcuts
+        self.f1_shortcut = QShortcut(QKeySequence(Qt.Key.Key_F1), self)
+        self.f1_shortcut.activated.connect(self._open_user_guide)
+
+        self.f2_shortcut = QShortcut(QKeySequence(Qt.Key.Key_F2), self)
+        self.f2_shortcut.activated.connect(self._open_whats_new)
+
+        self.f3_shortcut = QShortcut(QKeySequence(Qt.Key.Key_F3), self)
+        self.f3_shortcut.activated.connect(lambda: self.check_for_updates(silent=False))
+
+        # Check for updates on startup if enabled in settings
+        if self.settings_manager is not None:
+            saved_settings = self.settings_manager.get_settings()
+            if saved_settings.check_for_updates_on_startup:
+                QTimer.singleShot(2500, lambda: self.check_for_updates(silent=True))
+
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
         self._subscribe_events()
 
@@ -306,6 +329,64 @@ class MainWindow(QMainWindow):
         if isinstance(value, AppSettings):
             self.apply_detailed_descriptions(value.enable_detailed_accessible_descriptions)
             apply_theme(value.theme)
+
+    def _get_current_language(self) -> str:
+        """Resolve current application language code."""
+        if self.settings_manager is not None:
+            return self.settings_manager.get_settings().language or "en"
+        return "en"
+
+    def _open_user_guide(self) -> None:
+        """Open localized User Guide HTML in default web browser (F1)."""
+        logger.info("F1 shortcut pressed: opening User Guide")
+        open_documentation("user_guide", language=self._get_current_language(), parent=self)
+
+    def _open_whats_new(self) -> None:
+        """Open localized What's New HTML in default web browser (F2)."""
+        logger.info("F2 shortcut pressed: opening What's New")
+        open_documentation("whats_new", language=self._get_current_language(), parent=self)
+
+    def check_for_updates(self, silent: bool = False) -> None:
+        """Check for updates asynchronously (F3 / Startup).
+
+        Args:
+            silent: If True, only prompts when an update is available;
+                    stays silent on errors or when already up-to-date.
+        """
+        if self._update_checker is not None and self._update_checker.isRunning():
+            if not silent:
+                self.status_bar.showMessage(_("Update check already in progress..."))
+            return
+
+        if not silent:
+            self.status_bar.showMessage(_("Checking for updates..."))
+
+        self._update_checker = UpdateChecker(
+            current_version=__version__,
+            current_language=self._get_current_language(),
+        )
+
+        def on_update_available(info: UpdateInfo) -> None:
+            msg = _("A new version is available: v{version}").format(version=info.version)
+            self.status_bar.showMessage(msg)
+            dialog = UpdateDialog(info, parent=self)
+            dialog.exec()
+
+        def on_no_update() -> None:
+            msg = _("A11yAdbUI is up to date (version {version}).").format(version=__version__)
+            if not silent:
+                self.status_bar.showMessage(msg)
+                QMessageBox.information(self, _("Check for Updates"), msg)
+
+        def on_error(err: str) -> None:
+            if not silent:
+                self.status_bar.showMessage(err)
+                QMessageBox.warning(self, _("Update Check Failed"), err)
+
+        self._update_checker.update_available.connect(on_update_available)
+        self._update_checker.no_update.connect(on_no_update)
+        self._update_checker.error_occurred.connect(on_error)
+        self._update_checker.start()
 
     def set_shutdown_callback(self, callback: Callable[[], None] | None) -> None:
         """Set or update the shutdown callback invoked on window closure."""

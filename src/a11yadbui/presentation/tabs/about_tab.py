@@ -24,6 +24,7 @@ from a11yadbui.core.interfaces.adb import AdbClient
 from a11yadbui.core.interfaces.adb_resolver import AdbResolver
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.helpers.doc_viewer import open_documentation
 from a11yadbui.presentation.widgets.accessible_text_edit import AccessibleTextEditReadOnly
 
 
@@ -88,6 +89,16 @@ class AboutTab(QWidget):
 
         app_btn_layout = QHBoxLayout()
         app_btn_layout.addStretch()
+        self.user_guide_btn = QPushButton(_("&User Guide (F1)"), self.app_group)
+        self.user_guide_btn.setAccessibleName(_("Open User Guide in browser"))
+        self.user_guide_btn.clicked.connect(self._on_open_user_guide)
+        app_btn_layout.addWidget(self.user_guide_btn)
+
+        self.whats_new_btn = QPushButton(_("&What's New (F2)"), self.app_group)
+        self.whats_new_btn.setAccessibleName(_("Open What's New notes in browser"))
+        self.whats_new_btn.clicked.connect(self._on_open_whats_new)
+        app_btn_layout.addWidget(self.whats_new_btn)
+
         self.copy_app_btn = QPushButton(_("&Copy Application Information"), self.app_group)
         self.copy_app_btn.setAccessibleName(_("Copy Application Information"))
         self.copy_app_btn.clicked.connect(self._on_copy_app_info)
@@ -205,6 +216,19 @@ class AboutTab(QWidget):
         if clipboard is not None:
             clipboard.setText(text)
 
+    def _get_current_language(self) -> str:
+        if self.settings_manager is not None:
+            return self.settings_manager.get_settings().language or "en"
+        return "en"
+
+    def _on_open_user_guide(self) -> None:
+        """Open User Guide in default browser."""
+        open_documentation("user_guide", language=self._get_current_language(), parent=self)
+
+    def _on_open_whats_new(self) -> None:
+        """Open What's New notes in default browser."""
+        open_documentation("whats_new", language=self._get_current_language(), parent=self)
+
     def apply_detailed_descriptions(self, enabled: bool) -> None:
         """Apply or clear detailed accessible descriptions for AboutTab controls."""
         self._enable_detailed_descriptions = enabled
@@ -215,6 +239,12 @@ class AboutTab(QWidget):
             ),
             self.app_info_edit: _(
                 "Read-only text displaying application metadata, license, and repository URL."
+            ),
+            self.user_guide_btn: _(
+                "Open comprehensive user guide in your default web browser. Shortcut: F1."
+            ),
+            self.whats_new_btn: _(
+                "Open What's New release notes in your default web browser. Shortcut: F2."
             ),
             self.copy_app_btn: _(
                 "Copy complete application metadata to clipboard. Keyboard shortcut: Alt+C."

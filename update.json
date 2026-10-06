@@ -1,0 +1,30 @@
+{
+  "stable": {
+    "version": "1.0.0",
+    "release_date": "2026-10-06",
+    "release_notes": {
+      "ar": "🚀 **الإصدار v1.0.0 (الإطلاق الأولي الرسمي - A11yAdbUI)**\n\n- ♿ **إمكانية وصول شاملة (Accessibility First)**: توافق كامل مع قارئات الشاشة (NVDA، JAWS، Windows Narrator)، دعم التنقل بلوحة المفاتيح عبر اختصارات سريعة لكل تبويب، ومنع مصائد التركيز (Focus Traps) في الجداول والنصوص.\n- 📱 **إدارة متقدمة للأجهزة**: اكتشاف فوري ومستمر للأجهزة المتصلة سلكياً ولاسلكياً (Wi-Fi)، اقتران لاسلكي برمز الأمان (Pairing Code)، عرض تفاصيل العتاد والبطارية، وخيارات إعادة التشغيل الآمنة (Recovery, Bootloader, Fastboot).\n- 📦 **إدارة شاملة للتطبيقات**: تثبيت تطبيقات APK مع خيارات متقدمة (Downgrade، إعادة تثبيت، منح الصلاحيات)، استخراج التطبيقات المثبتة (Extract APK)، مسح البيانات والتخزين المؤقت، وإيقاف إجباري للتطبيقات.\n- 📸 **أدوات الشاشة والوسائط**: التقاط لقطات الشاشة ومعاينتها وحفظها بدقة عالية، وتسجيل شاشة الفيديو وسحب ملف MP4 مباشرة إلى الكمبيوتر.\n- 📋 **عارض سجلات Logcat الحية**: دفق مستمر وسريع لسجلات أندرويد عبر عازل دائري، مع فلترة حسب مستوى السجل والبحث وتصدير السجلات.\n- 💻 **سطر أوامر ADB Shell**: وضع الأوامر العادية الآمنة، والوضع الطرفي التفاعلي المتقدم.\n- 🌐 **دعم كامل للغتين**: واجهة ثنائية اللغة (العربية والإنجليزية) بنسبة 100% مع دعم ديناميكي كامل للاتجاه من اليمين لليسار (RTL).\n- 🎨 **المظهر والتخصيص**: دعم النمط عالي التباين (High Contrast)، والوضع الداكن، والفاتح، ونمط النظام.",
+      "en": "🚀 **Version 1.0.0 (Initial Official Release - A11yAdbUI)**\n\n- ♿ **Accessibility First**: First-class support for screen readers (NVDA, JAWS, Windows Narrator), full keyboard navigation with tab mnemonics, and elimination of focus traps in tables and text areas.\n- 📱 **Advanced Device Management**: Real-time discovery of USB and Wi-Fi devices, wireless pairing via pairing code, hardware and battery diagnostics, and safe reboot modes (Normal, Recovery, Bootloader, Fastboot).\n- 📦 **Package Management**: Install APKs with downgrade and grant-permissions flags, extract installed APKs to PC, manage app lifecycle (Force stop, Clear data/cache, Uninstall).\n- 📸 **Screen & Media Tools**: High-resolution screenshots with preview, screen video recording with real-time timer and automatic MP4 pull to PC.\n- 📋 **Live Logcat Stream**: Continuous high-performance log stream via circular buffer, log level filtering, real-time search, and file export.\n- 💻 **ADB Shell & Terminal**: Standard safe command execution mode and advanced interactive terminal.\n- 🌐 **Full Bilingual Support**: 100% translated in Arabic and English with dynamic RTL/LTR layout switching.\n- 🎨 **Theming & Preferences**: High Contrast theme for low-vision users, Light and Dark modes, and system theme synchronization."
+    },
+    "downloads": {
+      "windows": {
+        "installed": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/v1.0.0/A11yAdbUI_Setup.exe",
+        "installed_hash": "sha256:373f328bcaca8cc3b1739952cfd80b11a7dc0b96533393bb391ea3b724e92d01",
+        "portable": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/v1.0.0/A11yAdbUI_Windows_Portable_v1.0.0.zip",
+        "portable_hash": ""
+      },
+      "darwin": {
+        "installed": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/v1.0.0/A11yAdbUI_macOS_Installer_v1.0.0.dmg",
+        "installed_hash": "",
+        "portable": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/v1.0.0/A11yAdbUI_macOS_Portable_v1.0.0.zip",
+        "portable_hash": ""
+      },
+      "linux": {
+        "installed": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/v1.0.0/A11yAdbUI_Linux_Installer_v1.0.0.deb",
+        "installed_hash": "",
+        "portable": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/v1.0.0/A11yAdbUI_Linux_Portable_v1.0.0.tar.gz",
+        "portable_hash": ""
+      }
+    }
+  }
+}

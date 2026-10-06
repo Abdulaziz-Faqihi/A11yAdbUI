@@ -26,13 +26,17 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from a11yadbui import __version__
 from a11yadbui.application.managers.settings_manager import SettingsManager
 from a11yadbui.application.services.language_service import LanguageService
 from a11yadbui.core.enums.settings_enums import AdbProviderType, LoggingLevel, ThemeMode
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.settings import AppSettings
+from a11yadbui.core.models.update_info import UpdateInfo
+from a11yadbui.infrastructure.updates.update_checker import UpdateChecker
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.dialogs.update_dialog import UpdateDialog
 
 
 def restart_application() -> None:
@@ -93,6 +97,7 @@ class SettingsTab(QWidget):
             self._enable_detailed_descriptions = True
 
         self.setAccessibleName(_("Settings Tab"))
+        self._update_checker: UpdateChecker | None = None
 
         self._signal_bridge = SettingsTabSignalBridge()
         self._signal_bridge.adb_test_completed.connect(self._on_adb_test_completed)
@@ -291,6 +296,33 @@ class SettingsTab(QWidget):
 
         layout.addWidget(prefs_group)
 
+        # --- Updates Group ---
+        self.updates_group = QGroupBox(_("Software Updates"), content_widget)
+        self.updates_group.setAccessibleName(_("Software Updates"))
+        updates_layout = QVBoxLayout(self.updates_group)
+        updates_layout.setSpacing(8)
+
+        self.check_updates_startup_check = QCheckBox(
+            _("Check for updates automatically on &startup"), self.updates_group
+        )
+        self.check_updates_startup_check.setChecked(True)
+        updates_layout.addWidget(self.check_updates_startup_check)
+
+        update_btn_layout = QHBoxLayout()
+        self.check_updates_btn = QPushButton(_("Check for Updates &Now (F3)"), self.updates_group)
+        self.check_updates_btn.setAccessibleName(_("Check for Updates Now"))
+        self.check_updates_btn.clicked.connect(self._on_check_updates_clicked)
+        update_btn_layout.addWidget(self.check_updates_btn)
+        update_btn_layout.addStretch()
+        updates_layout.addLayout(update_btn_layout)
+
+        self.updates_status_label = QLabel("", self.updates_group)
+        self.updates_status_label.setAccessibleName(_("Update Status"))
+        self.updates_status_label.setWordWrap(True)
+        updates_layout.addWidget(self.updates_status_label)
+
+        layout.addWidget(self.updates_group)
+
         # --- Action Buttons Row ---
         actions_layout = QHBoxLayout()
         self.save_btn = QPushButton(_("&Save Settings"), content_widget)
@@ -364,6 +396,12 @@ class SettingsTab(QWidget):
             self.save_btn: _("Persist and apply the updated settings."),
             self.reset_btn: _("Restore all settings to their default values."),
             self.status_label: _("Status messages for settings actions."),
+            self.updates_group: _("Configure automatic update checks and check for new releases."),
+            self.check_updates_startup_check: _(
+                "When enabled, the application checks for new releases on startup."
+            ),
+            self.check_updates_btn: _("Check GitHub for newer versions of A11yAdbUI."),
+            self.updates_status_label: _("Displays the status of the update check."),
         }
         apply_accessible_descriptions(descriptions, enabled=enabled)
 
@@ -417,6 +455,7 @@ class SettingsTab(QWidget):
         self.detailed_descriptions_check.setChecked(
             settings.enable_detailed_accessible_descriptions
         )
+        self.check_updates_startup_check.setChecked(settings.check_for_updates_on_startup)
         self.logcat_buffer_spin.setValue(settings.logcat_buffer_size)
 
         # Logging level
@@ -565,6 +604,7 @@ class SettingsTab(QWidget):
         save_folder = self.save_dir_edit.text().strip()
         confirm_destructive = self.confirm_destructive_check.isChecked()
         detailed_descriptions = self.detailed_descriptions_check.isChecked()
+        check_updates_startup = self.check_updates_startup_check.isChecked()
         buffer_size = self.logcat_buffer_spin.value()
 
         log_data = self.logging_level_combo.currentData()
@@ -584,6 +624,7 @@ class SettingsTab(QWidget):
             recording_save_directory=recording_folder,
             confirm_destructive_actions=confirm_destructive,
             enable_detailed_accessible_descriptions=detailed_descriptions,
+            check_for_updates_on_startup=check_updates_startup,
             logcat_buffer_capacity=buffer_size,
             logging_level=logging_level,
         )
@@ -650,3 +691,38 @@ class SettingsTab(QWidget):
             full_text = message
         self.status_label.setText(full_text)
         self.status_label.setAccessibleName(full_text)
+
+    def _on_check_updates_clicked(self) -> None:
+        """Trigger an asynchronous check for updates from the Settings tab."""
+        self.check_updates_btn.setEnabled(False)
+        self.updates_status_label.setText(_("Checking for updates..."))
+        lang_data = self.language_combo.currentData()
+        lang = str(lang_data) if lang_data else "en"
+
+        self._update_checker = UpdateChecker(
+            current_version=__version__,
+            current_language=lang,
+        )
+        self._update_checker.update_available.connect(self._on_update_available)
+        self._update_checker.no_update.connect(self._on_no_update_found)
+        self._update_checker.error_occurred.connect(self._on_update_check_error)
+        self._update_checker.finished.connect(lambda: self.check_updates_btn.setEnabled(True))
+        self._update_checker.start()
+
+    def _on_update_available(self, info: UpdateInfo) -> None:
+        """Handle available update by displaying status and launching UpdateDialog."""
+        msg = _("A new version is available: v{version}").format(version=info.version)
+        self.updates_status_label.setText(msg)
+        dialog = UpdateDialog(info, parent=self)
+        dialog.exec()
+
+    def _on_no_update_found(self) -> None:
+        """Handle scenario when application is already up to date."""
+        msg = _("A11yAdbUI is up to date (version {version}).").format(version=__version__)
+        self.updates_status_label.setText(msg)
+        QMessageBox.information(self, _("Check for Updates"), msg)
+
+    def _on_update_check_error(self, error: str) -> None:
+        """Handle update check failure."""
+        self.updates_status_label.setText(error)
+        QMessageBox.warning(self, _("Update Check Failed"), error)

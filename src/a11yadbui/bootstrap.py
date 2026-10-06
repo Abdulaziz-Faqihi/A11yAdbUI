@@ -202,6 +202,7 @@ def create_app(
             ),
             logcat_buffer_capacity=current_settings.logcat_buffer_capacity,
             logging_level=current_settings.logging_level,
+            check_for_updates_on_startup=current_settings.check_for_updates_on_startup,
         )
         settings_manager.save_settings(reconciled)
 
