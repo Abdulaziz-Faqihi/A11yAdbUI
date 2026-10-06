@@ -1,9 +1,6 @@
 name: A11yAdbUI Build and Release Pipeline
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       tag_name:
