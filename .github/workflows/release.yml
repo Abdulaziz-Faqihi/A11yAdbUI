@@ -113,33 +113,28 @@ jobs:
           cp -r dist/A11yAdbUI/* deb_package/opt/A11yAdbUI/
           chmod +x deb_package/opt/A11yAdbUI/A11yAdbUI
           
-          cat <<'EOF' > deb_package/usr/bin/a11yadbui
-#!/bin/bash
-/opt/A11yAdbUI/A11yAdbUI "$@"
-EOF
+          printf '%s\n' '#!/bin/bash' '/opt/A11yAdbUI/A11yAdbUI "$@"' > deb_package/usr/bin/a11yadbui
           chmod +x deb_package/usr/bin/a11yadbui
-          
-          cat <<'EOF' > deb_package/usr/share/applications/a11yadbui.desktop
-[Desktop Entry]
-Name=A11yAdbUI
-Comment=Accessible GUI for Android Debug Bridge
-Exec=/opt/A11yAdbUI/A11yAdbUI
-Terminal=false
-Type=Application
-Categories=Development;Utility;
-EOF
-          
-          cat <<EOF > deb_package/DEBIAN/control
-Package: a11yadbui
-Version: ${{ env.APP_VERSION }}
-Section: utils
-Priority: optional
-Architecture: amd64
-Maintainer: tecwindow & A11yAdbUI Contributors
-Description: A11yAdbUI - Accessible GUI for Android Debug Bridge (ADB)
 
-EOF
-          
+          printf '%s\n' \
+            '[Desktop Entry]' \
+            'Name=A11yAdbUI' \
+            'Comment=Accessible GUI for Android Debug Bridge' \
+            'Exec=/opt/A11yAdbUI/A11yAdbUI' \
+            'Terminal=false' \
+            'Type=Application' \
+            'Categories=Development;Utility;' > deb_package/usr/share/applications/a11yadbui.desktop
+
+          printf '%s\n' \
+            'Package: a11yadbui' \
+            "Version: ${{ env.APP_VERSION }}" \
+            'Section: utils' \
+            'Priority: optional' \
+            'Architecture: amd64' \
+            'Maintainer: tecwindow & A11yAdbUI Contributors' \
+            'Description: A11yAdbUI - Accessible GUI for Android Debug Bridge (ADB)' \
+            '' > deb_package/DEBIAN/control
+
           dpkg-deb --build deb_package A11yAdbUI_Linux_Installer_v${{ env.APP_VERSION }}.deb
 
       - name: Create Linux Portable (TAR.GZ)
