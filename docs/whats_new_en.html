@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What&#x27;s New — A11yAdbUI — A11yAdbUI</title>
+  <style>
+    :root {
+      --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Cairo", Tahoma, sans-serif;
+      --bg-color: #fcfcfd;
+      --text-color: #1a1e24;
+      --card-bg: #ffffff;
+      --border-color: #d0d7de;
+      --primary-color: #0969da;
+      --primary-hover: #0550ae;
+      --code-bg: #f6f8fa;
+      --code-border: #e1e4e8;
+      --table-stripe: #f6f8fa;
+      --blockquote-border: #0969da;
+      --blockquote-bg: #f0f7ff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-color: #0d1117;
+        --text-color: #e6edf3;
+        --card-bg: #161b22;
+        --border-color: #30363d;
+        --primary-color: #2f81f7;
+        --primary-hover: #58a6ff;
+        --code-bg: #1f242c;
+        --code-border: #30363d;
+        --table-stripe: #161b22;
+        --blockquote-border: #388bfd;
+        --blockquote-bg: #0d1d30;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: var(--font-family);
+      line-height: 1.68;
+      color: var(--text-color);
+      background-color: var(--bg-color);
+      margin: 0;
+      padding: 0;
+    }
+    main {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 32px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    h1, h2, h3, h4, h5, h6 {
+      color: var(--text-color);
+      line-height: 1.3;
+      margin-top: 1.4em;
+      margin-bottom: 0.6em;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: 2em;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.3em;
+      margin-top: 0;
+    }
+    h2 {
+      font-size: 1.5em;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.3em;
+    }
+    h3 { font-size: 1.25em; }
+    p {
+      margin: 0.8em 0;
+    }
+    a {
+      color: var(--primary-color);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    a:hover, a:focus {
+      color: var(--primary-hover);
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+    }
+    code {
+      font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-size: 0.9em;
+      background-color: var(--code-bg);
+      padding: 0.2em 0.4em;
+      border-radius: 4px;
+      border: 1px solid var(--code-border);
+    }
+    pre {
+      background-color: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 6px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-size: 0.9em;
+      line-height: 1.45;
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      font-size: 0.95em;
+    }
+    th, td {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      text-align: left;
+    }
+    th {
+      background-color: var(--table-stripe);
+      font-weight: 600;
+    }
+    tr:nth-child(even) {
+      background-color: var(--table-stripe);
+    }
+    ul, ol {
+      padding-left: 24px;
+      margin: 0.8em 0;
+    }
+    li {
+      margin: 0.4em 0;
+    }
+    blockquote {
+      margin: 1em 0;
+      padding: 12px 18px;
+      background-color: var(--blockquote-bg);
+      border-left: 4px solid var(--blockquote-border);
+      border-radius: 4px;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      margin: 12px 0;
+      display: block;
+    }
+    hr {
+      border: 0;
+      height: 1px;
+      background: var(--border-color);
+      margin: 2em 0;
+    }
+    .back-nav {
+      margin-bottom: 20px;
+      font-size: 0.9em;
+    }
+    @media (max-width: 768px) {
+      main {
+        margin: 0;
+        border-radius: 0;
+        border: none;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="what-s-new-a11yadbui">What's New — A11yAdbUI</h1>
+<h2 id="version-v1-0-0-official-initial-release-october-6-2026">Version v1.0.0 (Official Initial Release) — October 6, 2026</h2>
+<p>We are thrilled to announce the official release of <strong>A11yAdbUI</strong>; an accessible, modern, open-source graphical user interface for the Android Debug Bridge (ADB).</p>
+<hr>
+<h3 id="key-highlights-features-in-this-release">🌟 Key Highlights & Features in This Release:</h3>
+<h4 id="1-accessibility-first">♿ 1. Accessibility First</h4>
+<ul>
+<li><strong>Full Screen Reader Compatibility</strong>: Engineered for NVDA, JAWS, and Windows Narrator with explicit accessible names and descriptive text.</li>
+<li><strong>No Focus Traps</strong>: Custom-built table and text edit controls prevent keyboard traps and allow standard <code>Tab</code> / <code>Shift+Tab</code> traversal.</li>
+<li><strong>Complete Keyboard Navigation</strong>: Rapid access to all application tabs (<code>Alt+D</code>, <code>Alt+A</code>, <code>Alt+S</code>, <code>Alt+L</code>, <code>Alt+C</code>, <code>Alt+E</code>, <code>Alt+B</code>).</li>
+<li><strong>New Global Function Keys</strong>:</li>
+<li><code>F1</code>: Open the comprehensive HTML User Guide.</li>
+<li><code>F2</code>: Display What's New notes.</li>
+<li><code>F3</code>: Trigger an instant check for updates.</li>
+<li><strong>High Contrast Theme</strong>: Specially tuned high-contrast palette for low-vision users, alongside Dark, Light, and System modes.</li>
+</ul>
+<h4 id="2-advanced-device-management">📱 2. Advanced Device Management</h4>
+<ul>
+<li><strong>Real-Time Discovery</strong>: Continuous, instant detection of USB and network-connected devices.</li>
+<li><strong>Wireless Connection & Pairing</strong>: Connect over Wi-Fi and pair via pairing codes for Android 11+ devices.</li>
+<li><strong>Hardware Diagnostics</strong>: View battery level, charge status, Android version, SDK level, and hardware details.</li>
+<li><strong>Safe Reboot Control</strong>: Reboot to Normal, Recovery, Bootloader, and Fastboot modes.</li>
+</ul>
+<h4 id="3-application-lifecycle-management">📦 3. Application Lifecycle Management</h4>
+<ul>
+<li><strong>Install APKs</strong>: Drag-and-drop file support with options for version downgrade, reinstall, and automatic permission granting.</li>
+<li><strong>Extract APKs</strong>: Pull any installed application package directly to your computer with a single click.</li>
+<li><strong>App Control</strong>: Launch activities, force stop processes, clear data and cache, and uninstall with optional data preservation.</li>
+<li><strong>Package Details</strong>: Inspect permissions, installation times, and APK file paths.</li>
+</ul>
+<h4 id="4-real-time-logcat-stream">📋 4. Real-Time Logcat Stream</h4>
+<ul>
+<li>High-performance circular buffer prevents UI stutter even during heavy log bursts.</li>
+<li>Instant search and filtering by level (Verbose, Debug, Info, Warn, Error, Fatal).</li>
+<li>Auto-scroll toggle, pause/resume streaming, and file export.</li>
+</ul>
+<h4 id="5-adb-shell-terminal">💻 5. ADB Shell & Terminal</h4>
+<ul>
+<li><strong>Standard Command Mode</strong>: Tokenized and safe argument execution with history navigation.</li>
+<li><strong>Advanced Terminal Mode</strong>: Interactive shell execution for power users.</li>
+</ul>
+<h4 id="6-screen-capture-recording">📸 6. Screen Capture & Recording</h4>
+<ul>
+<li>Full native resolution screenshot capture with preview and auto-save.</li>
+<li>Video screen recording with an active timer and automated MP4 extraction.</li>
+</ul>
+<h4 id="7-integrated-in-app-updates">🔄 7. Integrated In-App Updates</h4>
+<ul>
+<li>Automatic once-per-startup update check (customizable in Settings).</li>
+<li>Interactive update dialog with localized release notes, SHA-256 verification, and automated background installation.</li>
+</ul>
+<hr>
+<h3 id="roadmap-future-enhancements">🚀 Roadmap & Future Enhancements:</h3>
+<ul>
+<li><strong>Screen Mirroring</strong>: Real-time display streaming and computer-based input control via Scrcpy.</li>
+<li><strong>A11yAdbUI Companion Bridge</strong>: Extraction of localized application labels and high-resolution icons.</li>
+<li><strong>Extended Fastboot Tooling</strong>: Additional firmware flashing and partition management tools.</li>
+</ul>
+  </main>
+</body>
+</html>

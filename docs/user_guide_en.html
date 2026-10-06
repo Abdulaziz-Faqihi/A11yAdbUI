@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comprehensive User Guide — A11yAdbUI (Version 1.0.0) — A11yAdbUI</title>
+  <style>
+    :root {
+      --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Cairo", Tahoma, sans-serif;
+      --bg-color: #fcfcfd;
+      --text-color: #1a1e24;
+      --card-bg: #ffffff;
+      --border-color: #d0d7de;
+      --primary-color: #0969da;
+      --primary-hover: #0550ae;
+      --code-bg: #f6f8fa;
+      --code-border: #e1e4e8;
+      --table-stripe: #f6f8fa;
+      --blockquote-border: #0969da;
+      --blockquote-bg: #f0f7ff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-color: #0d1117;
+        --text-color: #e6edf3;
+        --card-bg: #161b22;
+        --border-color: #30363d;
+        --primary-color: #2f81f7;
+        --primary-hover: #58a6ff;
+        --code-bg: #1f242c;
+        --code-border: #30363d;
+        --table-stripe: #161b22;
+        --blockquote-border: #388bfd;
+        --blockquote-bg: #0d1d30;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: var(--font-family);
+      line-height: 1.68;
+      color: var(--text-color);
+      background-color: var(--bg-color);
+      margin: 0;
+      padding: 0;
+    }
+    main {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 32px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    h1, h2, h3, h4, h5, h6 {
+      color: var(--text-color);
+      line-height: 1.3;
+      margin-top: 1.4em;
+      margin-bottom: 0.6em;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: 2em;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.3em;
+      margin-top: 0;
+    }
+    h2 {
+      font-size: 1.5em;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.3em;
+    }
+    h3 { font-size: 1.25em; }
+    p {
+      margin: 0.8em 0;
+    }
+    a {
+      color: var(--primary-color);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    a:hover, a:focus {
+      color: var(--primary-hover);
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+    }
+    code {
+      font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-size: 0.9em;
+      background-color: var(--code-bg);
+      padding: 0.2em 0.4em;
+      border-radius: 4px;
+      border: 1px solid var(--code-border);
+    }
+    pre {
+      background-color: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 6px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-size: 0.9em;
+      line-height: 1.45;
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      font-size: 0.95em;
+    }
+    th, td {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      text-align: left;
+    }
+    th {
+      background-color: var(--table-stripe);
+      font-weight: 600;
+    }
+    tr:nth-child(even) {
+      background-color: var(--table-stripe);
+    }
+    ul, ol {
+      padding-left: 24px;
+      margin: 0.8em 0;
+    }
+    li {
+      margin: 0.4em 0;
+    }
+    blockquote {
+      margin: 1em 0;
+      padding: 12px 18px;
+      background-color: var(--blockquote-bg);
+      border-left: 4px solid var(--blockquote-border);
+      border-radius: 4px;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      margin: 12px 0;
+      display: block;
+    }
+    hr {
+      border: 0;
+      height: 1px;
+      background: var(--border-color);
+      margin: 2em 0;
+    }
+    .back-nav {
+      margin-bottom: 20px;
+      font-size: 0.9em;
+    }
+    @media (max-width: 768px) {
+      main {
+        margin: 0;
+        border-radius: 0;
+        border: none;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="comprehensive-user-guide-a11yadbui-version-1-0-0">Comprehensive User Guide — A11yAdbUI (Version 1.0.0)</h1>
+<p>Welcome to <strong>A11yAdbUI</strong>, an accessible, full-featured graphical user interface for Android Debug Bridge (ADB). Built for Windows, Linux, and macOS, A11yAdbUI is designed with desktop accessibility (NVDA, JAWS, Windows Narrator) and keyboard navigation as first-class citizens, providing an intuitive interface for beginners and powerful tools for advanced developers.</p>
+<hr>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol>
+<li><a href="#1-requirements--installation">Requirements &amp; Installation</a></li>
+<li><a href="#2-interface-overview--keyboard-shortcuts">Interface Overview &amp; Keyboard Shortcuts</a></li>
+<li><a href="#3-devices-tab">Devices Tab</a></li>
+<li><a href="#4-apps-tab">Apps Tab</a></li>
+<li><a href="#5-shell--terminal-tab">Shell &amp; Terminal Tab</a></li>
+<li><a href="#6-logcat-tab">Logcat Tab</a></li>
+<li><a href="#7-screen--media-tab">Screen &amp; Media Tab</a></li>
+<li><a href="#8-settings-tab">Settings Tab</a></li>
+<li><a href="#9-about-tab">About Tab</a></li>
+<li><a href="#10-frequently-asked-questions--troubleshooting">Frequently Asked Questions &amp; Troubleshooting</a></li>
+</ol>
+<hr>
+<h2 id="1-requirements-installation">1. Requirements & Installation</h2>
+<h3 id="system-requirements">System Requirements</h3>
+<ul>
+<li><strong>Operating System</strong>: Windows 10 or 11 (64-bit) [with support for Linux and macOS].</li>
+<li><strong>Android Device</strong>: USB Debugging enabled under Developer Options.</li>
+<li><strong>ADB Executable</strong>:</li>
+<li>Automatically detected if installed in system <code>PATH</code>.</li>
+<li>Or place the Android SDK <code>platform-tools</code> folder alongside the application executable.</li>
+<li>Or configure a custom path in the Settings tab.</li>
+</ul>
+<h3 id="installation-options">Installation Options</h3>
+<ol>
+<li><strong>Windows Installer</strong>:</li>
+</ol>
+<ul>
+<li>Download and run <code>A11yAdbUI_Setup.exe</code>.</li>
+<li>Follow the bilingual setup wizard to create desktop and Start Menu shortcuts.</li>
+</ul>
+<ol>
+<li><strong>Portable Distribution</strong>:</li>
+</ol>
+<ul>
+<li>Extract <code>A11yAdbUI<em>Windows</em>Portable_v1.0.0.zip</code>.</li>
+<li>Run <code>A11yAdbUI.exe</code> directly without installation or administrator privileges.</li>
+</ul>
+<hr>
+<h2 id="2-interface-overview-keyboard-shortcuts">2. Interface Overview & Keyboard Shortcuts</h2>
+<p>A11yAdbUI prevents keyboard focus traps in tables and text areas, ensuring smooth navigation for keyboard and screen reader users.</p>
+<table>
+<thead><tr>
+<th>Shortcut</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Alt + D</code></td>
+<td>Switch directly to <strong>Devices</strong> tab</td>
+</tr>
+<tr>
+<td><code>Alt + A</code></td>
+<td>Switch directly to <strong>Apps</strong> tab</td>
+</tr>
+<tr>
+<td><code>Alt + S</code></td>
+<td>Switch directly to <strong>Shell</strong> tab</td>
+</tr>
+<tr>
+<td><code>Alt + L</code></td>
+<td>Switch directly to <strong>Logcat</strong> tab</td>
+</tr>
+<tr>
+<td><code>Alt + C</code></td>
+<td>Switch directly to <strong>Screen</strong> tab</td>
+</tr>
+<tr>
+<td><code>Alt + E</code></td>
+<td>Switch directly to <strong>Settings</strong> tab</td>
+</tr>
+<tr>
+<td><code>Alt + B</code></td>
+<td>Switch directly to <strong>About</strong> tab</td>
+</tr>
+<tr>
+<td><code>Ctrl + Tab</code></td>
+<td>Navigate to next tab</td>
+</tr>
+<tr>
+<td><code>Ctrl + Shift + Tab</code></td>
+<td>Navigate to previous tab</td>
+</tr>
+<tr>
+<td><code>Shift + F10</code> or <code>Apps Key</code></td>
+<td>Open context menu on selected item in tables</td>
+</tr>
+tbody>
+</table>
+<hr>
+<h2 id="3-devices-tab">3. Devices Tab</h2>
+<p><img src="screenshots/01<em>devices</em>tab.png" alt="Devices Tab" loading="lazy"></p>
+<p>Manage connected Android devices and monitor connection status in real-time.</p>
+<h3 id="key-features">Key Features:</h3>
+<ol>
+<li><strong>Device List Table</strong>:</li>
+</ol>
+<ul>
+<li>Displays USB, emulator, and network-connected devices.</li>
+<li>Shows serial number, connection state (Connected, Unauthorized, Offline), device model, and manufacturer.</li>
+</ul>
+<ol>
+<li><strong>Wireless Connection</strong>:</li>
+</ol>
+<ul>
+<li>Connect to devices over Wi-Fi using IP address and Port.</li>
+<li>Full support for Android 11+ Wireless Pairing with 6-digit pairing code.</li>
+</ul>
+<ol>
+<li><strong>Hardware Diagnostics</strong>:</li>
+</ol>
+<ul>
+<li>Real-time battery status and charge percentage.</li>
+<li>Android release version and SDK API level.</li>
+</ul>
+<ol>
+<li><strong>Device Reboot Modes</strong>:</li>
+</ol>
+<ul>
+<li>Safe reboot options: Normal Reboot, Recovery, Bootloader, and Fastboot.</li>
+</ul>
+<hr>
+<h2 id="4-apps-tab">4. Apps Tab</h2>
+<p><img src="screenshots/02<em>apps</em>tab.png" alt="Apps Tab" loading="lazy"></p>
+<p>Complete package management without typing manual <code>adb shell pm</code> commands.</p>
+<h3 id="key-features">Key Features:</h3>
+<ol>
+<li><strong>Install APK</strong>:</li>
+</ol>
+<ul>
+<li>Interactive file browser with support for drag-and-drop.</li>
+<li>Advanced flags: Allow version downgrade, reinstall existing app, and grant all runtime permissions automatically.</li>
+</ul>
+<ol>
+<li><strong>Search & Filter</strong>:</li>
+</ol>
+<ul>
+<li>Instant search bar filtering by package name or label.</li>
+<li>Filter dropdown: All applications, User-installed applications, or System applications.</li>
+</ul>
+<ol>
+<li><strong>Application Lifecycle Controls</strong>:</li>
+</ol>
+<ul>
+<li><strong>Launch</strong>: Start the main activity.</li>
+<li><strong>Force Stop</strong>: Terminate running app processes.</li>
+<li><strong>Clear Data & Cache</strong>: Reset app storage.</li>
+<li><strong>Extract APK</strong>: Pull the <code>.apk</code> package file from device to local PC.</li>
+<li><strong>Uninstall</strong>: Clean removal with optional data retention.</li>
+<li><strong>Details Dialog</strong>: Inspect package version, permissions, install dates, and APK paths.</li>
+</ul>
+<hr>
+<h2 id="5-shell-terminal-tab">5. Shell & Terminal Tab</h2>
+<p><img src="screenshots/03<em>shell</em>tab.png" alt="Shell Tab" loading="lazy"></p>
+<p>Execute ADB commands in a safe, accessible environment.</p>
+<h3 id="key-features">Key Features:</h3>
+<ol>
+<li><strong>Standard Command Mode</strong>:</li>
+</ol>
+<ul>
+<li>Tokenizes and safely parses arguments to prevent accidental command errors.</li>
+<li>Navigable command history (Up / Down arrows).</li>
+</ul>
+<ol>
+<li><strong>Advanced Interactive Terminal</strong>:</li>
+</ol>
+<ul>
+<li>Provides unrestricted shell access for power users.</li>
+</ul>
+<ol>
+<li><strong>Accessibility Utilities</strong>:</li>
+</ol>
+<ul>
+<li>Single-click output copying, clear console, and screen reader announcements for command outcomes.</li>
+</ul>
+<hr>
+<h2 id="6-logcat-tab">6. Logcat Tab</h2>
+<p><img src="screenshots/04<em>logcat</em>tab.png" alt="Logcat Tab" loading="lazy"></p>
+<p>Stream real-time Android system logs with high performance.</p>
+<h3 id="key-features">Key Features:</h3>
+<ol>
+<li><strong>High-Performance Streaming</strong>:</li>
+</ol>
+<ul>
+<li>Uses a configurable circular buffer to prevent UI stutter even when thousands of log lines arrive per second.</li>
+</ul>
+<ol>
+<li><strong>Filtering & Search</strong>:</li>
+</ol>
+<ul>
+<li>Filter by log level: Verbose, Debug, Info, Warn, Error, Fatal.</li>
+<li>Instant search and tag filter bar.</li>
+</ul>
+<ol>
+<li><strong>Stream Management</strong>:</li>
+</ol>
+<ul>
+<li>Pause and resume live stream.</li>
+<li>Toggle auto-scroll.</li>
+<li>Export and save logcat output to a text file.</li>
+</ul>
+<hr>
+<h2 id="7-screen-media-tab">7. Screen & Media Tab</h2>
+<p><img src="screenshots/05<em>screen</em>tab.png" alt="Screen Tab" loading="lazy"></p>
+<p>High-resolution screen capture and video recording.</p>
+<h3 id="key-features">Key Features:</h3>
+<ol>
+<li><strong>Screenshot Capture</strong>:</li>
+</ol>
+<ul>
+<li>Capture device screen instantly in full native resolution.</li>
+<li>Built-in preview widget.</li>
+<li>Automatic save to default directory with copy and save-as options.</li>
+</ul>
+<ol>
+<li><strong>Screen Video Recording</strong>:</li>
+</ol>
+<ul>
+<li>Start and stop recording with elapsed time counter.</li>
+<li>Automatically downloads the <code>.mp4</code> video file to local storage when stopped.</li>
+</ul>
+<hr>
+<h2 id="8-settings-tab">8. Settings Tab</h2>
+<p><img src="screenshots/06<em>settings</em>tab.png" alt="Settings Tab" loading="lazy"></p>
+<p>Customize preferences and ADB resolution strategies.</p>
+<h3 id="key-features">Key Features:</h3>
+<ol>
+<li><strong>ADB Provider Configuration</strong>:</li>
+</ol>
+<ul>
+<li><strong>Bundled / System PATH</strong>: Automatically detects local or system ADB binary.</li>
+<li><strong>Custom ADB Path</strong>: Specify an explicit <code>adb.exe</code> path with a test connection validator.</li>
+</ul>
+<ol>
+<li><strong>Language & Layout</strong>:</li>
+</ol>
+<ul>
+<li>Seamlessly switch between <strong>English</strong> and <strong>Arabic</strong> with instant RTL/LTR interface adaptation.</li>
+</ul>
+<ol>
+<li><strong>Theming</strong>:</li>
+</ol>
+<ul>
+<li>High Contrast theme for low-vision users, Light mode, Dark mode, and System default.</li>
+</ul>
+<ol>
+<li><strong>Safety & Accessibility</strong>:</li>
+</ol>
+<ul>
+<li>Confirmation prompts before destructive actions.</li>
+<li>Detailed accessible description toggle.</li>
+</ul>
+<hr>
+<h2 id="9-about-tab">9. About Tab</h2>
+<p><img src="screenshots/07<em>about</em>tab.png" alt="About Tab" loading="lazy"></p>
+<p>Displays current version (1.0.0), GNU GPLv3 license terms, developer metadata, diagnostic environment info, and official GitHub repository links.</p>
+<hr>
+<h2 id="10-frequently-asked-questions-troubleshooting">10. Frequently Asked Questions & Troubleshooting</h2>
+<h3 id="q1-the-device-is-not-detected-when-plugged-in-via-usb">Q1: The device is not detected when plugged in via USB?</h3>
+<ul>
+<li>Ensure <strong>USB Debugging</strong> is enabled in device Developer Options.</li>
+<li>Check the phone screen and tap "Always allow from this computer".</li>
+<li>Verify that Windows OEM USB drivers are installed.</li>
+</ul>
+<h3 id="q2-how-do-i-connect-to-my-phone-over-wi-fi">Q2: How do I connect to my phone over Wi-Fi?</h3>
+<ol>
+<li>On Android 11+, go to Developer Options > Wireless Debugging.</li>
+<li>Tap "Pair device with pairing code", then enter the IP, port, and 6-digit code in the A11yAdbUI pairing dialog.</li>
+<li>Once paired, enter the connection IP/Port and click <strong>Connect Wirelessly</strong>.</li>
+</ol>
+<h3 id="q3-does-a11yadbui-require-administrator-privileges">Q3: Does A11yAdbUI require Administrator privileges?</h3>
+<ul>
+<li>No. Both the installer and portable version run under standard user privileges. All configuration is stored safely in <code>%APPDATA%\tecwindow\a11yAdbUI</code>.</li>
+</ul>
+  </main>
+</body>
+</html>

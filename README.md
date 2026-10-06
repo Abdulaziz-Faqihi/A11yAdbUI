@@ -2,6 +2,29 @@
 
 An accessible graphical user interface for Android Debug Bridge (ADB), designed with Windows desktop accessibility (NVDA, JAWS, Narrator) and keyboard navigation as first-class requirements.
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-green.svg)](https://github.com/MesterPerfect/A11yAdbUI/releases)
+
+---
+
+## Documentation & User Guides / التوثيق ودليل الاستخدام
+
+- 📖 **[دليل المستخدم الشامل باللغة العربية (Arabic User Guide)](docs/user_guide_ar.md)**
+- 📖 **[Comprehensive User Guide in English](docs/user_guide_en.md)**
+
+---
+
+## Screenshots
+
+| Devices Tab (الأجهزة) | Apps Tab (التطبيقات) |
+| :---: | :---: |
+| ![Devices Tab](docs/screenshots/01_devices_tab.png) | ![Apps Tab](docs/screenshots/02_apps_tab.png) |
+
+| Logcat Tab (سجلات النظام) | Shell Tab (الطرفية وسطر الأوامر) |
+| :---: | :---: |
+| ![Logcat Tab](docs/screenshots/04_logcat_tab.png) | ![Shell Tab](docs/screenshots/03_shell_tab.png) |
+
 ---
 
 ## Development Setup

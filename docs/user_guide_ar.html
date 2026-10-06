@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دليل المستخدم الشامل — A11yAdbUI (الإصدار 1.0.0) — A11yAdbUI</title>
+  <style>
+    :root {
+      --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Cairo", Tahoma, sans-serif;
+      --bg-color: #fcfcfd;
+      --text-color: #1a1e24;
+      --card-bg: #ffffff;
+      --border-color: #d0d7de;
+      --primary-color: #0969da;
+      --primary-hover: #0550ae;
+      --code-bg: #f6f8fa;
+      --code-border: #e1e4e8;
+      --table-stripe: #f6f8fa;
+      --blockquote-border: #0969da;
+      --blockquote-bg: #f0f7ff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-color: #0d1117;
+        --text-color: #e6edf3;
+        --card-bg: #161b22;
+        --border-color: #30363d;
+        --primary-color: #2f81f7;
+        --primary-hover: #58a6ff;
+        --code-bg: #1f242c;
+        --code-border: #30363d;
+        --table-stripe: #161b22;
+        --blockquote-border: #388bfd;
+        --blockquote-bg: #0d1d30;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: var(--font-family);
+      line-height: 1.68;
+      color: var(--text-color);
+      background-color: var(--bg-color);
+      margin: 0;
+      padding: 0;
+    }
+    main {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 32px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    h1, h2, h3, h4, h5, h6 {
+      color: var(--text-color);
+      line-height: 1.3;
+      margin-top: 1.4em;
+      margin-bottom: 0.6em;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: 2em;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.3em;
+      margin-top: 0;
+    }
+    h2 {
+      font-size: 1.5em;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.3em;
+    }
+    h3 { font-size: 1.25em; }
+    p {
+      margin: 0.8em 0;
+    }
+    a {
+      color: var(--primary-color);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    a:hover, a:focus {
+      color: var(--primary-hover);
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+    }
+    code {
+      font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-size: 0.9em;
+      background-color: var(--code-bg);
+      padding: 0.2em 0.4em;
+      border-radius: 4px;
+      border: 1px solid var(--code-border);
+    }
+    pre {
+      background-color: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 6px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      font-size: 0.9em;
+      line-height: 1.45;
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2em 0;
+      font-size: 0.95em;
+    }
+    th, td {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      text-align: right;
+    }
+    th {
+      background-color: var(--table-stripe);
+      font-weight: 600;
+    }
+    tr:nth-child(even) {
+      background-color: var(--table-stripe);
+    }
+    ul, ol {
+      padding-right: 24px;
+      margin: 0.8em 0;
+    }
+    li {
+      margin: 0.4em 0;
+    }
+    blockquote {
+      margin: 1em 0;
+      padding: 12px 18px;
+      background-color: var(--blockquote-bg);
+      border-right: 4px solid var(--blockquote-border);
+      border-radius: 4px;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      margin: 12px 0;
+      display: block;
+    }
+    hr {
+      border: 0;
+      height: 1px;
+      background: var(--border-color);
+      margin: 2em 0;
+    }
+    .back-nav {
+      margin-bottom: 20px;
+      font-size: 0.9em;
+    }
+    @media (max-width: 768px) {
+      main {
+        margin: 0;
+        border-radius: 0;
+        border: none;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="دليل-المستخدم-الشامل-a11yadbui-الإصدار-1-0-0">دليل المستخدم الشامل — A11yAdbUI (الإصدار 1.0.0)</h1>
+<p>مرحباً بك في <strong>A11yAdbUI</strong>؛ الواجهة الرسومية الشاملة والميسّرة لأداة Android Debug Bridge (ADB). صُمم هذا البرنامج لتقديم تجربة سطح مكتب احترافية، سلسة، ومتوافقة تماماً مع متطلبات إمكانية الوصول وقارئات الشاشة (NVDA، JAWS، Windows Narrator)، مع سهولة تامة للمبتدئين وقوة ومرونة للمطورين والمستخدمين المحترفين.</p>
+<hr>
+<h2 id="فهرس-المحتويات">فهرس المحتويات</h2>
+<ol>
+<li><a href="#1-المتطلبات-والتثبيت">المتطلبات والتثبيت</a></li>
+<li><a href="#2-نظرة-عامة-على-الواجهة-واختصارات-لوحة-المفاتيح">نظرة عامة على الواجهة واختصارات لوحة المفاتيح</a></li>
+<li><a href="#3-تبويب-الأجهزة-devices-tab">تبويب الأجهزة (Devices Tab)</a></li>
+<li><a href="#4-تبويب-التطبيقات-apps-tab">تبويب التطبيقات (Apps Tab)</a></li>
+<li><a href="#5-تبويب-الطرفية-وسطر-الأوامر-shell-tab">تبويب الطرفية وسطر الأوامر (Shell Tab)</a></li>
+<li><a href="#6-تبويب-سجلات-النظام-logcat-tab">تبويب سجلات النظام (Logcat Tab)</a></li>
+<li><a href="#7-تبويب-الشاشة-والوسائط-screen-tab">تبويب الشاشة والوسائط (Screen Tab)</a></li>
+<li><a href="#8-تبويب-الإعدادات-settings-tab">تبويب الإعدادات (Settings Tab)</a></li>
+<li><a href="#9-تبويب-حول-البرنامج-about-tab">تبويب حول البرنامج (About Tab)</a></li>
+<li><a href="#10-الأسئلة-الشائعة-وحلول-المشكلات">الأسئلة الشائعة وحلول المشكلات</a></li>
+</ol>
+<hr>
+<h2 id="1-المتطلبات-والتثبيت">1. المتطلبات والتثبيت</h2>
+<h3 id="متطلبات-التشغيل">متطلبات التشغيل</h3>
+<ul>
+<li><strong>نظام التشغيل</strong>: Windows 10 أو Windows 11 (64-bit) [مع دعم Linux و macOS].</li>
+<li><strong>بيئة Android</strong>: تفعيل خيار <strong>تصحيح أخطاء USB (USB Debugging)</strong> على هاتف أو جهاز أندرويد.</li>
+<li><strong>أداة ADB</strong>:</li>
+<li>يتضمن التطبيق إمكانية استخدام أداة ADB من مسار النظام الافتراضي (System PATH).</li>
+<li>أو وضع مجلد <code>platform-tools</code> بجوار ملف التشغيل.</li>
+<li>أو تحديد مسار مخصص في تبويب الإعدادات.</li>
+</ul>
+<h3 id="خيارات-التثبيت">خيارات التثبيت</h3>
+<ol>
+<li><strong>مثبت الإعداد (Installer Setup)</strong>:</li>
+</ol>
+<ul>
+<li>قم بتحميل وتشغيل <code>A11yAdbUI_Setup.exe</code>.</li>
+<li>اتبع خطوات معالج التثبيت (يدعم اللغتين العربية والإنجليزية، إنشاء اختصارات سطح المكتب وقائمة ابدأ).</li>
+</ul>
+<ol>
+<li><strong>النسخة المحمولة (Portable Zip)</strong>:</li>
+</ol>
+<ul>
+<li>فك ضغط ملف <code>A11yAdbUI<em>Windows</em>Portable_v1.0.0.zip</code>.</li>
+<li>شغّل مباشرة <code>A11yAdbUI.exe</code>.</li>
+</ul>
+<hr>
+<h2 id="2-نظرة-عامة-على-الواجهة-واختصارات-لوحة-المفاتيح">2. نظرة عامة على الواجهة واختصارات لوحة المفاتيح</h2>
+<p>تعتمد الواجهة على نظام التبويبات الميسّرة التي تمنع أي "مصائد تركيز" (Focus Traps) لمستخدمي لوحة المفاتيح وقارئات الشاشة.</p>
+<table>
+<thead><tr>
+<th>الاختصار</th>
+<th>الوظيفة</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Alt + D</code></td>
+<td>الانتقال الفوري لتبويب الأجهزة (Devices)</td>
+</tr>
+<tr>
+<td><code>Alt + A</code></td>
+<td>الانتقال الفوري لتبويب التطبيقات (Apps)</td>
+</tr>
+<tr>
+<td><code>Alt + S</code></td>
+<td>الانتقال الفوري لتبويب سطر الأوامر والطرفية (Shell)</td>
+</tr>
+<tr>
+<td><code>Alt + L</code></td>
+<td>الانتقال الفوري لتبويب سجلات النظام (Logcat)</td>
+</tr>
+<tr>
+<td><code>Alt + C</code></td>
+<td>الانتقال الفوري لتبويب الشاشة والوسائط (Screen)</td>
+</tr>
+<tr>
+<td><code>Alt + E</code></td>
+<td>الانتقال الفوري لتبويب الإعدادات (Settings)</td>
+</tr>
+<tr>
+<td><code>Alt + B</code></td>
+<td>الانتقال الفوري لتبويب حول البرنامج (About)</td>
+</tr>
+<tr>
+<td><code>Ctrl + Tab</code></td>
+<td>التبديل بين التبويبات للأمام</td>
+</tr>
+<tr>
+<td><code>Ctrl + Shift + Tab</code></td>
+<td>التبديل بين التبويبات للخلف</td>
+</tr>
+<tr>
+<td><code>Shift + F10</code> أو <code>Apps Key</code></td>
+<td>فتح القائمة السياقية للعنصر المحدد في الجداول</td>
+</tr>
+tbody>
+</table>
+<hr>
+<h2 id="3-تبويب-الأجهزة-devices-tab">3. تبويب الأجهزة (Devices Tab)</h2>
+<p><img src="screenshots/01<em>devices</em>tab.png" alt="شاشة الأجهزة" loading="lazy"></p>
+<p>يتيح لك هذا التبويب إدارة الأجهزة المتصلة ومتابعة حالتها اللحظية:</p>
+<h3 id="الميزات-والوظائف">الميزات والوظائف:</h3>
+<ol>
+<li><strong>جدول الأجهزة المتصلة</strong>:</li>
+</ol>
+<ul>
+<li>يعرض الأجهزة المتصلة عبر USB أو عبر الشبكة اللاسلكية.</li>
+<li>يتضمن: الرقم التسلسلي، الحالة (Connected، Unauthorized، Offline)، الطراز، والشركة المصنعة.</li>
+</ul>
+<ol>
+<li><strong>الاتصال اللاسلكي السريع (Wireless Connect)</strong>:</li>
+</ol>
+<ul>
+<li>أدخل عنوان IP والمنفذ (Port) واضغط على <strong>اتصال لاسلكي</strong>.</li>
+<li>دعم كامل للاقتران برمز الأمان (Pairing Code) لأجهزة Android 11 فما فوق.</li>
+</ul>
+<ol>
+<li><strong>تفاصيل العتاد والبطارية</strong>:</li>
+</ol>
+<ul>
+<li>عرض حالة البطارية ومستوى الشحن.</li>
+<li>إصدار أندرويد ومستوى SDK API.</li>
+</ul>
+<ol>
+<li><strong>إعادة تشغيل الجهاز الآمنة</strong>:</li>
+</ol>
+<ul>
+<li><strong>إعادة تشغيل عادي (Normal Reboot)</strong>.</li>
+<li><strong>وضع الاسترداد (Recovery)</strong>.</li>
+<li><strong>محمل الإقلاع (Bootloader)</strong>.</li>
+<li><strong>وضع Fastboot</strong>.</li>
+</ul>
+<hr>
+<h2 id="4-تبويب-التطبيقات-apps-tab">4. تبويب التطبيقات (Apps Tab)</h2>
+<p><img src="screenshots/02<em>apps</em>tab.png" alt="شاشة التطبيقات" loading="lazy"></p>
+<p>يوفر إدارة كاملة لجميع التطبيقات المثبتة على الهاتف دون الحاجة لكتابة أوامر <code>pm</code> يدوياً:</p>
+<h3 id="الميزات-والوظائف">الميزات والوظائف:</h3>
+<ol>
+<li><strong>تثبيت حزم APK</strong>:</li>
+</ol>
+<ul>
+<li>زر <strong>تثبيت تطبيق (Install APK)</strong> مع دعم سحب وإفلات الملفات.</li>
+<li>خيارات متقدمة: السماح بالرجوع لإصدار أقدم (Allow Downgrade)، وإعادة التثبيت مع الحفاظ على البيانات، ومنح كافة الصلاحيات تلقائياً.</li>
+</ul>
+<ol>
+<li><strong>عرض وفلترة التطبيقات</strong>:</li>
+</ol>
+<ul>
+<li>شريط بحث سريع وفوري حسب اسم الحزمة.</li>
+<li>قائمة منسدلة للاختيار بين: (كافة التطبيقات، تطبيقات المستخدم المثبتة فقط، تطبيقات النظام).</li>
+</ul>
+<ol>
+<li><strong>العمليات على التطبيق المحدد</strong>:</li>
+</ol>
+<ul>
+<li><strong>تشغيل التطبيق (Launch)</strong>.</li>
+<li><strong>إيقاف إجباري (Force Stop)</strong>.</li>
+<li><strong>مسح البيانات والتخزين المؤقت (Clear Data / Cache)</strong>.</li>
+<li><strong>استخراج الحزمة (Extract APK)</strong>: لسحب ملف APK الخاص بأي تطبيق وتخزينه على الكمبيوتر.</li>
+<li><strong>إلغاء التثبيت (Uninstall)</strong>: مع نافذة تأكيد وخيار للاحتفاظ ببيانات التطبيق.</li>
+<li><strong>تفاصيل التطبيق (Details)</strong>: استعراض شامل للأذونات (Permissions) والمسارات على الجهاز.</li>
+</ul>
+<hr>
+<h2 id="5-تبويب-الطرفية-وسطر-الأوامر-shell-tab">5. تبويب الطرفية وسطر الأوامر (Shell Tab)</h2>
+<p><img src="screenshots/03<em>shell</em>tab.png" alt="شاشة سطر الأوامر" loading="lazy"></p>
+<p>بيئة تشغيل أوامر تفاعلية تجمع بين الأمان والتحكم المتقدم:</p>
+<h3 id="الميزات-والوظائف">الميزات والوظائف:</h3>
+<ol>
+<li><strong>وضع الأوامر العادية (Command Mode)</strong>:</li>
+</ol>
+<ul>
+<li>تفكيك وتحليل وسائط الأوامر لحماية النظام من الأخطاء العرضية.</li>
+<li>حفظ سجل الأوامر السابقة والتنقل بينها بسهولة.</li>
+</ul>
+<ol>
+<li><strong>وضع الطرفية التفاعلي المتقدم (Advanced Terminal Mode)</strong>:</li>
+</ol>
+<ul>
+<li>مخصص لتنفيذ جلسات الشيل التفاعلية والمتقدمة.</li>
+</ul>
+<ol>
+<li><strong>أدوات مساعدة</strong>:</li>
+</ol>
+<ul>
+<li>نسخ المخرجات بنقرة واحدة، مسح شاشة المخرجات، وإعلانات صوتية لحالة تنفيذ الأمر لمستخدمي قارئات الشاشة.</li>
+</ul>
+<hr>
+<h2 id="6-تبويب-سجلات-النظام-logcat-tab">6. تبويب سجلات النظام (Logcat Tab)</h2>
+<p><img src="screenshots/04<em>logcat</em>tab.png" alt="شاشة سجلات النظام" loading="lazy"></p>
+<p>متابعة حية وسريعة لسجلات تشغيل نظام أندرويد وتطبيقاته:</p>
+<h3 id="الميزات-والوظائف">الميزات والوظائف:</h3>
+<ol>
+<li><strong>أداء فائق بدون استهلاك الذاكرة</strong>:</li>
+</ol>
+<ul>
+<li>يعتمد على عازل حلقي (Circular Buffer) قابل للضبط يمنع بطء أو تجميد الواجهة أثناء تدفق آلاف السجلات في الثانية.</li>
+</ul>
+<ol>
+<li><strong>التصفية والفلترة الذكية</strong>:</li>
+</ol>
+<ul>
+<li>فلترة حسب المستوى: Verbose, Debug, Info, Warning, Error, Fatal.</li>
+<li>شريط بحث لحظي يدعم النصوص والبحث المخصص.</li>
+</ul>
+<ol>
+<li><strong>التحكم بالدفق</strong>:</li>
+</ol>
+<ul>
+<li>إيقاف مؤقت واستئناف الدفق المباشر.</li>
+<li>تفعيل أو تعطيل التمرير التلقائي (Auto-scroll).</li>
+<li>حفظ وتصدير السجلات إلى ملف نصي خارجي.</li>
+</ul>
+<hr>
+<h2 id="7-تبويب-الشاشة-والوسائط-screen-tab">7. تبويب الشاشة والوسائط (Screen Tab)</h2>
+<p><img src="screenshots/05<em>screen</em>tab.png" alt="شاشة التقاط الشاشة والوسائط" loading="lazy"></p>
+<p>التقاط وتسجيل شاشة جهاز أندرويد بسهولة تامة:</p>
+<h3 id="الميزات-والوظائف">الميزات والوظائف:</h3>
+<ol>
+<li><strong>لقطة الشاشة (Screenshot)</strong>:</li>
+</ol>
+<ul>
+<li>التقاط فوري للشاشة بجودة كاملة.</li>
+<li>معاينة الصورة داخل التطبيق.</li>
+<li>حفظ تلقائي في المجلد المحدد مع إمكانية النسخ أو الحفظ باسم.</li>
+</ul>
+<ol>
+<li><strong>تسجيل الفيديو (Screen Record)</strong>:</li>
+</ol>
+<ul>
+<li>بدء وإيقاف التسجيل مع عداد رقمي للمدة المنقضية.</li>
+<li>سحب ملف الفيديو بصيغة MP4 تلقائياً إلى مجلد التنزيل بالكمبيوتر فور الانتهاء.</li>
+</ul>
+<hr>
+<h2 id="8-تبويب-الإعدادات-settings-tab">8. تبويب الإعدادات (Settings Tab)</h2>
+<p><img src="screenshots/06<em>settings</em>tab.png" alt="شاشة الإعدادات" loading="lazy"></p>
+<p>تخصيص كامل لتجربة المستخدم وإدارة بيئة ADB:</p>
+<h3 id="الميزات-والوظائف">الميزات والوظائف:</h3>
+<ol>
+<li><strong>إدارة مزود ADB (ADB Provider Strategy)</strong>:</li>
+</ol>
+<ul>
+<li><strong>مضمن / مسار النظام (Bundled / System PATH)</strong>: يكتشف تلقائياً وجود ADB على جهازك أو بجوار البرنامج.</li>
+<li><strong>مسار مخصص (Custom Path)</strong>: تحديد مسار <code>adb.exe</code> مخصص مع زر <strong>اختبار مسار ADB</strong> للتأكد من صلاحيته فوراً.</li>
+</ul>
+<ol>
+<li><strong>اللغة والاتجاه (Language & Localization)</strong>:</li>
+</ol>
+<ul>
+<li>التبديل الفوري بين <strong>العربية</strong> و <strong>الإنجليزية</strong> بنسبة تعريب كاملة 100% مع ضبط اتجاه الواجهة (RTL / LTR).</li>
+</ul>
+<ol>
+<li><strong>المظهر (Theme)</strong>:</li>
+</ol>
+<ul>
+<li>الوضع الافتراضي للنظام، الوضع النهاري (Light)، الوضع الداكن (Dark)، والوضع عالي التباين (High Contrast).</li>
+</ul>
+<ol>
+<li><strong>خيارات الأمان والوصول</strong>:</li>
+</ol>
+<ul>
+<li>طلب التأكيد عند الإجراءات الخطرة (مثل إلغاء التثبيت ومسح البيانات).</li>
+<li>تفعيل أو إيقاف الأوصاف التفصيلية لقارئات الشاشة.</li>
+<li>ضبط سعة عازل Logcat.</li>
+</ul>
+<hr>
+<h2 id="9-تبويب-حول-البرنامج-about-tab">9. تبويب حول البرنامج (About Tab)</h2>
+<p><img src="screenshots/07<em>about</em>tab.png" alt="شاشة حول البرنامج" loading="lazy"></p>
+<p>استعراض الإصدار الحالي (1.0.0)، بيان الترخيص المفتوح (GNU GPLv3)، معلومات المطور والمساهمين، تشخيص بيئة ADB ومكتبات النظام، وروابط الدعم والمستودع.</p>
+<hr>
+<h2 id="10-الأسئلة-الشائعة-وحلول-المشكلات">10. الأسئلة الشائعة وحلول المشكلات</h2>
+<h3 id="س1-الأداة-لا-تتعرف-على-هاتفي-بعد-توصيله">س1: الأداة لا تتعرف على هاتفي بعد توصيله؟</h3>
+<ul>
+<li>تأكد من تفعيل <strong>تصحيح أخطاء USB (USB Debugging)</strong> من خيارات المطور في هاتفك.</li>
+<li>انظر إلى شاشة الهاتف واقبل رسالة الأمان: "السماح بتصحيح أخطاء USB من هذا الكمبيوتر".</li>
+<li>تأكد من تثبيت تعريفات أندرويد (OEM USB Drivers) لجهازك على ويندوز.</li>
+</ul>
+<h3 id="س2-كيف-أقوم-بالاتصال-لاسلكيا">س2: كيف أقوم بالاتصال لاسلكياً؟</h3>
+<ol>
+<li>في أندرويد 11+، فعّل <strong>تصحيح الأخطاء اللاسلكي</strong> في خيارات المطور.</li>
+<li>اضغط على "إقران الجهاز باستخدام رمز الاقتران"، وأدخل الـ IP والمنفذ والرمز في نافذة الاقتران.</li>
+<li>بمجرد نجاح الاقتران، أدخل عنوان الاتصال واضغط <strong>اتصال لاسلكي</strong>.</li>
+</ol>
+<h3 id="س3-هل-يحتاج-البرنامج-لصلاحيات-المسؤول-admin-لتشغيله">س3: هل يحتاج البرنامج لصلاحيات المسؤول (Admin) لتشغيله؟</h3>
+<ul>
+<li>لا، النسخة المحمولة والمثبتة تعملان بصلاحيات المستخدم العادي بالكامل، وتُحفظ الإعدادات في مجلد بيانات المستخدم <code>%APPDATA%</code>.</li>
+</ul>
+  </main>
+</body>
+</html>
