@@ -324,28 +324,7 @@ Before submitting:
 
 ---
 
-## 17. Working With AI Coding Agents
-
-A11yAdbUI may be developed with AI coding agents such as Antigravity.
-
-AI-generated changes are subject to exactly the same standards as manually written code.
-
-The agent must:
-
-1. Read `AGENTS.md`.
-2. Read `ARCHITECTURE.md`.
-3. Inspect existing code before creating new abstractions.
-4. Make focused changes.
-5. Add tests.
-6. Run the relevant checks.
-7. Review its own diff.
-8. Clearly report assumptions and verification results.
-
-Never accept generated code merely because it compiles.
-
----
-
-## 18. Architectural Changes
+## 17. Architectural Changes
 
 Large architectural changes should be discussed before implementation.
 
@@ -363,7 +342,7 @@ Small implementation details do not require architectural discussion.
 
 ---
 
-## 19. Licensing
+## 18. Licensing
 
 Contributions to A11yAdbUI are distributed under the project's GNU GPLv3 licensing terms.
 
@@ -375,7 +354,7 @@ When incorporating third-party components, document their licenses and obligatio
 
 ---
 
-## 20. Final Principle
+## 19. Final Principle
 
 The project should become easier to maintain as it grows.
 

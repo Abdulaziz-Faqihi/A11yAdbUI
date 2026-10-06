@@ -1,4 +1,4 @@
-"""Accessible table widget that prevents keyboard focus traps."""
+"""Accessible table widget providing seamless keyboard navigation."""
 
 from __future__ import annotations
 

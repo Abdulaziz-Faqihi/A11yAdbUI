@@ -1,4 +1,4 @@
-"""Unit tests for AccessibleTableWidget focus trap prevention and accessibility defaults."""
+"""Unit tests for AccessibleTableWidget navigation and accessibility defaults."""
 
 import pytest
 from PySide6.QtCore import QEvent, QPoint, Qt

@@ -18,7 +18,7 @@ An accessible graphical user interface for Android Debug Bridge (ADB), designed 
 ## المميزات الرئيسية / Key Features
 
 ### المميزات الرئيسية (العربية):
-- **واجهة ميسّرة بالكامل (Accessibility First):** توافق كامل مع قارئات الشاشة (NVDA, JAWS, Narrator) وتنقل سلس عبر لوحة المفاتيح بدون الحاجة إلى الفأرة أو مصائد التركيز.
+- **واجهة ميسّرة بالكامل (Accessibility First):** توافق كامل مع قارئات الشاشة (NVDA, JAWS, Narrator) وتنقل سلس عبر لوحة المفاتيح بدون الحاجة إلى الفأرة.
 - **إدارة متقدمة للأجهزة:** استكشاف فوري وتلقائي للأجهزة المتصلة عبر USB والمحاكيات، دعم الاتصال اللاسلكي عبر Wi-Fi، وخيارات سريعة لإعادة التشغيل (System, Recovery, Bootloader).
 - **إدارة شاملة للتطبيقات:** استعراض وتصنيف التطبيقات المثبتة (مستخدم، نظام، الكل)، تثبيت حزم APK بخيارات مرنة، إيقاف إجباري، مسح البيانات، إلغاء التثبيت، وسحب واستخراج ملفات APK إلى الحاسوب.
 - **طرفية وسطر أوامر ذكي:** تنفيذ أوامر ADB بأمان وسرعة مع وضعين (الأوامر العادية والطرفية التفاعلية) وسجل تاريخ المدخلات.
@@ -26,13 +26,9 @@ An accessible graphical user interface for Android Debug Bridge (ADB), designed 
 - **التقاط الشاشة وتسجيل الفيديو:** التقاط صور الشاشة بدقة عالية وحفظها كـ PNG مع المعاينة والنسخ، وتسجيل شاشة الجهاز كفيديو MP4.
 - **نظام تحديثات داخلي مدمج:** فحص التحديثات عند بدء التشغيل أو يدوياً عبر زر الفحص والاختصار `F3`، مع نافذة لعرض المستجدات وشريط تقدم التحميل وتثبيت صامت آمن (SHA-256).
 - **لغات ومظاهر متعددة:** دعم كامل للغتين العربية والإنجليزية مع اتجاه نصوص RTL أصيل، ومظاهر متعددة (داكن، فاتح، وعالي التباين High Contrast).
-- **اختصارات عامة سريعة:**
-  - `F1`: فتح دليل الاستخدام في المتصفح حسب لغة البرنامج.
-  - `F2`: فتح مستجدات البرنامج وسجل التغييرات.
-  - `F3`: التحقق الفوري من وجود تحديثات.
 
 ### Key Features (English):
-- **Accessibility-First Design:** Fully compatible with screen readers (NVDA, JAWS, Narrator) and 100% keyboard navigable without mouse dependency or focus traps.
+- **Accessibility-First Design:** Fully compatible with screen readers (NVDA, JAWS, Narrator) and 100% keyboard navigable without mouse dependency.
 - **Device Management:** Auto-discovery of USB and emulator devices, wireless Wi-Fi connection, detailed hardware information, and reboot modes (System, Recovery, Bootloader).
 - **Application Management:** List and filter installed packages (User, System, All), install APKs with configurable flags, force stop, clear data, uninstall, and extract APKs to PC.
 - **Command & Shell Console:** Safe ADB command execution with history memory, quick output copying, and interactive shell mode.
@@ -40,10 +36,6 @@ An accessible graphical user interface for Android Debug Bridge (ADB), designed 
 - **Screen & Video Capture:** Take high-res device screenshots (PNG) with preview and clipboard copy, plus MP4 screen video recording.
 - **In-App Updater:** Automated startup check or manual check (`F3`), accessible release notes dialog, SHA-256 integrity verification, and silent installer launch.
 - **Languages & Themes:** Full Arabic and English support with native RTL layout; Dark, Light, and High Contrast themes.
-- **Global Shortcuts:**
-  - `F1`: Open User Guide in browser.
-  - `F2`: Open What's New notes in browser.
-  - `F3`: Check for updates.
 
 ---
 

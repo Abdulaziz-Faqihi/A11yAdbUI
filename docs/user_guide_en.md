@@ -6,7 +6,7 @@ Welcome to **A11yAdbUI**, an accessible, full-featured graphical user interface 
 
 ## Key Features
 
-- **Accessibility-First Design:** Fully compatible with screen readers (NVDA, JAWS, Windows Narrator) and 100% keyboard navigable without mouse traps or inaccessible controls.
+- **Accessibility-First Design:** Fully compatible with screen readers (NVDA, JAWS, Windows Narrator) and 100% keyboard navigable without mouse dependency.
 - **Device Management:** Auto-discovery of USB and emulator devices, wireless Wi-Fi pairing/connection, detailed specs, and fast device reboot modes (System, Recovery, Bootloader).
 - **Application Management:** List and filter installed apps (User, System, All), install APKs with configurable flags, force stop, clear data, uninstall, and extract APKs to PC.
 - **Command & Shell Console:** Safe ADB command execution with history memory, quick output copy, and interactive shell mode.
@@ -14,10 +14,6 @@ Welcome to **A11yAdbUI**, an accessible, full-featured graphical user interface 
 - **Screen & Video Capture:** Take high-res device screenshots (PNG) with preview and clipboard copy, plus MP4 screen video recording.
 - **In-App Updater:** Automated startup check or manual check (`F3`), accessible release notes dialog, SHA-256 integrity verification, and silent installer launch.
 - **Languages & Themes:** Full Arabic and English support with native RTL layout; Dark, Light, and High Contrast themes.
-- **Global Shortcuts:**
-  - `F1`: Open User Guide in browser.
-  - `F2`: Open What's New notes in browser.
-  - `F3`: Check for updates.
 
 ---
 
@@ -58,7 +54,7 @@ Welcome to **A11yAdbUI**, an accessible, full-featured graphical user interface 
 
 ## 2. Interface Overview & Keyboard Shortcuts
 
-A11yAdbUI prevents keyboard focus traps in tables and text areas, ensuring smooth navigation for keyboard and screen reader users.
+A11yAdbUI ensures smooth, intuitive navigation for keyboard and screen reader users across all tables and text areas.
 
 | Shortcut | Description |
 | :--- | :--- |

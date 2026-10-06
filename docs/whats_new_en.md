@@ -10,7 +10,7 @@ We are thrilled to announce the official release of **A11yAdbUI**; an accessible
 
 #### ♿ 1. Accessibility First
 - **Full Screen Reader Compatibility**: Engineered for NVDA, JAWS, and Windows Narrator with explicit accessible names and descriptive text.
-- **No Focus Traps**: Custom-built table and text edit controls prevent keyboard traps and allow standard `Tab` / `Shift+Tab` traversal.
+- **Seamless Keyboard Traversal**: Custom-built table and text edit controls allow standard, fluid `Tab` / `Shift+Tab` traversal.
 - **Complete Keyboard Navigation**: Rapid access to all application tabs (`Alt+D`, `Alt+A`, `Alt+S`, `Alt+L`, `Alt+C`, `Alt+E`, `Alt+B`).
 - **New Global Function Keys**:
   - `F1`: Open the comprehensive HTML User Guide.
