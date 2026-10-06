@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Comprehensive User Guide — A11yAdbUI (Version 1.0.0) — A11yAdbUI</title>
+  <title>A11yAdbUI User Guide — A11yAdbUI</title>
   <style>
     :root {
       --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Cairo", Tahoma, sans-serif;
@@ -171,63 +171,122 @@
 </head>
 <body>
   <main>
-    <h1 id="comprehensive-user-guide-a11yadbui-version-1-0-0">Comprehensive User Guide — A11yAdbUI (Version 1.0.0)</h1>
-<p>Welcome to <strong>A11yAdbUI</strong>, an accessible, full-featured graphical user interface for Android Debug Bridge (ADB). Built for Windows, Linux, and macOS, A11yAdbUI is designed with desktop accessibility (NVDA, JAWS, Windows Narrator) and keyboard navigation as first-class citizens, providing an intuitive interface for beginners and powerful tools for advanced developers.</p>
-<hr>
-<h2 id="key-features">Key Features</h2>
-<ul>
-<li><strong>Accessibility-First Design:</strong> Fully compatible with screen readers (NVDA, JAWS, Windows Narrator) and 100% keyboard navigable without mouse dependency.</li>
-<li><strong>Device Management:</strong> Auto-discovery of USB and emulator devices, wireless Wi-Fi pairing/connection, detailed specs, and fast device reboot modes (System, Recovery, Bootloader).</li>
-<li><strong>Application Management:</strong> List and filter installed apps (User, System, All), install APKs with configurable flags, force stop, clear data, uninstall, and extract APKs to PC.</li>
-<li><strong>Command & Shell Console:</strong> Safe ADB command execution with history memory, quick output copy, and interactive shell mode.</li>
-<li><strong>Real-Time Logcat Stream:</strong> Live system logs with priority filtering (Verbose to Fatal), search, and text export.</li>
-<li><strong>Screen & Video Capture:</strong> Take high-res device screenshots (PNG) with preview and clipboard copy, plus MP4 screen video recording.</li>
-<li><strong>In-App Updater:</strong> Automated startup check or manual check (<code>F3</code>), accessible release notes dialog, SHA-256 integrity verification, and silent installer launch.</li>
-<li><strong>Languages & Themes:</strong> Full Arabic and English support with native RTL layout; Dark, Light, and High Contrast themes.</li>
-</ul>
+    <h1 id="a11yadbui-user-guide">A11yAdbUI User Guide</h1>
+<p>This guide provides a comprehensive overview of A11yAdbUI and its features, including downloading, installing, day-to-day usage, customization, and troubleshooting.</p>
+<p>The table of contents at the beginning helps you quickly navigate to any specific topic or feature.</p>
 <hr>
 <h2 id="table-of-contents">Table of Contents</h2>
-<ol>
-<li><a href="#1-requirements--installation">Requirements &amp; Installation</a></li>
-<li><a href="#2-interface-overview--keyboard-shortcuts">Interface Overview &amp; Keyboard Shortcuts</a></li>
-<li><a href="#3-devices-tab">Devices Tab</a></li>
-<li><a href="#4-apps-tab">Apps Tab</a></li>
-<li><a href="#5-shell--terminal-tab">Shell &amp; Terminal Tab</a></li>
-<li><a href="#6-logcat-tab">Logcat Tab</a></li>
-<li><a href="#7-screen--media-tab">Screen &amp; Media Tab</a></li>
-<li><a href="#8-settings-tab">Settings Tab</a></li>
-<li><a href="#9-about-tab">About Tab</a></li>
-<li><a href="#10-frequently-asked-questions--troubleshooting">Frequently Asked Questions &amp; Troubleshooting</a></li>
-</ol>
-<hr>
-<h2 id="1-requirements-installation">1. Requirements & Installation</h2>
-<h3 id="system-requirements">System Requirements</h3>
 <ul>
-<li><strong>Operating System</strong>: Windows 10 or 11 (64-bit) [with support for Linux and macOS].</li>
-<li><strong>Android Device</strong>: USB Debugging enabled under Developer Options.</li>
+<li><a href="#what-is-a11yadbui">What is A11yAdbUI?</a></li>
+<li><a href="#main-features">Main Features</a></li>
+<li><a href="#download-and-install">Download and Installation</a></li>
+<li><a href="#download">Download</a></li>
+<li><a href="#install-and-portable">Installer and Portable Version</a></li>
+<li><a href="#system-requirements-adb">System Requirements and ADB</a></li>
+<li><a href="#keyboard-shortcuts">Keyboard Shortcuts</a></li>
+<li><a href="#main-interface">Main Interface and Navigation</a></li>
+<li><a href="#devices-tab">Devices Tab</a></li>
+<li><a href="#device-states">Device Discovery and Connection States</a></li>
+<li><a href="#wifi-connection">Wireless Wi-Fi Connection and Pairing</a></li>
+<li><a href="#device-info">Device Diagnostics and Battery Info</a></li>
+<li><a href="#reboot-options">Reboot Options</a></li>
+<li><a href="#apps-tab">Applications Tab (Apps)</a></li>
+<li><a href="#browsing-apps">Browsing and Filtering Installed Apps</a></li>
+<li><a href="#installing-apks">Installing APK Packages</a></li>
+<li><a href="#extracting-apks">Extracting APK Packages to PC</a></li>
+<li><a href="#managing-apps">App Lifecycle and Uninstallation</a></li>
+<li><a href="#shell-tab">Shell and Terminal Tab</a></li>
+<li><a href="#normal-command-mode">Safe Command Mode</a></li>
+<li><a href="#interactive-terminal-mode">Interactive Terminal Mode</a></li>
+<li><a href="#logcat-tab">Logcat Tab (System Logs)</a></li>
+<li><a href="#streaming-logs">Live Stream and Performance</a></li>
+<li><a href="#filtering-and-searching">Priority Levels and Real-Time Search</a></li>
+<li><a href="#exporting-logs">Exporting and Saving Logs</a></li>
+<li><a href="#screen-tab">Screen and Media Tab</a></li>
+<li><a href="#taking-screenshots">Taking Screenshots and Previewing</a></li>
+<li><a href="#recording-screen">Recording Screen Video</a></li>
+<li><a href="#settings-tab">Settings Tab</a></li>
+<li><a href="#language-and-themes">Language, Themes, and High Contrast</a></li>
+<li><a href="#adb-path-configuration">ADB Provider and Path Configuration</a></li>
+<li><a href="#updater-settings">Startup Updater Settings</a></li>
+<li><a href="#about-and-updates">About and In-App Updates</a></li>
+<li><a href="#faq-troubleshooting">Frequently Asked Questions &amp; Troubleshooting</a></li>
+<li><a href="#license-and-support">License and Support</a></li>
+</ul>
+<hr>
+<h2 id="what-is-a11yadbui">What is A11yAdbUI?</h2>
+<p><strong>A11yAdbUI</strong> is a free, open-source Windows application that provides an accessible, clean graphical user interface for the Android Debug Bridge (ADB).</p>
+<p>The application is built with <strong>Accessibility</strong> as an uncompromised first-class requirement from day one, offering seamless compatibility with major Windows screen readers, including:</p>
+<ul>
+<li>NVDA</li>
+<li>JAWS</li>
+<li>Windows Narrator</li>
+</ul>
+<p>A11yAdbUI is designed for everyone: beginners can manage Android devices with clear, intuitive visual controls without wrestling with complex terminal flags, while developers and advanced users retain full power, flexibility, and diagnostic insight.</p>
+<p>The project is licensed under the <strong>GNU General Public License v3.0 (GPLv3)</strong>, ensuring freedom, transparency, and collaborative open-source community development.</p>
+<hr>
+<h2 id="main-features">Main Features</h2>
+<p>A11yAdbUI offers a comprehensive toolkit to manage, inspect, and troubleshoot Android devices:</p>
+<ul>
+<li><a href="#devices-tab">Automatic device discovery</a> for USB connections and emulators in real time.</li>
+<li><a href="#wifi-connection">Wireless Wi-Fi connection and pairing</a> with numeric pairing codes for modern Android devices.</li>
+<li><a href="#device-info">Detailed hardware and OS diagnostics</a>, including manufacturer, model, Android version, API level, and battery metrics.</li>
+<li><a href="#reboot-options">Multiple safe reboot modes</a>, including standard reboot, Recovery, Bootloader, and Fastboot.</li>
+<li><a href="#browsing-apps">Installed applications manager</a> with instant filtering (User apps, System apps, All) and live search.</li>
+<li><a href="#installing-apks">APK installation</a> with advanced flags: allow downgrade, reinstall with existing data, and grant runtime permissions automatically.</li>
+<li><a href="#extracting-apks">Extract APK packages</a> from connected devices and save them directly to your computer.</li>
+<li><a href="#managing-apps">Full app lifecycle control</a>: launch apps, force stop unresponsive processes, clear application data, and clean uninstallation.</li>
+<li><a href="#shell-tab">Safe ADB shell console</a> with command history recall and accessible output copying.</li>
+<li><a href="#logcat-tab">Live Logcat viewer</a> with circular buffer streaming, level filtering (Verbose to Fatal), search, and text export.</li>
+<li><a href="#taking-screenshots">Full-resolution screenshot capture</a> with visual preview, clipboard copying, and instant folder access.</li>
+<li><a href="#recording-screen">Screen video recording in MP4 format</a> with live elapsed timer, clean stop, and automatic file download.</li>
+<li><a href="#adb-path-configuration">Smart ADB detection</a> supporting bundled platform-tools, system PATH, or custom user-defined executable paths.</li>
+<li><a href="#main-interface">Accessible UI design</a> with native Qt controls, clear screen reader labels, and logical focus management.</li>
+<li><a href="#keyboard-shortcuts">Complete keyboard navigation</a> throughout every tab and dialog without mouse reliance.</li>
+<li><a href="#language-and-themes">Bilingual support</a> for English and Arabic with native RTL and LTR layouts.</li>
+<li><a href="#language-and-themes">Multiple visual themes</a>: Light, Dark, and High Contrast for low-vision users.</li>
+<li><a href="#about-and-updates">Built-in updater</a> supporting startup checks, manual checks, rich release notes dialogs, and SHA-256 verification.</li>
+</ul>
+<hr>
+<h2 id="download-and-install">Download and Installation</h2>
+<h3 id="download">Download</h3>
+<p>You can always download the latest release of A11yAdbUI from the official GitHub Releases page:</p>
+<ul>
+<li><a href="https://github.com/MesterPerfect/A11yAdbUI/releases">A11yAdbUI GitHub Releases</a></li>
+</ul>
+<p>You can also install and update A11yAdbUI using the official Windows Package Manager (<strong>WinGet</strong>):</p>
+<pre><code class="language-bash">winget install --id=tecwindow.A11yAdbUI -e</code></pre>
+<h3 id="install-and-portable">Installer and Portable Version</h3>
+<p>Two distribution formats are available:</p>
+<ol>
+<li><strong>Setup Installer (<code>A11yAdbUI_Setup.exe</code>)</strong>:</li>
+</ol>
+<ul>
+<li>Run the setup wizard to install A11yAdbUI on your computer.</li>
+<li>Supports language selection, desktop shortcut creation, and Start Menu integration.</li>
+</ul>
+<ol>
+<li><strong>Portable ZIP Archive (<code>A11yAdbUI<em>Windows</em>Portable_v1.0.0.zip</code>)</strong>:</li>
+</ol>
+<ul>
+<li>Extract the ZIP archive into any folder on your PC (or a USB flash drive).</li>
+<li>Run <code>A11yAdbUI.exe</code> directly without installation or system modifications.</li>
+</ul>
+<h3 id="system-requirements-adb">System Requirements and ADB</h3>
+<ul>
+<li><strong>Operating System</strong>: Windows 10 or Windows 11 (64-bit).</li>
+<li><strong>Android Device Setup</strong>:</li>
+<li>Enable <strong>Developer Options</strong> on your Android device (tap Build Number 7 times in Settings > About Phone).</li>
+<li>Enable <strong>USB Debugging</strong> in Developer Options.</li>
 <li><strong>ADB Executable</strong>:</li>
-<li>Automatically detected if installed in system <code>PATH</code>.</li>
-<li>Or place the Android SDK <code>platform-tools</code> folder alongside the application executable.</li>
-<li>Or configure a custom path in the Settings tab.</li>
-</ul>
-<h3 id="installation-options">Installation Options</h3>
-<ol>
-<li><strong>Windows Installer</strong>:</li>
-</ol>
-<ul>
-<li>Download and run <code>A11yAdbUI_Setup.exe</code>.</li>
-<li>Follow the bilingual setup wizard to create desktop and Start Menu shortcuts.</li>
-</ul>
-<ol>
-<li><strong>Portable Distribution</strong>:</li>
-</ol>
-<ul>
-<li>Extract <code>A11yAdbUI<em>Windows</em>Portable_v1.0.0.zip</code>.</li>
-<li>Run <code>A11yAdbUI.exe</code> directly without installation or administrator privileges.</li>
+<li>A11yAdbUI detects ADB automatically if it is available in your system <code>PATH</code>.</li>
+<li>Alternatively, place Google's official <code>platform-tools</code> folder next to the program executable.</li>
+<li>Or specify the exact path to <code>adb.exe</code> in the <a href="#settings-tab">Settings Tab</a>.</li>
 </ul>
 <hr>
-<h2 id="2-interface-overview-keyboard-shortcuts">2. Interface Overview & Keyboard Shortcuts</h2>
-<p>A11yAdbUI ensures smooth, intuitive navigation for keyboard and screen reader users across all tables and text areas.</p>
+<h2 id="keyboard-shortcuts">Keyboard Shortcuts</h2>
+<p>A11yAdbUI provides standard, accessible keyboard shortcuts to help you navigate and perform actions quickly.</p>
+<h3 id="general-help-shortcuts">General & Help Shortcuts</h3>
 <table>
 <thead><tr>
 <th>Shortcut</th>
@@ -236,242 +295,290 @@
 <tbody>
 <tr>
 <td><code>F1</code></td>
-<td>Open interactive User Guide in browser</td>
+<td>Open the comprehensive User Guide in interactive HTML format.</td>
 </tr>
 <tr>
 <td><code>F2</code></td>
-<td>Open What's New changelog in browser</td>
+<td>Open the What's New changelog dialog.</td>
 </tr>
 <tr>
 <td><code>F3</code></td>
-<td>Trigger manual check for updates</td>
+<td>Check for application updates immediately.</td>
 </tr>
 <tr>
-<td><code>Alt + D</code></td>
-<td>Switch directly to <strong>Devices</strong> tab</td>
+<td><code>Ctrl+Tab</code></td>
+<td>Navigate to the next tab.</td>
 </tr>
 <tr>
-<td><code>Alt + A</code></td>
-<td>Switch directly to <strong>Apps</strong> tab</td>
+<td><code>Ctrl+Shift+Tab</code></td>
+<td>Navigate to the previous tab.</td>
 </tr>
 <tr>
-<td><code>Alt + S</code></td>
-<td>Switch directly to <strong>Shell</strong> tab</td>
+<td><code>Alt+F4</code></td>
+<td>Exit the application.</td>
+</tr>
+tbody>
+</table>
+<h3 id="tab-quick-navigation">Tab Quick Navigation</h3>
+<table>
+<thead><tr>
+<th>Shortcut</th>
+<th>Target Tab</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Alt+D</code></td>
+<td>Go to <strong>Devices</strong> tab.</td>
 </tr>
 <tr>
-<td><code>Alt + L</code></td>
-<td>Switch directly to <strong>Logcat</strong> tab</td>
+<td><code>Alt+A</code></td>
+<td>Go to <strong>Apps</strong> tab.</td>
 </tr>
 <tr>
-<td><code>Alt + C</code></td>
-<td>Switch directly to <strong>Screen</strong> tab</td>
+<td><code>Alt+S</code></td>
+<td>Go to <strong>Shell</strong> tab.</td>
 </tr>
 <tr>
-<td><code>Alt + E</code></td>
-<td>Switch directly to <strong>Settings</strong> tab</td>
+<td><code>Alt+L</code></td>
+<td>Go to <strong>Logcat</strong> tab.</td>
 </tr>
 <tr>
-<td><code>Alt + B</code></td>
-<td>Switch directly to <strong>About</strong> tab</td>
+<td><code>Alt+C</code></td>
+<td>Go to <strong>Screen</strong> tab.</td>
 </tr>
 <tr>
-<td><code>Ctrl + Tab</code></td>
-<td>Navigate to next tab</td>
+<td><code>Alt+E</code></td>
+<td>Go to <strong>Settings</strong> tab.</td>
 </tr>
 <tr>
-<td><code>Ctrl + Shift + Tab</code></td>
-<td>Navigate to previous tab</td>
+<td><code>Alt+B</code></td>
+<td>Go to <strong>About</strong> tab.</td>
+</tr>
+tbody>
+</table>
+<h3 id="common-action-shortcuts">Common Action Shortcuts</h3>
+<table>
+<thead><tr>
+<th>Shortcut</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Ctrl+R</code></td>
+<td>Refresh devices or applications list in the active tab.</td>
 </tr>
 <tr>
-<td><code>Shift + F10</code> or <code>Apps Key</code></td>
-<td>Open context menu on selected item in tables</td>
+<td><code>Ctrl+I</code></td>
+<td>Open the APK installation file picker dialog.</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+S</code></td>
+<td>Capture a screenshot from the connected device.</td>
+</tr>
+<tr>
+<td><code>Ctrl+K</code></td>
+<td>Clear shell console output or Logcat messages.</td>
+</tr>
+<tr>
+<td><code>Ctrl+F</code></td>
+<td>Focus the search input field (in Apps or Logcat tabs).</td>
+</tr>
+<tr>
+<td><code>Ctrl+C</code></td>
+<td>Copy selected text or screenshot to clipboard.</td>
 </tr>
 tbody>
 </table>
 <hr>
-<h2 id="3-devices-tab">3. Devices Tab</h2>
-<p><img src="screenshots/01<em>devices</em>tab.png" alt="Devices Tab" loading="lazy"></p>
-<p>Manage connected Android devices and monitor connection status in real-time.</p>
-<h3 id="key-features">Key Features:</h3>
+<h2 id="main-interface">Main Interface and Navigation</h2>
+<p>The A11yAdbUI user interface is organized into a clean, predictable layout:</p>
 <ol>
-<li><strong>Device List Table</strong>:</li>
+<li><strong>Device Selection Bar</strong>: Located at the top of the window, featuring a dropdown combo box displaying all connected devices with their serial numbers and states, alongside a quick refresh button.</li>
+<li><strong>Main Tab Bar</strong>: Allows seamless switching between core functional modules using arrow keys or the direct <code>Alt</code> key shortcuts.</li>
+<li><strong>Tab Content Area</strong>: Displays dedicated tools for the active view, structured with logical <code>Tab</code> focus ordering and descriptive screen reader announcements.</li>
+<li><strong>Status Bar</strong>: Located at the bottom of the window, reporting the active ADB backend status, current device name, and real-time operation messages.</li>
 </ol>
+<hr>
+<h2 id="devices-tab">Devices Tab</h2>
+<p>The Devices tab is the central hub for managing connected smartphones, tablets, and emulators.</p>
+<h3 id="device-states">Device Discovery and Connection States</h3>
+<p>When an Android device is connected via USB with USB debugging enabled, A11yAdbUI automatically detects it:</p>
 <ul>
-<li>Displays USB, emulator, and network-connected devices.</li>
-<li>Shows serial number, connection state (Connected, Unauthorized, Offline), device model, and manufacturer.</li>
+<li><strong>Device / Authorized</strong>: The device is fully authorized and ready for commands.</li>
+<li><strong>Unauthorized</strong>: The device is connected, but waiting for you to accept the RSA computer key prompt on the phone screen. Look at your phone and tap "Allow".</li>
+<li><strong>Offline / Recovery / Bootloader</strong>: The device is connected in a special mode or rebooting.</li>
 </ul>
+<h3 id="wifi-connection">Wireless Wi-Fi Connection and Pairing</h3>
+<p>Manage your device without cables:</p>
 <ol>
-<li><strong>Wireless Connection</strong>:</li>
+<li><strong>Direct Connection</strong>: Enter the device IP address and port (e.g. <code>192.168.1.50:5555</code>) and click <strong>Connect</strong>.</li>
+<li><strong>Wireless Pairing (Android 11+)</strong>: Go to Developer Options > Wireless Debugging > Pair device with pairing code on your device. Enter the displayed IP, port, and 6-digit pairing code in A11yAdbUI, then click <strong>Pair</strong>. Once paired, connect immediately.</li>
 </ol>
+<h3 id="device-info">Device Diagnostics and Battery Info</h3>
+<p>View real-time device health and specifications:</p>
 <ul>
-<li>Connect to devices over Wi-Fi using IP address and Port.</li>
-<li>Full support for Android 11+ Wireless Pairing with 6-digit pairing code.</li>
+<li>Device brand, marketing model name, and manufacturer.</li>
+<li>Android OS version, build fingerprint, and API level.</li>
+<li>CPU architecture and unique hardware serial number.</li>
+<li>Battery percentage, charging status, and temperature.</li>
 </ul>
-<ol>
-<li><strong>Hardware Diagnostics</strong>:</li>
-</ol>
+<h3 id="reboot-options">Reboot Options</h3>
+<p>Execute safe device reboot procedures:</p>
 <ul>
-<li>Real-time battery status and charge percentage.</li>
-<li>Android release version and SDK API level.</li>
-</ul>
-<ol>
-<li><strong>Device Reboot Modes</strong>:</li>
-</ol>
-<ul>
-<li>Safe reboot options: Normal Reboot, Recovery, Bootloader, and Fastboot.</li>
+<li><strong>Reboot System</strong>: Standard restart back to Android.</li>
+<li><strong>Reboot to Recovery</strong>: Boots into recovery mode for updates and system maintenance.</li>
+<li><strong>Reboot to Bootloader</strong>: Boots into the bootloader / Fastboot mode.</li>
 </ul>
 <hr>
-<h2 id="4-apps-tab">4. Apps Tab</h2>
-<p><img src="screenshots/02<em>apps</em>tab.png" alt="Apps Tab" loading="lazy"></p>
-<p>Complete package management without typing manual <code>adb shell pm</code> commands.</p>
-<h3 id="key-features">Key Features:</h3>
-<ol>
-<li><strong>Install APK</strong>:</li>
-</ol>
+<h2 id="apps-tab">Applications Tab (Apps)</h2>
+<p>Manage installed applications and packages safely and efficiently.</p>
+<h3 id="browsing-apps">Browsing and Filtering Installed Apps</h3>
 <ul>
-<li>Interactive file browser with support for drag-and-drop.</li>
-<li>Advanced flags: Allow version downgrade, reinstall existing app, and grant all runtime permissions automatically.</li>
+<li>View installed apps with package names and types.</li>
+<li>Filter packages with dedicated radio buttons:</li>
+<li><strong>User Apps</strong>: Only applications installed by the user.</li>
+<li><strong>System Apps</strong>: Pre-installed Android system packages.</li>
+<li><strong>All Apps</strong>: Complete package list.</li>
+<li>Use the instant search box (<code>Ctrl+F</code>) to find any app by typing part of its name or identifier.</li>
 </ul>
+<h3 id="installing-apks">Installing APK Packages</h3>
 <ol>
-<li><strong>Search & Filter</strong>:</li>
+<li>Click <strong>Install APK</strong> or press <code>Ctrl+I</code>.</li>
+<li>Select one or more <code>.apk</code> files using the file picker (or drag and drop them directly onto the tab).</li>
+<li>Configurable installation options:</li>
 </ol>
 <ul>
-<li>Instant search bar filtering by package name or label.</li>
-<li>Filter dropdown: All applications, User-installed applications, or System applications.</li>
+<li><strong>Allow Downgrade</strong>: Install an older version over an existing newer version.</li>
+<li><strong>Reinstall / Keep Data</strong>: Update the app while retaining user data and cache.</li>
+<li><strong>Grant All Permissions</strong>: Automatically grant all requested runtime permissions during installation.</li>
 </ul>
-<ol>
-<li><strong>Application Lifecycle Controls</strong>:</li>
-</ol>
+<h3 id="extracting-apks">Extracting APK Packages to PC</h3>
+<p>To create a backup copy of any installed application:</p>
 <ul>
-<li><strong>Launch</strong>: Start the main activity.</li>
-<li><strong>Force Stop</strong>: Terminate running app processes.</li>
-<li><strong>Clear Data & Cache</strong>: Reset app storage.</li>
-<li><strong>Extract APK</strong>: Pull the <code>.apk</code> package file from device to local PC.</li>
-<li><strong>Uninstall</strong>: Clean removal with optional data retention.</li>
-<li><strong>Details Dialog</strong>: Inspect package version, permissions, install dates, and APK paths.</li>
+<li>Select the target application from the list.</li>
+<li>Click <strong>Extract APK</strong>.</li>
+<li>A11yAdbUI pulls the original APK package to your configured downloads folder and notifies you upon completion.</li>
 </ul>
-<hr>
-<h2 id="5-shell-terminal-tab">5. Shell & Terminal Tab</h2>
-<p><img src="screenshots/03<em>shell</em>tab.png" alt="Shell Tab" loading="lazy"></p>
-<p>Execute ADB commands in a safe, accessible environment.</p>
-<h3 id="key-features">Key Features:</h3>
-<ol>
-<li><strong>Standard Command Mode</strong>:</li>
-</ol>
+<h3 id="managing-apps">App Lifecycle and Uninstallation</h3>
 <ul>
-<li>Tokenizes and safely parses arguments to prevent accidental command errors.</li>
-<li>Navigable command history (Up / Down arrows).</li>
-</ul>
-<ol>
-<li><strong>Advanced Interactive Terminal</strong>:</li>
-</ol>
-<ul>
-<li>Provides unrestricted shell access for power users.</li>
-</ul>
-<ol>
-<li><strong>Accessibility Utilities</strong>:</li>
-</ol>
-<ul>
-<li>Single-click output copying, clear console, and screen reader announcements for command outcomes.</li>
+<li><strong>Launch</strong>: Opens the application's main activity on the phone.</li>
+<li><strong>Force Stop</strong>: Terminates all background processes belonging to the app.</li>
+<li><strong>Clear Data</strong>: Resets the app to its clean first-install state (with confirmation dialog).</li>
+<li><strong>Uninstall</strong>: Removes the package from the device cleanly.</li>
 </ul>
 <hr>
-<h2 id="6-logcat-tab">6. Logcat Tab</h2>
-<p><img src="screenshots/04<em>logcat</em>tab.png" alt="Logcat Tab" loading="lazy"></p>
-<p>Stream real-time Android system logs with high performance.</p>
-<h3 id="key-features">Key Features:</h3>
-<ol>
-<li><strong>High-Performance Streaming</strong>:</li>
-</ol>
+<h2 id="shell-tab">Shell and Terminal Tab</h2>
+<p>Provides a powerful environment to execute ADB shell commands with accessible output viewing.</p>
+<h3 id="normal-command-mode">Safe Command Mode</h3>
 <ul>
-<li>Uses a configurable circular buffer to prevent UI stutter even when thousands of log lines arrive per second.</li>
+<li>The default, safe mode for everyday command execution.</li>
+<li>Enter your command in the input box and press <code>Enter</code>.</li>
+<li>Commands are parsed into safe arguments without invoking hidden command shells.</li>
+<li>Use Up and Down arrow keys to cycle through past command history.</li>
+<li>Read results in a fully accessible text viewer, select and copy text with <code>Ctrl+C</code>, or use <strong>Copy All</strong>.</li>
 </ul>
-<ol>
-<li><strong>Filtering & Search</strong>:</li>
-</ol>
+<h3 id="interactive-terminal-mode">Interactive Terminal Mode</h3>
 <ul>
-<li>Filter by log level: Verbose, Debug, Info, Warn, Error, Fatal.</li>
-<li>Instant search and tag filter bar.</li>
-</ul>
-<ol>
-<li><strong>Stream Management</strong>:</li>
-</ol>
-<ul>
-<li>Pause and resume live stream.</li>
-<li>Toggle auto-scroll.</li>
-<li>Export and save logcat output to a text file.</li>
+<li>For advanced workflows requiring persistent interactive sessions.</li>
+<li>Explicitly enabled via a distinct checkbox to ensure transparent execution mode.</li>
 </ul>
 <hr>
-<h2 id="7-screen-media-tab">7. Screen & Media Tab</h2>
-<p><img src="screenshots/05<em>screen</em>tab.png" alt="Screen Tab" loading="lazy"></p>
-<p>High-resolution screen capture and video recording.</p>
-<h3 id="key-features">Key Features:</h3>
-<ol>
-<li><strong>Screenshot Capture</strong>:</li>
-</ol>
+<h2 id="logcat-tab">Logcat Tab (System Logs)</h2>
+<p>Monitor real-time Android system logs, app debug statements, and crash traces.</p>
+<h3 id="streaming-logs">Live Stream and Performance</h3>
 <ul>
-<li>Capture device screen instantly in full native resolution.</li>
-<li>Built-in preview widget.</li>
-<li>Automatic save to default directory with copy and save-as options.</li>
+<li>High-performance circular buffer architecture prevents UI freezes, even when receiving thousands of log lines per second.</li>
+<li>Pause and resume the log stream at any time to inspect specific events.</li>
+<li><strong>Auto-scroll</strong> keeps you anchored to the newest log entries as they arrive.</li>
 </ul>
-<ol>
-<li><strong>Screen Video Recording</strong>:</li>
-</ol>
+<h3 id="filtering-and-searching">Priority Levels and Real-Time Search</h3>
 <ul>
-<li>Start and stop recording with elapsed time counter.</li>
-<li>Automatically downloads the <code>.mp4</code> video file to local storage when stopped.</li>
+<li>Filter logs by priority level: Verbose, Debug, Info, Warning, Error, and Fatal.</li>
+<li>Real-time text search lets you isolate logs by package name, PID, or message keywords.</li>
 </ul>
-<hr>
-<h2 id="8-settings-tab">8. Settings Tab</h2>
-<p><img src="screenshots/06<em>settings</em>tab.png" alt="Settings Tab" loading="lazy"></p>
-<p>Customize preferences and ADB resolution strategies.</p>
-<h3 id="key-features">Key Features:</h3>
-<ol>
-<li><strong>ADB Provider Configuration</strong>:</li>
-</ol>
+<h3 id="exporting-logs">Exporting and Saving Logs</h3>
 <ul>
-<li><strong>Bundled / System PATH</strong>: Automatically detects local or system ADB binary.</li>
-<li><strong>Custom ADB Path</strong>: Specify an explicit <code>adb.exe</code> path with a test connection validator.</li>
-</ul>
-<ol>
-<li><strong>Language & Layout</strong>:</li>
-</ol>
-<ul>
-<li>Seamlessly switch between <strong>English</strong> and <strong>Arabic</strong> with instant RTL/LTR interface adaptation.</li>
-</ul>
-<ol>
-<li><strong>Theming</strong>:</li>
-</ol>
-<ul>
-<li>High Contrast theme for low-vision users, Light mode, Dark mode, and System default.</li>
-</ul>
-<ol>
-<li><strong>Safety & Accessibility</strong>:</li>
-</ol>
-<ul>
-<li>Confirmation prompts before destructive actions.</li>
-<li>Detailed accessible description toggle.</li>
+<li>Clear current logs on screen with <code>Ctrl+K</code>.</li>
+<li>Export the entire buffer to a <code>.txt</code> file with one click to share with developers or save for diagnostics.</li>
 </ul>
 <hr>
-<h2 id="9-about-tab">9. About Tab</h2>
-<p><img src="screenshots/07<em>about</em>tab.png" alt="About Tab" loading="lazy"></p>
-<p>Displays current version (1.0.0), GNU GPLv3 license terms, developer metadata, diagnostic environment info, and official GitHub repository links.</p>
-<hr>
-<h2 id="10-frequently-asked-questions-troubleshooting">10. Frequently Asked Questions & Troubleshooting</h2>
-<h3 id="q1-the-device-is-not-detected-when-plugged-in-via-usb">Q1: The device is not detected when plugged in via USB?</h3>
+<h2 id="screen-tab">Screen and Media Tab</h2>
+<p>Tools to visually inspect and record your device display.</p>
+<h3 id="taking-screenshots">Taking Screenshots and Previewing</h3>
 <ul>
-<li>Ensure <strong>USB Debugging</strong> is enabled in device Developer Options.</li>
-<li>Check the phone screen and tap "Always allow from this computer".</li>
-<li>Verify that Windows OEM USB drivers are installed.</li>
+<li>Click <strong>Capture Screenshot</strong> or press <code>Ctrl+Shift+S</code>.</li>
+<li>Captures full-resolution PNG images with accessible image metadata.</li>
+<li><strong>Copy to Clipboard</strong> lets you paste the image into chat or graphics applications immediately.</li>
+<li><strong>Open Folder</strong> opens Windows File Explorer directly to your saved captures.</li>
 </ul>
-<h3 id="q2-how-do-i-connect-to-my-phone-over-wi-fi">Q2: How do I connect to my phone over Wi-Fi?</h3>
-<ol>
-<li>On Android 11+, go to Developer Options > Wireless Debugging.</li>
-<li>Tap "Pair device with pairing code", then enter the IP, port, and 6-digit code in the A11yAdbUI pairing dialog.</li>
-<li>Once paired, enter the connection IP/Port and click <strong>Connect Wirelessly</strong>.</li>
-</ol>
-<h3 id="q3-does-a11yadbui-require-administrator-privileges">Q3: Does A11yAdbUI require Administrator privileges?</h3>
+<h3 id="recording-screen">Recording Screen Video</h3>
 <ul>
-<li>No. Both the installer and portable version run under standard user privileges. All configuration is stored safely in <code>%APPDATA%\tecwindow\a11yAdbUI</code>.</li>
+<li>Click <strong>Start Recording</strong> to capture device screen activity in high-definition MP4.</li>
+<li>A live elapsed timer displays the recording duration.</li>
+<li>Click <strong>Stop & Save</strong> to cleanly stop recording and pull the video file to your computer.</li>
+</ul>
+<hr>
+<h2 id="settings-tab">Settings Tab</h2>
+<p>Customize A11yAdbUI to match your preferences and workflow.</p>
+<h3 id="language-and-themes">Language, Themes, and High Contrast</h3>
+<ul>
+<li><strong>Language</strong>: Switch between English (LTR) and Arabic (RTL) with immediate layout adjustment.</li>
+<li><strong>Theme</strong>: Choose between Dark, Light, and High Contrast (optimized for low-vision users).</li>
+</ul>
+<h3 id="adb-path-configuration">ADB Provider and Path Configuration</h3>
+<ul>
+<li><strong>Automatic</strong>: Searches for bundled ADB first, then system <code>PATH</code>.</li>
+<li><strong>Custom Path</strong>: Browse and select a specific <code>adb.exe</code> from your local disk.</li>
+</ul>
+<h3 id="updater-settings">Startup Updater Settings</h3>
+<ul>
+<li><strong>Check for updates on startup</strong>: Enable or disable the single non-intrusive update check when launching the app.</li>
+<li><strong>Check Now</strong>: Perform an on-demand update check anytime.</li>
+<li><strong>Default Storage Directories</strong>: Set custom save locations for screenshots, recordings, and extracted APKs.</li>
+</ul>
+<hr>
+<h2 id="about-and-updates">About and In-App Updates</h2>
+<p>The About tab provides application metadata, copyright information, and links to the official repository.</p>
+<h3 id="integrated-in-app-updater">Integrated In-App Updater</h3>
+<p>A11yAdbUI includes a secure update system:</p>
+<ul>
+<li>Press <code>F3</code> or click <strong>Check for Updates</strong> in Settings or About.</li>
+<li>When an update is available, a fully accessible dialog displays:</li>
+<li>New version number and release date.</li>
+<li>Formatted release notes and highlights.</li>
+<li>Download progress bar with percentage.</li>
+<li>The updater verifies cryptographic integrity via <strong>SHA-256</strong> checksum verification before launching the silent installer.</li>
+</ul>
+<hr>
+<h2 id="faq-troubleshooting">Frequently Asked Questions & Troubleshooting</h2>
+<h3 id="1-device-appears-as-unauthorized">1. Device appears as "Unauthorized"?</h3>
+<ul>
+<li><strong>Cause</strong>: The device has not yet authorized this PC's USB debugging key.</li>
+<li><strong>Solution</strong>: Check your phone screen for the "Allow USB debugging?" dialog. Check "Always allow from this computer" and tap <strong>Allow</strong>, then refresh the devices list in A11yAdbUI.</li>
+</ul>
+<h3 id="2-device-list-is-empty">2. Device list is empty?</h3>
+<ul>
+<li>Ensure USB Debugging is turned on in Developer Options.</li>
+<li>Try a different USB cable or a different USB port on your PC.</li>
+<li>Verify that your Android device OEM USB drivers are installed in Windows.</li>
+</ul>
+<h3 id="3-adb-executable-not-found">3. ADB executable not found?</h3>
+<ul>
+<li>Open the <a href="#settings-tab">Settings Tab</a> and verify your ADB path settings.</li>
+<li>Download the official Android SDK Platform-Tools and place the folder next to <code>A11yAdbUI.exe</code>.</li>
+</ul>
+<h3 id="4-wireless-connection-fails">4. Wireless connection fails?</h3>
+<ul>
+<li>Ensure your phone and PC are connected to the exact same Wi-Fi network.</li>
+<li>Verify the active IP address and port shown in your phone's Wireless Debugging settings (ports can change on reboot on Android 11+).</li>
+</ul>
+<hr>
+<h2 id="license-and-support">License and Support</h2>
+<p><strong>A11yAdbUI</strong> is free software licensed under the <strong>GNU General Public License v3.0 (GPLv3)</strong>.</p>
+<p>If you encounter issues or have suggestions to improve accessibility or features, please open an issue on GitHub:</p>
+<ul>
+<li><a href="https://github.com/MesterPerfect/A11yAdbUI/issues">GitHub Issues Tracker</a></li>
+<li>Official Repository: <a href="https://github.com/MesterPerfect/A11yAdbUI">https://github.com/MesterPerfect/A11yAdbUI</a></li>
 </ul>
   </main>
 </body>

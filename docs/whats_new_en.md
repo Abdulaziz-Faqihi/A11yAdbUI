@@ -1,55 +1,45 @@
-# What's New — A11yAdbUI
+# What's New in A11yAdbUI {#whats-new-title}
 
-## Version v1.0.0 (Official Initial Release) — October 6, 2026
+## Version 1.0.0 (Initial Official Release) {#v1-0-0}
 
-We are thrilled to announce the official release of **A11yAdbUI**; an accessible, modern, open-source graphical user interface for the Android Debug Bridge (ADB).
+We are pleased to introduce the first official, stable release of **A11yAdbUI**; an accessible, open-source graphical user interface for the Android Debug Bridge (ADB).
 
----
-
-### 🌟 Key Highlights & Features in This Release:
-
-#### ♿ 1. Accessibility First
-- **Full Screen Reader Compatibility**: Engineered for NVDA, JAWS, and Windows Narrator with explicit accessible names and descriptive text.
-- **Seamless Keyboard Traversal**: Custom-built table and text edit controls allow standard, fluid `Tab` / `Shift+Tab` traversal.
-- **Complete Keyboard Navigation**: Rapid access to all application tabs (`Alt+D`, `Alt+A`, `Alt+S`, `Alt+L`, `Alt+C`, `Alt+E`, `Alt+B`).
-- **New Global Function Keys**:
-  - `F1`: Open the comprehensive HTML User Guide.
-  - `F2`: Display What's New notes.
-  - `F3`: Trigger an instant check for updates.
-- **High Contrast Theme**: Specially tuned high-contrast palette for low-vision users, alongside Dark, Light, and System modes.
-
-#### 📱 2. Advanced Device Management
-- **Real-Time Discovery**: Continuous, instant detection of USB and network-connected devices.
-- **Wireless Connection & Pairing**: Connect over Wi-Fi and pair via pairing codes for Android 11+ devices.
-- **Hardware Diagnostics**: View battery level, charge status, Android version, SDK level, and hardware details.
-- **Safe Reboot Control**: Reboot to Normal, Recovery, Bootloader, and Fastboot modes.
-
-#### 📦 3. Application Lifecycle Management
-- **Install APKs**: Drag-and-drop file support with options for version downgrade, reinstall, and automatic permission granting.
-- **Extract APKs**: Pull any installed application package directly to your computer with a single click.
-- **App Control**: Launch activities, force stop processes, clear data and cache, and uninstall with optional data preservation.
-- **Package Details**: Inspect permissions, installation times, and APK file paths.
-
-#### 📋 4. Real-Time Logcat Stream
-- High-performance circular buffer prevents UI stutter even during heavy log bursts.
-- Instant search and filtering by level (Verbose, Debug, Info, Warn, Error, Fatal).
-- Auto-scroll toggle, pause/resume streaming, and file export.
-
-#### 💻 5. ADB Shell & Terminal
-- **Standard Command Mode**: Tokenized and safe argument execution with history navigation.
-- **Advanced Terminal Mode**: Interactive shell execution for power users.
-
-#### 📸 6. Screen Capture & Recording
-- Full native resolution screenshot capture with preview and auto-save.
-- Video screen recording with an active timer and automated MP4 extraction.
-
-#### 🔄 7. Integrated In-App Updates
-- Automatic once-per-startup update check (customizable in Settings).
-- Interactive update dialog with localized release notes, SHA-256 verification, and automated background installation.
+This release is designed to deliver a modern, comfortable, and seamless desktop experience that puts accessibility and screen reader compatibility at the top of its priorities, ensuring the tool is straightforward for beginners and dependable for developers and advanced users alike.
 
 ---
 
-### 🚀 Roadmap & Future Enhancements:
-- **Screen Mirroring**: Real-time display streaming and computer-based input control via Scrcpy.
-- **A11yAdbUI Companion Bridge**: Extraction of localized application labels and high-resolution icons.
-- **Extended Fastboot Tooling**: Additional firmware flashing and partition management tools.
+### Highlights of this Release:
+
+- **Accessibility-First Experience**: Complete, native compatibility with Windows screen readers (NVDA, JAWS, and Windows Narrator), featuring concise labels and descriptive announcements for all interactive controls.
+- **Smooth Keyboard Navigation**: Full keyboard navigation across all features and dialogs with logical focus order and no mouse dependency.
+- **Direct Global Function Keys**:
+  - `F1`: Open the comprehensive User Guide in interactive HTML format matching the selected interface language.
+  - `F2`: Open the What's New dialog and release notes to explore recent changes.
+  - `F3`: Check for new application updates immediately on demand.
+- **Advanced Device Management**:
+  - Instant automatic discovery of connected USB devices and emulators.
+  - Wireless Wi-Fi connection and numeric pairing code support for Android 11+ devices.
+  - Comprehensive diagnostic panel reporting device model, Android OS version, API level, and live battery percentage.
+  - Safe reboot controls (Reboot System, Recovery mode, and Bootloader/Fastboot).
+- **Comprehensive Application Management (Apps)**:
+  - Browse and filter installed packages (User apps, System apps, and All apps).
+  - Install APK packages with drag-and-drop support and advanced installation flags (allow downgrade, reinstall keeping data, and grant runtime permissions).
+  - Extract installed APK packages directly to your PC with one click.
+  - Full app lifecycle control: Launch app, Force Stop unresponsive processes, Clear Data, and clean Uninstallation.
+- **ADB Command Console & Shell**:
+  - Safe command execution mode with command history navigation using Up and Down arrow keys.
+  - Interactive terminal mode for continuous tools requiring live terminal sessions.
+  - Fully accessible output viewer supporting arrow key reading and clipboard copying.
+- **Live System Logs (Logcat)**:
+  - High-performance circular buffer architecture preventing interface lag during heavy log bursts.
+  - Instant filtering by log priority levels (Verbose, Debug, Info, Warning, Error, Fatal).
+  - Real-time search, pause/resume streaming, and one-click text file export.
+- **Screen & Media Tools**:
+  - High-resolution screenshot capture with accessible image preview and immediate clipboard copying.
+  - Device screen video recording in MP4 format with a live elapsed counter and safe file extraction.
+- **Integrated In-App Updater**:
+  - Optional non-intrusive update check upon program startup (configurable in Settings).
+  - Accessible update dialog displaying release notes, download progress bar, and silent installer launch protected by cryptographic SHA-256 checksum verification.
+- **Visual & Linguistic Customization**:
+  - Native bilingual support for Arabic and English with full RTL and LTR layout switching.
+  - Three distinct themes: Dark theme, Light theme, and High Contrast theme tailored for low-vision users.

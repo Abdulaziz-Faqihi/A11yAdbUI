@@ -306,8 +306,14 @@ def markdown_to_html(md_text: str, is_arabic: bool = False) -> str:
         if m_head:
             close_list()
             level = len(m_head.group(1))
-            heading_text = m_head.group(2).strip()
-            slug = re.sub(r"[^\w\-]+", "-", heading_text.lower()).strip("-")
+            raw_heading = m_head.group(2).strip()
+            m_anchor = re.search(r"\s*\{#([\w\-]+)\}\s*$", raw_heading)
+            if m_anchor:
+                slug = m_anchor.group(1)
+                heading_text = raw_heading[: m_anchor.start()].strip()
+            else:
+                heading_text = raw_heading
+                slug = re.sub(r"[^\w\-]+", "-", heading_text.lower()).strip("-")
             parsed = _parse_inline(heading_text)
             html_out.append(f'<h{level} id="{slug}">{parsed}</h{level}>')
             continue
@@ -382,7 +388,8 @@ def build_docs() -> list[Path]:
 
         text = src.read_text(encoding="utf-8")
         title_match = re.search(r"^#\s+(.+)$", text, re.MULTILINE)
-        title = title_match.group(1).strip() if title_match else fallback_title
+        raw_title = title_match.group(1).strip() if title_match else fallback_title
+        title = re.sub(r"\s*\{#[\w\-]+\}\s*$", "", raw_title).strip()
 
         body_html = markdown_to_html(text, is_arabic=is_ar)
         full_html = HTML_TEMPLATE.format(
