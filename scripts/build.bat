@@ -96,6 +96,16 @@ if "!CLEAN_FAILED!"=="1" (
 )
 
 echo ========================================================
+echo Generating HTML documentation from Markdown ...
+echo ========================================================
+"%VENV_DIR%\Scripts\python.exe" "%REPO_ROOT%\scripts\build_docs.py"
+if errorlevel 1 (
+    echo [ERROR] Documentation generation failed.
+    popd
+    exit /b 1
+)
+
+echo ========================================================
 echo Building A11yAdbUI standalone distribution with cx-Freeze
 echo ========================================================
 
@@ -128,6 +138,13 @@ if not exist "%REPO_ROOT%\dist\A11yAdbUI\languages\ar\language.json" (
     echo [ERROR] Distribution missing required language files: dist\A11yAdbUI\languages\ar\language.json
     popd
     exit /b 1
+)
+
+:: Copy platform-tools if present in repository root
+if exist "%REPO_ROOT%\platform-tools\adb.exe" (
+    echo [INFO] Bundling platform-tools into distribution output ...
+    if not exist "%REPO_ROOT%\dist\A11yAdbUI\platform-tools" mkdir "%REPO_ROOT%\dist\A11yAdbUI\platform-tools"
+    xcopy /E /I /Y "%REPO_ROOT%\platform-tools" "%REPO_ROOT%\dist\A11yAdbUI\platform-tools" >nul
 )
 
 echo ========================================================

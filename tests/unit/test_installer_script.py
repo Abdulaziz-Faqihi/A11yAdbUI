@@ -13,7 +13,7 @@ def test_inno_setup_script_structure() -> None:
 
     # 1. App metadata
     assert '#define MyAppName "A11yAdbUI"' in content
-    assert '#define MyAppVersion "0.1.0"' in content
+    assert '#define MyAppVersion "1.0.0"' in content
     assert '#define MyAppURL "https://github.com/MesterPerfect/A11yAdbUI"' in content
     assert "DefaultDirName={autopf}\\tecwindow\\{#MyAppName}" in content
     assert "DefaultGroupName=tecwindow\\{#MyAppName}" in content

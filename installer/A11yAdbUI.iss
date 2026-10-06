@@ -2,7 +2,7 @@
 ; Accessible Graphical User Interface for Android Debug Bridge (ADB)
 
 #define MyAppName "A11yAdbUI"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "1.0.0"
 #define MyAppPublisher "tecwindow"
 #define MyAppCopyright "Copyright (C) 2026 tecwindow & A11yAdbUI Contributors"
 #define MyAppDescription "Accessible Graphical User Interface for Android Debug Bridge (ADB)"

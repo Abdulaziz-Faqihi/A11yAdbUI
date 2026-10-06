@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "a11yadbui"
-version = "0.1.0"
+version = "1.0.0"
 description = "An accessible graphical user interface for Android Debug Bridge (ADB)"
 readme = "README.md"
 requires-python = ">=3.11"

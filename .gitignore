@@ -217,3 +217,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Platform Tools binaries (bundled during build, not tracked in git)
+platform-tools/*
+!platform-tools/.gitkeep
+!platform-tools/README.txt

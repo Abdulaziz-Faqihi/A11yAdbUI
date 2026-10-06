@@ -196,6 +196,12 @@ try:
         "bin_path_excludes": bin_path_excludes,
         "include_files": [
             ("languages", "languages"),
+            ("docs", "docs"),
+            *(
+                [("platform-tools", "platform-tools")]
+                if (Path("platform-tools") / "adb.exe").is_file()
+                else []
+            ),
         ],
     }
 
@@ -209,7 +215,7 @@ try:
 
     setup(
         name="A11yAdbUI",
-        version="0.1.0",
+        version="1.0.0",
         description="An accessible graphical user interface for Android Debug Bridge (ADB)",
         options={"build_exe": build_exe_options},
         executables=executables,
