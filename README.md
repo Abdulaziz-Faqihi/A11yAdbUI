@@ -10,9 +10,9 @@
 
 ## ما هو A11yAdbUI؟
 
-**A11yAdbUI** هو برنامج مجاني ومفتوح المصدر يعمل على نظام Windows، يهدف إلى تسهيل التعامل مع أداة أندرويد الرسمية Android Debug Bridge (ADB) عبر واجهة رسومية عصرية وبسيطة.
+**A11yAdbUI** هو برنامج مجاني ومفتوح المصدر متعدد المنصات (Cross-Platform) يعمل بتوافق كامل على أنظمة **Windows** و**Linux** و**macOS**، ويهدف إلى تسهيل التعامل مع أداة أندرويد الرسمية Android Debug Bridge (ADB) عبر واجهة رسومية عصرية وبسيطة وميسرة.
 
-صُمم البرنامج لتكون **إمكانية الوصول (Accessibility)** والتوافق مع قارئات الشاشة (مثل NVDA وJAWS وWindows Narrator) أولوية قصوى منذ أول سطر برمجي، مع توفير تجربة استخدام ممتعة وسلسة للمبتدئين، وقوة ومرونة تلبي احتياجات المطورين والمستخدمين المتقدمين.
+صُمم البرنامج لتكون **إمكانية الوصول (Accessibility)** والتوافق مع قارئات الشاشة أولوية قصوى منذ أول سطر برمجي؛ حيث يدعم بشكل أصيل قارئات الشاشة على ويندوز (مثل NVDA وJAWS وWindows Narrator)، وقارئ الشاشة Orca على Linux، وقارئ الشاشة VoiceOver على macOS، مع توفير تجربة استخدام ممتعة وسلسة للمبتدئين، وقوة ومرونة تلبي احتياجات المطورين والمستخدمين المتقدمين.
 
 البرنامج مفتوح المصدر ومرخص تحت رخصة جنو العمومية الإصدار الثالث (GNU GPLv3)، لضمان الشفافية وحرية الاستخدام والتطوير المشترك.
 
@@ -44,18 +44,30 @@
 
 ## تحميل البرنامج - Download
 
-يمكنكم تحميل أحدث إصدار من برنامج A11yAdbUI عبر صفحة الإصدارات في GitHub:
+يمكنكم تحميل أحدث إصدار من برنامج A11yAdbUI لمختلف أنظمة التشغيل عبر صفحة الإصدارات في GitHub:
 
 [![تحميل A11yAdbUI](https://img.shields.io/badge/Download-A11yAdbUI_v1.0.0-0969da?style=for-the-badge&logo=github)](https://github.com/MesterPerfect/A11yAdbUI/releases)
 
-كما يمكنكم تثبيت البرنامج وتحديثه مباشرة عبر أداة إدارة الحزم في ويندوز **Winget**:
+### خيارات التنزيل حسب نظام التشغيل:
 
-```bash
-winget install --id=tecwindow.A11yAdbUI -e
-```
+#### 🪟 نظام Windows:
+- **ملف التثبيت التلقائي (Installer Setup)**: تنزيل ملف `A11yAdbUI_Setup.exe` وتشغيله لتثبيت البرنامج مع إنشاء اختصارات سطح المكتب وقائمة ابدأ.
+- **عبر مدير حزم ويندوز (WinGet)**:
+  ```bash
+  winget install --id=tecwindow.A11yAdbUI -e
+  ```
+- **النسخة المحمولة (Portable)**: تنزيل ملف `A11yAdbUI_Windows_Portable_v1.0.0.zip` وفك ضغطه والتشغيل المباشر لملف `A11yAdbUI.exe`.
 
-### النسخة المحمولة (Portable Version)
-تتوفر أيضًا نسخة محمولة جاهزة للاستخدام المباشر دون تثبيت بصيغة ملف مضغوط `.zip` من صفحة الإصدارات، حيث يمكنك فك ضغطها في أي مجلد وتشغيل `A11yAdbUI.exe` فورًا.
+#### 🐧 أنظمة Linux:
+- **حزمة التثبيت لديبيان وأوبونتو (Debian / Ubuntu Package)**: تنزيل ملف `A11yAdbUI_Linux_Installer_v1.0.0.deb` وتثبيته عبر:
+  ```bash
+  sudo dpkg -i A11yAdbUI_Linux_Installer_v1.0.0.deb
+  ```
+- **النسخة المحمولة (Portable Archive)**: تنزيل ملف الأرشيف `A11yAdbUI_Linux_Portable_v1.0.0.tar.gz` وفك ضغطه وتشغيل الملف التنفيذي `A11yAdbUI`.
+
+#### 🍏 نظام macOS:
+- **صورة القرص (Apple Disk Image)**: تنزيل ملف `A11yAdbUI_macOS_Installer_v1.0.0.dmg` وفتح الملف وسحب البرنامج إلى مجلد التطبيقات (Applications).
+- **النسخة المحمولة (Portable)**: تنزيل أرشيف `A11yAdbUI_macOS_Portable_v1.0.0.zip` وفك ضغطه وتشغيل البرنامج مباشرة.
 
 ---
 
@@ -86,31 +98,61 @@ winget install --id=tecwindow.A11yAdbUI -e
 إذا كنت مطورًا أو ترغب في تجربة البرنامج من الكود المصدري، يمكنك اتباع الخطوات البسيطة التالية:
 
 ### المتطلبات الأساسية
-- نظام التشغيل Windows 10 أو Windows 11 (64-bit).
-- بيئة [Python 3.11](https://www.python.org/downloads/) أو أحدث مثبتة على جهازك.
-- أداة Git لاستنساخ المستودع.
+- **نظام التشغيل**: Windows 10/11 (64-bit)، أو إحدى توزيعات Linux الحديثة (Ubuntu، Debian، Fedora، Arch Linux، إلخ)، أو macOS 12 أو أحدث.
+- **Python**: بيئة [Python 3.11](https://www.python.org/downloads/) أو أحدث مثبتة على جهازك.
+- **Git**: أداة Git لاستنساخ المستودع.
+- **أداة ADB**: أداة Android Debug Bridge (مضمنة مع الحزم أو عبر مدير الحزم في نظامك مثل `sudo apt install adb` أو `brew install android-platform-tools`).
 
 ### خطوات التهيئة والتشغيل
+
 1. استنسخ مستودع المشروع:
    ```bash
    git clone https://github.com/MesterPerfect/A11yAdbUI.git
    cd A11yAdbUI
    ```
 
-2. قم بتهيئة البيئة الافتراضية وتثبيت كافة المتطلبات عبر السكربت الجاهز:
-   ```cmd
-   scripts\setup_env.bat
-   ```
+2. قم بتهيئة البيئة الافتراضية وتثبيت كافة المتطلبات:
+   - **على نظام Windows**:
+     ```cmd
+     scripts\setup_env.bat
+     ```
+   - **على أنظمة Linux و macOS**:
+     ```bash
+     chmod +x scripts/*.sh
+     ./scripts/setup_env.sh
+     ```
 
 3. لتشغيل البرنامج مباشرة:
-   ```cmd
-   scripts\run.bat
-   ```
+   - **على نظام Windows**:
+     ```cmd
+     scripts\run.bat
+     ```
+   - **على أنظمة Linux و macOS**:
+     ```bash
+     ./scripts/run.sh
+     ```
 
-4. لبناء الحزمة التنفيذية المستقلة والمثبت (Executable & Installer):
-   ```cmd
-   scripts\build.bat
-   ```
+4. لتشغيل الاختبارات وفحص الكود:
+   - **على نظام Windows**:
+     ```cmd
+     scripts\test.bat
+     scripts\check.bat
+     ```
+   - **على أنظمة Linux و macOS**:
+     ```bash
+     ./scripts/test.sh
+     ./scripts/check.sh
+     ```
+
+5. لبناء الحزمة التنفيذية المستقلة (Standalone Distribution):
+   - **على نظام Windows**:
+     ```cmd
+     scripts\build.bat
+     ```
+   - **على أنظمة Linux و macOS**:
+     ```bash
+     ./scripts/build.sh
+     ```
 
 ---
 

@@ -142,6 +142,20 @@ pytest
 
 must pass.
 
+You can run automated test and lint suites using the provided platform scripts:
+
+On Windows:
+```cmd
+scripts\test.bat
+scripts\check.bat
+```
+
+On Linux and macOS:
+```bash
+./scripts/test.sh
+./scripts/check.sh
+```
+
 Add unit tests for:
 
 * new models
@@ -204,7 +218,7 @@ Before adding a dependency:
 1. Check whether the standard library is sufficient.
 2. Check existing project dependencies.
 3. Check Python compatibility.
-4. Check Windows compatibility.
+4. Check cross-platform compatibility (Windows, Linux, macOS).
 5. Check license compatibility.
 6. Consider maintenance cost.
 

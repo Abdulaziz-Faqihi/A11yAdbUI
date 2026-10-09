@@ -199,7 +199,10 @@ try:
             ("docs", "docs"),
             *(
                 [("platform-tools", "platform-tools")]
-                if (Path("platform-tools") / "adb.exe").is_file()
+                if (
+                    (Path("platform-tools") / "adb.exe").is_file()
+                    or (Path("platform-tools") / "adb").is_file()
+                )
                 else []
             ),
         ],

@@ -48,12 +48,12 @@ The table of contents at the beginning helps you quickly navigate to any specifi
 
 ## What is A11yAdbUI? {#what-is-a11yadbui}
 
-**A11yAdbUI** is a free, open-source Windows application that provides an accessible, clean graphical user interface for the Android Debug Bridge (ADB).
+**A11yAdbUI** is a free, open-source, cross-platform desktop application supporting **Windows**, **Linux**, and **macOS** that provides an accessible, clean graphical user interface for the Android Debug Bridge (ADB).
 
-The application is built with **Accessibility** as an uncompromised first-class requirement from day one, offering seamless compatibility with major Windows screen readers, including:
-- NVDA
-- JAWS
-- Windows Narrator
+The application is built with **Accessibility** as an uncompromised first-class requirement from day one, offering seamless compatibility with major desktop screen readers across operating systems, including:
+- **Windows**: NVDA, JAWS, and Windows Narrator
+- **Linux**: Orca (via AT-SPI)
+- **macOS**: VoiceOver (via NSAccessibility)
 
 A11yAdbUI is designed for everyone: beginners can manage Android devices with clear, intuitive visual controls without wrestling with complex terminal flags, while developers and advanced users retain full power, flexibility, and diagnostic insight.
 
@@ -90,36 +90,59 @@ A11yAdbUI offers a comprehensive toolkit to manage, inspect, and troubleshoot An
 
 ### Download {#download}
 
-You can always download the latest release of A11yAdbUI from the official GitHub Releases page:
+You can always download the latest release of A11yAdbUI for your operating system from the official GitHub Releases page:
 - [A11yAdbUI GitHub Releases](https://github.com/MesterPerfect/A11yAdbUI/releases)
 
-You can also install and update A11yAdbUI using the official Windows Package Manager (**WinGet**):
+### Installer and Portable Versions {#install-and-portable}
 
-```bash
-winget install --id=tecwindow.A11yAdbUI -e
-```
+A11yAdbUI is available in both installable and portable packages across supported desktop operating systems:
 
-### Installer and Portable Version {#install-and-portable}
-
-Two distribution formats are available:
-
+#### 🪟 Windows Packages
 1. **Setup Installer (`A11yAdbUI_Setup.exe`)**:
    - Run the setup wizard to install A11yAdbUI on your computer.
    - Supports language selection, desktop shortcut creation, and Start Menu integration.
-2. **Portable ZIP Archive (`A11yAdbUI_Windows_Portable_v1.0.0.zip`)**:
+2. **Windows Package Manager (WinGet)**:
+   ```bash
+   winget install --id=tecwindow.A11yAdbUI -e
+   ```
+3. **Portable ZIP Archive (`A11yAdbUI_Windows_Portable_v1.0.0.zip`)**:
    - Extract the ZIP archive into any folder on your PC (or a USB flash drive).
    - Run `A11yAdbUI.exe` directly without installation or system modifications.
 
+#### 🐧 Linux Packages
+1. **Debian / Ubuntu Package (`A11yAdbUI_Linux_Installer_v1.0.0.deb`)**:
+   - Install using your graphical software installer or via terminal:
+     ```bash
+     sudo dpkg -i A11yAdbUI_Linux_Installer_v1.0.0.deb
+     ```
+2. **Portable Tarball Archive (`A11yAdbUI_Linux_Portable_v1.0.0.tar.gz`)**:
+   - Extract the archive to any directory and execute the `A11yAdbUI` binary:
+     ```bash
+     tar -xzf A11yAdbUI_Linux_Portable_v1.0.0.tar.gz
+     cd A11yAdbUI && ./A11yAdbUI
+     ```
+
+#### 🍏 macOS Packages
+1. **Apple Disk Image (`A11yAdbUI_macOS_Installer_v1.0.0.dmg`)**:
+   - Open the `.dmg` image and drag A11yAdbUI to your Applications folder.
+2. **Portable ZIP Archive (`A11yAdbUI_macOS_Portable_v1.0.0.zip`)**:
+   - Unzip anywhere and launch the application directly.
+
 ### System Requirements and ADB {#system-requirements-adb}
 
-- **Operating System**: Windows 10 or Windows 11 (64-bit).
+- **Operating System**:
+  - **Windows**: Windows 10 or Windows 11 (64-bit).
+  - **Linux**: Any modern 64-bit distribution (Ubuntu 22.04+, Debian 12+, Fedora 38+, Arch Linux, openSUSE).
+  - **macOS**: macOS 12 (Monterey) or later (Apple Silicon and Intel architectures).
 - **Android Device Setup**:
   - Enable **Developer Options** on your Android device (tap Build Number 7 times in Settings > About Phone).
   - Enable **USB Debugging** in Developer Options.
-- **ADB Executable**:
-  - A11yAdbUI detects ADB automatically if it is available in your system `PATH`.
-  - Alternatively, place Google's official `platform-tools` folder next to the program executable.
-  - Or specify the exact path to `adb.exe` in the [Settings Tab](#settings-tab).
+- **ADB Executable Setup**:
+  - **Windows**: A11yAdbUI detects ADB automatically if available in system `PATH`, or from the bundled `platform-tools` folder next to `A11yAdbUI.exe`, or via a custom path in Settings.
+  - **Linux**: Install ADB via your distribution's package manager (`sudo apt install adb` on Debian/Ubuntu, `sudo dnf install android-tools` on Fedora, `sudo pacman -S android-tools` on Arch), or specify a custom `adb` path in Settings.
+  - **macOS**: Install ADB via Homebrew (`brew install android-platform-tools`) or place Google's Platform-Tools in your path or point to it in Settings.
+- **Linux USB Permissions Note**:
+  - On Linux, if your device is detected as `unauthorized` or `no permissions`, install Android udev rules (e.g. `sudo apt install android-sdk-platform-tools-common` or package `android-udev-rules`) and ensure your user belongs to the `plugdev` group.
 
 ---
 
@@ -317,8 +340,11 @@ Customize A11yAdbUI to match your preferences and workflow.
 
 ### ADB Provider and Path Configuration {#adb-path-configuration}
 
-- **Automatic**: Searches for bundled ADB first, then system `PATH`.
-- **Custom Path**: Browse and select a specific `adb.exe` from your local disk.
+- **Automatic**: Searches for bundled ADB first, then system `PATH` (`adb.exe` on Windows or `adb` on Linux/macOS).
+- **Custom Path**: Browse and select a specific `adb` binary from your local disk.
+- **Cross-Platform Storage**: Configuration and logs are saved in standard user directories:
+  - **Windows**: `%APPDATA%\tecwindow\a11yAdbUI\config\settings.json` (logs under `logs\`)
+  - **Linux / macOS**: `~/.config/a11yadbui/settings.json` (logs under `~/.config/a11yadbui/logs/`)
 
 ### Startup Updater Settings {#updater-settings}
 
@@ -340,7 +366,7 @@ A11yAdbUI includes a secure update system:
   - New version number and release date.
   - Formatted release notes and highlights.
   - Download progress bar with percentage.
-- The updater verifies cryptographic integrity via **SHA-256** checksum verification before launching the silent installer.
+- The updater verifies cryptographic integrity via **SHA-256** checksum verification before launching the silent installer or archive.
 
 ---
 
@@ -350,14 +376,26 @@ A11yAdbUI includes a secure update system:
 - **Cause**: The device has not yet authorized this PC's USB debugging key.
 - **Solution**: Check your phone screen for the "Allow USB debugging?" dialog. Check "Always allow from this computer" and tap **Allow**, then refresh the devices list in A11yAdbUI.
 
-### 2. Device list is empty?
-- Ensure USB Debugging is turned on in Developer Options.
-- Try a different USB cable or a different USB port on your PC.
-- Verify that your Android device OEM USB drivers are installed in Windows.
+### 2. Device list is empty or shows permission errors?
+- Ensure USB Debugging is turned on in Developer Options on your device.
+- Try a different USB cable or a different USB port on your computer.
+- **Windows**: Verify that your Android device OEM USB drivers are installed.
+- **Linux**: Verify USB udev rules. Many distributions require installing `android-sdk-platform-tools-common` or `android-udev-rules`, and adding your user account to the `plugdev` group (`sudo usermod -aG plugdev $USER`).
+- **macOS**: Ensure you have granted any necessary USB accessory connection permissions in macOS System Settings.
 
 ### 3. ADB executable not found?
 - Open the [Settings Tab](#settings-tab) and verify your ADB path settings.
-- Download the official Android SDK Platform-Tools and place the folder next to `A11yAdbUI.exe`.
+- **Windows**: Download Google's official Android SDK Platform-Tools and place the folder next to `A11yAdbUI.exe`.
+- **Linux**: Install ADB via your package manager:
+  ```bash
+  sudo apt install adb          # Debian / Ubuntu / Mint
+  sudo dnf install android-tools # Fedora / RHEL
+  sudo pacman -S android-tools  # Arch Linux / Manjaro
+  ```
+- **macOS**: Install ADB via Homebrew:
+  ```bash
+  brew install android-platform-tools
+  ```
 
 ### 4. Wireless connection fails?
 - Ensure your phone and PC are connected to the exact same Wi-Fi network.

@@ -215,12 +215,12 @@
 </ul>
 <hr>
 <h2 id="what-is-a11yadbui">ما هو A11yAdbUI؟</h2>
-<p><strong>A11yAdbUI</strong> هو برنامج مجاني ومفتوح المصدر مخصص لنظام التشغيل Windows، يهدف إلى توفير واجهة مستخدم رسومية شاملة وميسّرة لأداة Android Debug Bridge (ADB).</p>
-<p>تم بناء البرنامج مع مراعاة أعلى معايير <strong>إمكانية الوصول (Accessibility)</strong> منذ الخطوة الأولى، ليعمل بتوافق تام وسلس مع مختلف قارئات الشاشة الشائعة على ويندوز، بما في ذلك:</p>
+<p><strong>A11yAdbUI</strong> هو برنامج مجاني ومفتوح المصدر متعدد المنصات (Cross-Platform) يعمل بتوافق كامل على أنظمة <strong>Windows</strong> و<strong>Linux</strong> و<strong>macOS</strong>، ويهدف إلى توفير واجهة مستخدم رسومية شاملة وميسّرة لأداة Android Debug Bridge (ADB).</p>
+<p>تم بناء البرنامج مع مراعاة أعلى معايير <strong>إمكانية الوصول (Accessibility)</strong> منذ الخطوة الأولى، ليعمل بتوافق تام وسلس مع مختلف قارئات الشاشة الشائعة عبر أنظمة التشغيل المكتبية المختلفة:</p>
 <ul>
-<li>NVDA</li>
-<li>JAWS</li>
-<li>Windows Narrator</li>
+<li><strong>Windows</strong>: قارئات الشاشة NVDA و JAWS و Windows Narrator.</li>
+<li><strong>Linux</strong>: قارئ الشاشة Orca (من خلال واجهة AT-SPI).</li>
+<li><strong>macOS</strong>: قارئ الشاشة VoiceOver (من خلال واجهة إمكانية الوصول في نظام ماك).</li>
 </ul>
 <p>يسعى البرنامج لتلبية احتياجات كافة فئات المستخدمين؛ حيث يقدم واجهة واضحة ومباشرة للمستخدمين المبتدئين دون الحاجة لكتابة أوامر سطر الأوامر المعقدة، وفي الوقت ذاته يوفر أدوات قوية ومرنة يعتمد عليها المطورون والمستخدمون المتقدمون.</p>
 <p>البرنامج مرخص بالكامل تحت رخصة جنو العمومية الإصدار الثالث (GNU GPLv3)، وهو متاح للجميع للاستخدام والتطوير والمشاركة بحرية تامة.</p>
@@ -250,41 +250,97 @@
 <hr>
 <h2 id="download-and-install">التنزيل والتثبيت</h2>
 <h3 id="download">التنزيل</h3>
-<p>يمكنك دائمًا الحصول على أحدث إصدار من برنامج A11yAdbUI عبر صفحة الإصدارات في GitHub:</p>
+<p>يمكنك دائمًا الحصول على أحدث إصدار من برنامج A11yAdbUI لمختلف أنظمة التشغيل عبر صفحة الإصدارات في GitHub:</p>
 <ul>
 <li><a href="https://github.com/MesterPerfect/A11yAdbUI/releases">صفحة إصدارات A11yAdbUI على GitHub</a></li>
 </ul>
-<p>كما يمكنك تثبيت البرنامج أو تحديثه بضغطة زر واحدة عبر مدير حزم ويندوز الرسمي (WinGet):</p>
-<pre><code class="language-bash">winget install --id=tecwindow.A11yAdbUI -e</code></pre>
-<h3 id="install-and-portable">التثبيت والنسخة المحمولة</h3>
-<p>يتوفر البرنامج بصيغتين لتناسب جميع الاحتياجات:</p>
+<h3 id="install-and-portable">حزم التثبيت والنسخ المحمولة</h3>
+<p>يتوفر البرنامج بصيغ متعددة جاهزة لتناسب كافة أنظمة التشغيل المكتبية المدعومة:</p>
+<h4 id="حزم-نظام-windows">🪟 حزم نظام Windows:</h4>
 <ol>
 <li><strong>ملف التثبيت التلقائي (Installer Setup)</strong>:</li>
 </ol>
 <ul>
 <li>قم بتنزيل ملف <code>A11yAdbUI_Setup.exe</code> وتشغيله.</li>
 <li>يتيح لك معالج التثبيت اختيار لغة التثبيت (العربية أو الإنجليزية)، وإنشاء اختصار على سطح المكتب وفي قائمة ابدأ.</li>
-<li>يتكفل المثبت بتهيئة كافة الروابط والملفات المطلوبة تلقائيًا.</li>
 </ul>
+<ol>
+<li><strong>عبر مدير حزم ويندوز (WinGet)</strong>:</li>
+</ol>
+<p>   <code></code>`bash</p>
+<p>   winget install --id=tecwindow.A11yAdbUI -e</p>
+<p>   <code></code>`</p>
 <ol>
 <li><strong>النسخة المحمولة (Portable Zip)</strong>:</li>
 </ol>
 <ul>
 <li>قم بتنزيل ملف الأرشيف المضغوط <code>A11yAdbUI<em>Windows</em>Portable_v1.0.0.zip</code>.</li>
-<li>استخرج محتويات الملف في مجلد خاص ومستقل على حاسوبك (مثل مجلد داخل القرص <code>C:</code> أو على وحدة تخزين خارجية).</li>
-<li>شغّل البرنامج مباشرة من خلال فتح ملف <code>A11yAdbUI.exe</code> دون الحاجة لأي تثبيت مسبق.</li>
+<li>استخرج محتويات الملف في أي مجلد وشغّل <code>A11yAdbUI.exe</code> مباشرة دون تثبيت.</li>
+</ul>
+<h4 id="حزم-أنظمة-linux">🐧 حزم أنظمة Linux:</h4>
+<ol>
+<li><strong>حزمة التثبيت لديبيان وأوبونتو (Debian / Ubuntu Package)</strong>:</li>
+</ol>
+<ul>
+<li>قم بتنزيل ملف <code>A11yAdbUI<em>Linux</em>Installer_v1.0.0.deb</code> وتثبيته عبر مركز البرامج أو عبر الطرفية:</li>
+</ul>
+<p>     <code></code>`bash</p>
+<p>     sudo dpkg -i A11yAdbUI<em>Linux</em>Installer_v1.0.0.deb</p>
+<p>     <code></code>`</p>
+<ol>
+<li><strong>الأرشيف المحمول (Portable Tarball)</strong>:</li>
+</ol>
+<ul>
+<li>قم بتنزيل ملف الأرشيف <code>A11yAdbUI<em>Linux</em>Portable_v1.0.0.tar.gz</code> وفك ضغطه وتشغيل البرنامج:</li>
+</ul>
+<p>     <code></code>`bash</p>
+<p>     tar -xzf A11yAdbUI<em>Linux</em>Portable_v1.0.0.tar.gz</p>
+<p>     cd A11yAdbUI && ./A11yAdbUI</p>
+<p>     <code></code>`</p>
+<h4 id="حزم-نظام-macos">🍏 حزم نظام macOS:</h4>
+<ol>
+<li><strong>صورة القرص (Apple Disk Image)</strong>:</li>
+</ol>
+<ul>
+<li>قم بتنزيل ملف <code>A11yAdbUI<em>macOS</em>Installer_v1.0.0.dmg</code> وفتحه وسحب أيقونة البرنامج إلى مجلد التطبيقات (Applications).</li>
+</ul>
+<ol>
+<li><strong>النسخة المحمولة (Portable Zip)</strong>:</li>
+</ol>
+<ul>
+<li>قم بتنزيل ملف <code>A11yAdbUI<em>macOS</em>Portable_v1.0.0.zip</code> وفك ضغطه وتشغيله مباشرة.</li>
 </ul>
 <h3 id="system-requirements-adb">متطلبات التشغيل وأداة ADB</h3>
 <ul>
-<li><strong>نظام التشغيل</strong>: Windows 10 أو Windows 11 (بمعمارية 64-bit).</li>
+<li><strong>نظام التشغيل</strong>:</li>
+<li><strong>Windows</strong>: Windows 10 أو Windows 11 (بمعمارية 64-bit).</li>
+<li><strong>Linux</strong>: إحدى توزيعات Linux الحديثة بمعمارية 64-bit (مثل Ubuntu 22.04+، Debian 12+، Fedora 38+، Arch Linux، openSUSE).</li>
+<li><strong>macOS</strong>: إصدار macOS 12 (Monterey) أو أحدث (يعمل على معالجات Apple Silicon ومعالجات Intel).</li>
 <li><strong>إعدادات الهاتف المحمول</strong>:</li>
-<li>يجب تفعيل <strong>خيارات المطور (Developer Options)</strong> على جهاز الأندرويد.</li>
+<li>يجب تفعيل <strong>خيارات المطور (Developer Options)</strong> على جهاز الأندرويد (بالنقر 7 مرات على رقم الإصدار داخل الإعدادات > حول الهاتف).</li>
 <li>يجب تفعيل خيار <strong>تصحيح أخطاء USB (USB Debugging)</strong>.</li>
-<li><strong>أداة ADB</strong>:</li>
-<li>يدعم البرنامج كشف أداة ADB تلقائيًا إذا كانت مضافة إلى متغيرات النظام (System PATH).</li>
-<li>أو يمكنك استخدام حزمة أدوات أندرويد الرسمية (Platform Tools) المضمنة داخل مجلد البرنامج.</li>
-<li>أو يمكنك تحديد مسار ملف <code>adb.exe</code> يدويًا من خلال <a href="#settings-tab">تبويب الإعدادات</a>.</li>
+<li><strong>إعداد أداة ADB في النظام</strong>:</li>
+<li><strong>على Windows</strong>: يكتشف البرنامج أداة ADB تلقائيًا إذا كانت متوفرة في مسار النظام <code>PATH</code>، أو من مجلد <code>platform-tools</code> المضمن بجوار البرنامج، أو من خلال تحديد مسار مخصص في الإعدادات.</li>
+<li><strong>على Linux</strong>: يُفضل تثبيت أداة ADB من خلال مدير حزم التوزيعة لديك:</li>
 </ul>
+<p>    <code></code>`bash</p>
+<p>    sudo apt install adb          # Debian / Ubuntu / Linux Mint</p>
+<p>    sudo dnf install android-tools # Fedora / RHEL</p>
+<p>    sudo pacman -S android-tools  # Arch Linux / Manjaro</p>
+<p>    <code></code>`</p>
+<ul>
+<li><strong>على macOS</strong>: يمكنك تثبيت أداة ADB عبر Homebrew بكل سهولة:</li>
+</ul>
+<p>    <code></code>`bash</p>
+<p>    brew install android-platform-tools</p>
+<p>    <code></code>`</p>
+<ul>
+<li><strong>ملاحظة أذونات USB لمستخدمي Linux</strong>:</li>
+<li>في حال ظهر الجهاز بحالة "غير مصرح" أو "بدون صلاحيات"، يُرجى تثبيت حزمة قواعد أجهزة أندرويد (مثل <code>android-sdk-platform-tools-common</code> أو <code>android-udev-rules</code>) والتأكد من انضمام حساب المستخدم لمجموعة <code>plugdev</code> عبر الأمر:</li>
+</ul>
+<p>    <code></code>`bash</p>
+<p>    sudo usermod -aG plugdev $USER</p>
+<p>    <code></code>`</p>
 <hr>
 <h2 id="keyboard-shortcuts">اختصارات لوحة المفاتيح</h2>
 <p>تم تزويد A11yAdbUI بمجموعة شاملة من اختصارات لوحة المفاتيح القياسية لتمكينك من الوصول السريع لجميع المهام والتبويبات دون الحاجة للمس الفأرة.</p>
@@ -549,8 +605,11 @@ tbody>
 </ul>
 <h3 id="adb-path-configuration">تحديد مسار أداة ADB</h3>
 <ul>
-<li><strong>تلقائي (Automatic)</strong>: يقوم البرنامج بالبحث عن ADB المضمن أولاً ثم يبحث في مسار النظام الافتراضي (PATH).</li>
-<li><strong>مسار مخصص (Custom Path)</strong>: يتيح لك تحديد موقع ملف <code>adb.exe</code> على جهازك يدويًا في حال كنت تستخدم حزمة أدوات خاصة بمطورين Android Studio.</li>
+<li><strong>تلقائي (Automatic)</strong>: يقوم البرنامج بالبحث عن ADB المضمن أولاً ثم يبحث في مسار النظام الافتراضي (<code>PATH</code>)، سواء كان ملف <code>adb.exe</code> على ويندوز أو <code>adb</code> على لينكس وماك.</li>
+<li><strong>مسار مخصص (Custom Path)</strong>: يتيح لك تحديد موقع ملف تشغيل <code>adb</code> على جهازك يدويًا.</li>
+<li><strong>مسارات حفظ الإعدادات والسجلات المتوافقة مع الأنظمة</strong>:</li>
+<li><strong>نظام Windows</strong>: تُحفظ الإعدادات في <code>%APPDATA%\tecwindow\a11yAdbUI\config\settings.json</code>، والسجلات في مجلد <code>logs\</code>.</li>
+<li><strong>أنظمة Linux و macOS</strong>: تُحفظ الإعدادات وفق معيار XDG في <code>~/.config/a11yadbui/settings.json</code>، والسجلات في <code>~/.config/a11yadbui/logs/</code>.</li>
 </ul>
 <h3 id="updater-settings">إعدادات التحديثات التلقائية ومجلدات الحفظ</h3>
 <ul>
@@ -569,7 +628,7 @@ tbody>
 <li>رقم الإصدار الجديد.</li>
 <li>سجل المستجدات وما الجديد في التحديث بالتفصيل.</li>
 <li>زر للبدء بالتحميل المباشر مع شريط تقدم يوضح النسبة المئوية.</li>
-<li>يقوم النظام بالتحقق الأمني من سلامة الملف المحمل عبر فحص التجزئة المشفرة (SHA-256) قبل تشغيل المثبت الصامت، لحمايتك من أي ملفات معطوبة.</li>
+<li>يقوم النظام بالتحقق الأمني من سلامة الملف المحمل عبر فحص التجزئة المشفرة (SHA-256) قبل فتح حزمة التحديث، لحمايتك من أي ملفات معطوبة.</li>
 </ul>
 <hr>
 <h2 id="faq-troubleshooting">الأسئلة الشائعة وحلول المشكلات</h2>
@@ -578,17 +637,36 @@ tbody>
 <li><strong>السبب</strong>: الهاتف يتطلب منح الإذن لهذا الحاسوب بالاتصال عبر تصحيح الأخطاء.</li>
 <li><strong>الحل</strong>: ألقِ نظرة على شاشة هاتفك، ستجد رسالة منبثقة بعنوان "السماح بتصحيح أخطاء USB؟". ضع علامة صح على "السماح دائمًا من هذا الكمبيوتر" واضغط <strong>موافق (Allow)</strong>. بعد ذلك اضغط زر تحديث الأجهزة في البرنامج.</li>
 </ul>
-<h3 id="2-قائمة-الأجهزة-فارغة-والبرنامج-لا-يعثر-على-الهاتف">2. قائمة الأجهزة فارغة والبرنامج لا يعثر على الهاتف؟</h3>
+<h3 id="2-قائمة-الأجهزة-فارغة-أو-تظهر-مشكلة-في-الصلاحيات">2. قائمة الأجهزة فارغة أو تظهر مشكلة في الصلاحيات؟</h3>
 <ul>
 <li>تأكد من تفعيل "تصحيح أخطاء USB" في خيارات المطور بالهاتف.</li>
 <li>جرب تغيير كابل الـ USB أو استخدام منفذ USB آخر على جهاز الكمبيوتر.</li>
-<li>تأكد من تثبيت تعريفات أندرويد الخاصة بشركة هاتفك (USB Drivers) على نظام ويندوز.</li>
+<li><strong>على Windows</strong>: تأكد من تثبيت تعريفات أندرويد الخاصة بشركة هاتفك (OEM USB Drivers).</li>
+<li><strong>على Linux</strong>: تأكد من تثبيت قواعد أجهزة USB (udev rules). في معظم التوزيعات، يكفي تثبيت حزمة <code>android-sdk-platform-tools-common</code> أو <code>android-udev-rules</code> وإضافة المستخدم لمجموعة <code>plugdev</code>:</li>
+</ul>
+<p>  <code></code>`bash</p>
+<p>  sudo usermod -aG plugdev $USER</p>
+<p>  <code></code>`</p>
+<ul>
+<li><strong>على macOS</strong>: تأكد من السماح باتصال ملحقات الـ USB من إعدادات النظام (System Settings > Privacy & Security > Allow accessories to connect).</li>
 </ul>
 <h3 id="3-أداة-adb-غير-موجودة-أو-تظهر-رسالة-خطأ-بالمسار">3. أداة ADB غير موجودة أو تظهر رسالة خطأ بالمسار؟</h3>
 <ul>
-<li>توجه إلى <a href="#settings-tab">تبويب الإعدادات</a> وتأكد من تحديد خيار الاكتشاف التلقائي، أو اضغط استعراض وحدد مسار ملف <code>adb.exe</code>.</li>
-<li>يمكنك تنزيل حزمة الأدوات الرسمية المجانية من موقع مطوري أندرويد ووضع مجلد <code>platform-tools</code> بجوار ملف البرنامج.</li>
+<li>توجه إلى <a href="#settings-tab">تبويب الإعدادات</a> وتأكد من تحديد خيار الاكتشاف التلقائي، أو اضغط استعراض وحدد مسار ملف <code>adb</code>.</li>
+<li><strong>على Windows</strong>: يمكنك تنزيل حزمة الأدوات الرسمية المجانية من موقع مطوري أندرويد ووضع مجلد <code>platform-tools</code> بجوار ملف البرنامج.</li>
+<li><strong>على Linux</strong>: ثبت أداة ADB عبر مدير الحزم:</li>
 </ul>
+<p>  <code></code>`bash</p>
+<p>  sudo apt install adb          # Debian / Ubuntu / Mint</p>
+<p>  sudo dnf install android-tools # Fedora / RHEL</p>
+<p>  sudo pacman -S android-tools  # Arch Linux / Manjaro</p>
+<p>  <code></code>`</p>
+<ul>
+<li><strong>على macOS</strong>: ثبت أداة ADB عبر Homebrew:</li>
+</ul>
+<p>  <code></code>`bash</p>
+<p>  brew install android-platform-tools</p>
+<p>  <code></code>`</p>
 <h3 id="4-فشل-الاتصال-اللاسلكي-عبر-wi-fi">4. فشل الاتصال اللاسلكي عبر Wi-Fi؟</h3>
 <ul>
 <li>تأكد من اتصال هاتفك وجهاز الكمبيوتر بنفس شبكة الـ Wi-Fi المنزلية أو نقطة الاتصال.</li>

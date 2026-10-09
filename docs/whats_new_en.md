@@ -10,7 +10,8 @@ This release is designed to deliver a modern, comfortable, and seamless desktop 
 
 ### Highlights of this Release:
 
-- **Accessibility-First Experience**: Complete, native compatibility with Windows screen readers (NVDA, JAWS, and Windows Narrator), featuring concise labels and descriptive announcements for all interactive controls.
+- **Cross-Platform Desktop Support**: Full native support for **Windows**, **Linux**, and **macOS**, featuring tailored installers, portable archives, and seamless platform integration.
+- **Accessibility-First Experience**: Complete compatibility with major desktop screen readers across operating systems—including NVDA, JAWS, and Windows Narrator on Windows, Orca on Linux, and VoiceOver on macOS—featuring concise labels, descriptive announcements, and high-contrast theming.
 - **Smooth Keyboard Navigation**: Full keyboard navigation across all features and dialogs with logical focus order and no mouse dependency.
 - **Direct Global Function Keys**:
   - `F1`: Open the comprehensive User Guide in interactive HTML format matching the selected interface language.

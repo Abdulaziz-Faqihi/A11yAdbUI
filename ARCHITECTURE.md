@@ -20,8 +20,7 @@ It is not a plugin-based architecture.
 | ------------ | ------------------- |
 | Language     | Python              |
 | GUI          | PySide6             |
-| Initial OS   | Windows             |
-| Future OS    | Linux, macOS        |
+| OS Support   | Windows, Linux, macOS |
 | License      | GNU GPLv3           |
 | Localization | GNU gettext / `.po` |
 | Architecture | Modular Monolith    |
@@ -62,7 +61,7 @@ The architecture must:
 7. Make ADB replaceable and testable.
 8. Support fake implementations for tests.
 9. Prepare the project for additional Android tools.
-10. Support future Linux/macOS implementations.
+10. Support Windows, Linux, and macOS implementations.
 11. Make accessibility a first-class consideration.
 12. Avoid unnecessary complexity.
 
