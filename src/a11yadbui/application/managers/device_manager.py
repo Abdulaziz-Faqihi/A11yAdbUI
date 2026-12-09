@@ -1,6 +1,7 @@
 """DeviceManager coordinating device discovery, tracking, and selection."""
 
 import logging
+import threading
 
 from a11yadbui.core.commands.adb_command import AdbCommand
 from a11yadbui.core.enums.connection_type import ConnectionType
@@ -35,6 +36,9 @@ class DeviceManager:
         self.adb_client = adb_client
         self.event_bus = event_bus
         self.state = state
+        # Device discovery runs from the background DeviceMonitor as well as from
+        # user-triggered operations; serialize all device-state mutations.
+        self._lock = threading.RLock()
 
     def get_devices(self) -> list[Device]:
         """Return the current list of known devices."""
@@ -46,6 +50,10 @@ class DeviceManager:
 
     def select_device(self, serial: str | None) -> None:
         """Set the active device by serial number, or deselect if None."""
+        with self._lock:
+            self._select_device_locked(serial)
+
+    def _select_device_locked(self, serial: str | None) -> None:
         if serial is None:
             if self.state.current_device is not None:
                 logger.info("Deselected active device (was: %s)", self.state.current_device.serial)
@@ -63,6 +71,10 @@ class DeviceManager:
 
     def refresh_devices(self) -> list[Device]:
         """Query ADB for connected devices, reconcile changes, and publish lifecycle events."""
+        with self._lock:
+            return self._refresh_devices_locked()
+
+    def _refresh_devices_locked(self) -> list[Device]:
         discovered = self.adb_client.get_devices()
 
         prev_by_serial = {d.serial: d for d in self.state.devices}
