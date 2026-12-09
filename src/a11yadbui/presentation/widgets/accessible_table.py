@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QItemSelectionModel, Qt
 from PySide6.QtGui import QContextMenuEvent, QKeyEvent
 from PySide6.QtWidgets import QAbstractItemView, QTableWidget
 
@@ -41,6 +41,20 @@ class AccessibleTableWidget(QTableWidget):
     def set_accessible_description(self, desc: str) -> None:
         """Set accessible description for assistive technologies."""
         self.setAccessibleDescription(desc)
+
+    def selectRow(self, row: int) -> None:
+        """Select a table row reliably in both LTR and RTL layout directions."""
+        if 0 <= row < self.rowCount() and self.columnCount() > 0:
+            selection_model = self.selectionModel()
+            model = self.model()
+            if selection_model is not None and model is not None:
+                selection_model.setCurrentIndex(
+                    model.index(row, 0),
+                    QItemSelectionModel.SelectionFlag.ClearAndSelect
+                    | QItemSelectionModel.SelectionFlag.Rows,
+                )
+                return
+        super().selectRow(row)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         """Handle key events to allow Tab/Shift+Tab navigation and Menu/Shift+F10 context menu."""

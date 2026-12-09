@@ -248,3 +248,23 @@ def test_accessible_table_context_menu_event_forwarding(qapp: QApplication) -> N
     # Position should be adjusted from (-1, -1) to non-negative item coordinates
     assert received_points[0].x() >= 0
     assert received_points[0].y() >= 0
+
+
+def test_accessible_table_select_row_works_in_rtl(qapp: QApplication) -> None:
+    """Verify selectRow selects the target row even under RightToLeft layout direction."""
+    previous = qapp.layoutDirection()
+    qapp.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    try:
+        table = AccessibleTableWidget()
+        table.setRowCount(3)
+        table.setColumnCount(2)
+        for r in range(3):
+            for c in range(2):
+                table.setItem(r, c, QTableWidgetItem(f"R{r}C{c}"))
+
+        table.selectRow(2)
+        selected = [idx.row() for idx in table.selectionModel().selectedRows()]
+        assert selected == [2]
+        assert table.currentRow() == 2
+    finally:
+        qapp.setLayoutDirection(previous)
