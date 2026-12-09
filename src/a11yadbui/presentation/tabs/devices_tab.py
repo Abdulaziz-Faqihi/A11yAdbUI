@@ -29,7 +29,7 @@ from a11yadbui.core.events.event import (
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.operations.operation_result import OperationResult
-from a11yadbui.localization import _
+from a11yadbui.localization import _, ngettext
 from a11yadbui.presentation.accessibility import (
     FocusKeeper,
     announce,
@@ -42,6 +42,7 @@ from a11yadbui.presentation.helpers.background import (
     OP_WIRELESS_PAIR,
     run_in_background,
 )
+from a11yadbui.presentation.helpers.labels import device_state_label
 from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
 
 
@@ -477,26 +478,24 @@ class DevicesTab(QWidget):
         elif current_device is not None:
             state_desc = self._format_state(current_device.state)
             self.status_label.setText(
-                _("{count} device(s) detected. Active: {serial} ({state})").format(
-                    count=count, serial=current_device.serial, state=state_desc
-                )
+                ngettext(
+                    "{count} device detected. Active: {serial} ({state})",
+                    "{count} devices detected. Active: {serial} ({state})",
+                    count,
+                ).format(count=count, serial=current_device.serial, state=state_desc)
             )
         else:
             self.status_label.setText(
-                _("{count} device(s) detected. No active device selected.").format(count=count)
+                ngettext(
+                    "{count} device detected. No active device selected.",
+                    "{count} devices detected. No active device selected.",
+                    count,
+                ).format(count=count)
             )
 
     @staticmethod
     def _format_state(state: DeviceState) -> str:
-        mapping = {
-            DeviceState.CONNECTED: _("Connected / Authorized"),
-            DeviceState.UNAUTHORIZED: _("Unauthorized (Accept prompt on device)"),
-            DeviceState.OFFLINE: _("Device Offline"),
-            DeviceState.CONNECTING: _("Connecting..."),
-            DeviceState.DISCONNECTED: _("Disconnected"),
-            DeviceState.UNKNOWN: _("Unknown State"),
-        }
-        return mapping.get(state, _("Unknown"))
+        return device_state_label(state)
 
     @staticmethod
     def _format_connection_type(conn_type: ConnectionType | str | None) -> str:
@@ -517,7 +516,7 @@ class DevicesTab(QWidget):
             return _("Wireless (Pairing)")
         elif val == ConnectionType.EMULATOR.value:
             return _("Emulator")
-        return val.capitalize()
+        return _("Other ({connection_type})").format(connection_type=val)
 
     # --- Wireless TCP/IP Handlers ---
 

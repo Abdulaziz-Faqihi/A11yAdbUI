@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 from a11yadbui import __version__
 from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.settings_manager import SettingsManager
+from a11yadbui.core.enums.settings_enums import AdbProviderType
 from a11yadbui.core.events.event import SettingsChangedEvent
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.interfaces.adb import AdbClient
@@ -188,36 +189,44 @@ class AboutTab(QWidget):
     def _build_app_info_text(self) -> str:
         """Format complete application metadata."""
         app_desc = _("Accessible Graphical User Interface for Android Debug Bridge (ADB)")
+        publisher = "tecwindow & A11yAdbUI Contributors"
+        repository = "https://github.com/MesterPerfect/A11yAdbUI"
+        platform_desc = f"{platform.system()} {platform.release()} ({platform.machine()})"
         lines = [
-            "Application: A11yAdbUI",
-            f"Version: {__version__}",
-            f"Description: {app_desc}",
-            "License: GNU General Public License v3.0 (GPL-3.0-or-later)",
-            "Copyright: Copyright (C) 2026 tecwindow & A11yAdbUI Contributors",
-            "Publisher: tecwindow & A11yAdbUI Contributors",
-            "GitHub Repository: https://github.com/MesterPerfect/A11yAdbUI",
-            "Issue Tracker: https://github.com/MesterPerfect/A11yAdbUI/issues",
-            f"Python Version: {sys.version.split()[0]}",
-            f"Platform: {platform.system()} {platform.release()} ({platform.machine()})",
+            _("Application: {name}").format(name="A11yAdbUI"),
+            _("Version: {version}").format(version=__version__),
+            _("Description: {description}").format(description=app_desc),
+            _("License: {license}").format(
+                license="GNU General Public License v3.0 (GPL-3.0-or-later)"
+            ),
+            _("Copyright: {copyright}").format(copyright=f"Copyright (C) 2026 {publisher}"),
+            _("Publisher: {publisher}").format(publisher=publisher),
+            _("GitHub Repository: {url}").format(url=repository),
+            _("Issue Tracker: {url}").format(url=f"{repository}/issues"),
+            _("Python Version: {version}").format(version=sys.version.split()[0]),
+            _("Platform: {platform}").format(platform=platform_desc),
         ]
         return "\n".join(lines)
 
-    def _build_adb_info_text(self) -> str:
-        """Format ADB runtime diagnostics and path resolution."""
-        resolved_path_str = _("Unavailable")
-        if self.adb_resolver is not None:
-            try:
-                resolved_path = self.adb_resolver.resolve_adb_path()
-                if resolved_path:
-                    resolved_path_str = str(resolved_path)
-            except Exception:
-                pass
-
-        provider_str = "Bundled / System PATH"
+    def _provider_label(self) -> str:
+        provider = AdbProviderType.BUNDLED
         if self.settings_manager is not None:
             try:
-                settings = self.settings_manager.get_settings()
-                provider_str = getattr(settings.adb_provider, "value", str(settings.adb_provider))
+                provider = self.settings_manager.get_settings().adb_provider
+            except Exception:
+                pass
+        if provider == AdbProviderType.CUSTOM:
+            return _("Custom Executable")
+        return _("Bundled / System PATH")
+
+    def _build_adb_info_text(self) -> str:
+        """Format ADB runtime diagnostics and path resolution."""
+        resolved_path: str | None = None
+        if self.adb_resolver is not None:
+            try:
+                path = self.adb_resolver.resolve_adb_path()
+                if path:
+                    resolved_path = str(path)
             except Exception:
                 pass
 
@@ -228,19 +237,22 @@ class AboutTab(QWidget):
                 version_info = self.adb_client.get_version()
                 adb_version_str = version_info.version_string or _("Unavailable")
                 adb_raw_output = version_info.raw or _("No ADB output available.")
-                if version_info.installed_path and resolved_path_str == _("Unavailable"):
-                    resolved_path_str = version_info.installed_path
+                if version_info.installed_path and resolved_path is None:
+                    resolved_path = version_info.installed_path
             except Exception as e:
-                adb_raw_output = f"Error querying ADB version: {e}"
+                adb_raw_output = _("Error querying ADB version: {error}").format(error=e)
 
+        architecture = f"{platform.machine()} ({platform.architecture()[0]})"
         lines = [
-            f"ADB Version: {adb_version_str}",
-            f"ADB Executable Path: {resolved_path_str}",
-            f"ADB Provider: {provider_str}",
-            f"Host Architecture: {platform.machine()} ({platform.architecture()[0]})",
-            f"Operating System: {platform.system()} {platform.release()}",
+            _("ADB Version: {version}").format(version=adb_version_str),
+            _("ADB Executable Path: {path}").format(path=resolved_path or _("Unavailable")),
+            _("ADB Provider: {provider}").format(provider=self._provider_label()),
+            _("Host Architecture: {architecture}").format(architecture=architecture),
+            _("Operating System: {system}").format(
+                system=f"{platform.system()} {platform.release()}"
+            ),
             "",
-            "--- ADB Version Output ---",
+            _("--- ADB Version Output ---"),
             adb_raw_output,
         ]
         return "\n".join(lines)

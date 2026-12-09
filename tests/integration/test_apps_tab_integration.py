@@ -109,7 +109,7 @@ def test_apps_tab_device_connected_and_table_population(qapp: QApplication) -> N
     _spin_events(timeout_seconds=0.3)
 
     assert tab.table.rowCount() == 3
-    assert "Showing 3 of 3 application(s)" in tab.status_label.text()
+    assert "Showing 3 of 3 applications" in tab.status_label.text()
 
     # Test search filter
     tab.search_input.setText("calculator")

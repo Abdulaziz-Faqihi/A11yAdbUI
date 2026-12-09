@@ -35,7 +35,7 @@ from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.package_info import PackageInfo
 from a11yadbui.core.operations.operation_result import OperationResult
-from a11yadbui.localization import _
+from a11yadbui.localization import _, ngettext
 from a11yadbui.presentation.accessibility import (
     FocusKeeper,
     announce,
@@ -535,9 +535,11 @@ class AppsTab(QWidget):
             self._silent_refresh = False
         else:
             self._set_status_message(
-                _("Showing {shown} of {total} application(s).").format(
-                    shown=len(packages), total=len(self._all_packages)
-                )
+                ngettext(
+                    "Showing {shown} of {total} application.",
+                    "Showing {shown} of {total} applications.",
+                    len(self._all_packages),
+                ).format(shown=len(packages), total=len(self._all_packages))
             )
         self._on_table_selection_changed()
 

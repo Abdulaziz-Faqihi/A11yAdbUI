@@ -70,7 +70,7 @@ def test_device_discovery_ui_integration(qapp: QApplication) -> None:
     assert item_1_1 and "Unauthorized" in item_1_1.text()
 
     # Status label should be updated
-    assert "2 device(s) detected" in tab.status_label.text()
+    assert "2 devices detected" in tab.status_label.text()
     assert "emulator-5554" in tab.status_label.text()
 
     # Select second row
@@ -102,7 +102,7 @@ def test_main_window_integration_with_device_manager(qapp: QApplication) -> None
 
     # Status bar should reflect the active device
     assert "phone-xyz" in window.status_bar.currentMessage()
-    assert "CONNECTED" in window.status_bar.currentMessage()
+    assert "Connected / Authorized" in window.status_bar.currentMessage()
 
     # Disconnect device
     client.devices = []

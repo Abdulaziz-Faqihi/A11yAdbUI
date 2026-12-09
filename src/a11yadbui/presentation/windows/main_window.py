@@ -36,6 +36,7 @@ from a11yadbui.presentation.accessibility import announce, apply_accessible_desc
 from a11yadbui.presentation.dialogs.update_dialog import UpdateDialog
 from a11yadbui.presentation.helpers.background import QUIET_OPERATION_TYPES
 from a11yadbui.presentation.helpers.doc_viewer import open_documentation
+from a11yadbui.presentation.helpers.labels import device_state_label
 from a11yadbui.presentation.helpers.layout_direction import apply_layout_direction
 from a11yadbui.presentation.tabs.about_tab import AboutTab
 from a11yadbui.presentation.tabs.apps_tab import AppsTab
@@ -296,7 +297,7 @@ class MainWindow(QMainWindow):
         else:
             self.status_bar.showMessage(
                 _("Active Device: {serial} [{state}]").format(
-                    serial=device.serial, state=device.state.name
+                    serial=device.serial, state=device_state_label(device.state)
                 )
             )
 
