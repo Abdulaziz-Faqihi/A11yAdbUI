@@ -1,8 +1,10 @@
 """Accessible dialog displaying update details, release notes, and download progress."""
 
+import html
 import logging
 from typing import Any
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
@@ -16,12 +18,20 @@ from PySide6.QtWidgets import (
 )
 
 from a11yadbui.core.models.update_info import UpdateInfo
-from a11yadbui.infrastructure.updates.update_downloader import UpdateDownloader
+from a11yadbui.infrastructure.updates.update_downloader import (
+    PROGRESS_UNKNOWN,
+    UpdateDownloader,
+)
 from a11yadbui.infrastructure.updates.update_installer import launch_update_file
 from a11yadbui.localization import _
 from a11yadbui.presentation.widgets.accessible_text_edit import AccessibleTextEditReadOnly
 
 logger = logging.getLogger(__name__)
+
+# Downloads that were cancelled while their thread was still running are kept
+# referenced here until the thread finishes, so the QThread is never destroyed
+# while running (which would abort the process) and the dialog never blocks.
+_DETACHED_DOWNLOADERS: set[UpdateDownloader] = set()
 
 
 class UpdateDialog(QDialog):
@@ -51,7 +61,9 @@ class UpdateDialog(QDialog):
         )
         if self.update_info.release_date:
             title_text += f" ({self.update_info.release_date})"
-        self.title_label = QLabel(f"<h3>{title_text}</h3>", self)
+        # Manifest data is untrusted: escape it before using it in rich text.
+        self.title_label = QLabel(f"<h3>{html.escape(title_text)}</h3>", self)
+        self.title_label.setTextFormat(Qt.TextFormat.RichText)
         self.title_label.setAccessibleName(title_text)
         layout.addWidget(self.title_label)
 
@@ -77,6 +89,7 @@ class UpdateDialog(QDialog):
 
         # Status / Feedback label
         self.status_label = QLabel("", self)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setAccessibleName(_("Update Status"))
         layout.addWidget(self.status_label)
 
@@ -119,9 +132,12 @@ class UpdateDialog(QDialog):
         self.later_btn.clicked.disconnect()
         self.later_btn.clicked.connect(self._on_cancel_download)
 
-        self.progress_bar.setValue(0)
+        # Indeterminate until the server reports the download size.
+        self.progress_bar.setRange(0, 0)
         self.progress_bar.show()
         self.status_label.setText(_("Downloading update... Please wait."))
+        # The focused "Update Now" button is hidden; keep focus on a usable control.
+        self.later_btn.setFocus()
 
         self.downloader = UpdateDownloader(
             download_url=self.update_info.download_url,
@@ -134,24 +150,45 @@ class UpdateDialog(QDialog):
         self.downloader.start()
 
     def _on_progress_updated(self, progress: int) -> None:
+        if progress == PROGRESS_UNKNOWN:
+            self.progress_bar.setRange(0, 0)
+            return
+        if self.progress_bar.maximum() == 0:
+            self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(progress)
         self.status_label.setText(_("Downloading update: {percent}%").format(percent=progress))
 
     def _on_download_complete(self, file_path: str) -> None:
-        self.progress_bar.setValue(100)
-        self.status_label.setText(_("Download complete. Launching installer..."))
+        if self.downloader is None or self.downloader.is_cancelled:
+            # The user dismissed the dialog: never launch anything behind their back.
+            logger.info("Ignoring completed update download after cancellation.")
+            return
 
-        QMessageBox.information(
-            self,
-            _("Update Downloaded"),
-            _(
-                "The update was downloaded successfully.\n"
-                "The application will now close and apply the update."
-            ),
-        )
+        self.progress_bar.setRange(0, 100)
+        self.progress_bar.setValue(100)
+
+        is_installer = file_path.lower().endswith(".exe")
+        if is_installer:
+            message = _(
+                "The update was downloaded and verified successfully.\n"
+                "The installer will now start and the application will close."
+            )
+        else:
+            message = _(
+                "The update was downloaded and verified successfully.\n"
+                "The folder containing it will now open. Extract it to replace "
+                "your current copy."
+            )
+        self.status_label.setText(message)
+        QMessageBox.information(self, _("Update Downloaded"), message)
 
         self.accept()
-        launch_update_file(file_path)
+        if not launch_update_file(file_path):
+            QMessageBox.critical(
+                self.parentWidget(),
+                _("Update Error"),
+                _("The downloaded update could not be started: {path}").format(path=file_path),
+            )
 
     def _on_download_error(self, error: str) -> None:
         QMessageBox.critical(self, _("Update Error"), error)
@@ -166,15 +203,26 @@ class UpdateDialog(QDialog):
         self.later_btn.setAccessibleName(_("Dismiss update for now"))
         self.later_btn.clicked.disconnect()
         self.later_btn.clicked.connect(self.reject)
+        self.update_btn.setFocus()
 
     def _on_cancel_download(self) -> None:
-        if self.downloader and self.downloader.isRunning():
-            self.downloader.cancel()
-            self.downloader.wait()
         self.reject()
 
+    def _stop_download(self) -> None:
+        """Cancel a running download without blocking the UI thread."""
+        downloader = self.downloader
+        if downloader is None:
+            return
+        downloader.cancel()
+        if downloader.isRunning():
+            _DETACHED_DOWNLOADERS.add(downloader)
+            downloader.finished.connect(lambda: _DETACHED_DOWNLOADERS.discard(downloader))
+
+    def reject(self) -> None:
+        # Escape, the Cancel/Later button and the window close button all end here.
+        self._stop_download()
+        super().reject()
+
     def closeEvent(self, event: Any) -> None:
-        if self.downloader and self.downloader.isRunning():
-            self.downloader.cancel()
-            self.downloader.wait()
+        self._stop_download()
         super().closeEvent(event)
