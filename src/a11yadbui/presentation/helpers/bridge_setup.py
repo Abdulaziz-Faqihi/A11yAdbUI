@@ -55,7 +55,8 @@ class BridgeSetup(QObject):
         settings_manager: SettingsManager,
         event_bus: EventBus,
     ) -> None:
-        super().__init__(window)
+        # No Qt parent: Qt would delete this with the window, while a worker may still emit from it.
+        super().__init__()
         self._window = window
         self._package_manager = package_manager
         self._device_manager = device_manager
