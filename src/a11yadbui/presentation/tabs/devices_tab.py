@@ -393,8 +393,8 @@ class DevicesTab(QWidget):
             return
         row = selected_rows[0].row()
         serial_item = self.table.item(row, 0)
-        if serial_item:
-            serial = serial_item.text().split()[0].strip()
+        serial = serial_item.data(Qt.ItemDataRole.UserRole) if serial_item else None
+        if isinstance(serial, str) and serial:
             self.device_manager.select_device(serial)
             # If a classic wireless TCP/IP device is selected, populate wireless IP/port fields
             device = self.device_manager.get_current_device()
@@ -439,6 +439,8 @@ class DevicesTab(QWidget):
             conn_text = self._format_connection_type(dev.connection_type)
 
             item_serial = QTableWidgetItem(serial_text)
+            # The display text is localized; keep the raw serial as language-independent data.
+            item_serial.setData(Qt.ItemDataRole.UserRole, dev.serial)
             item_state = QTableWidgetItem(state_text)
             item_model = QTableWidgetItem(model_text)
             item_conn = QTableWidgetItem(conn_text)

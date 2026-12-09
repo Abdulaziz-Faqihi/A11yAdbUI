@@ -311,7 +311,9 @@ class ScreenTab(QWidget):
 
     def _on_operation_progress_slot(self, op_id: str, progress: Any, message: str) -> None:
         if op_id in self._active_op_ids:
-            if "Transferring" in message:
+            # Compare against the same catalog entry the ScreenManager reports, so this works
+            # in every language instead of matching English text inside a translated message.
+            if message == _("Transferring recording from device..."):
                 self._set_recording_state(RecordingState.TRANSFERRING)
             self._set_status(message or _("Operation in progress..."))
 
