@@ -87,6 +87,7 @@ class ScreenTab(QWidget):
         self._recording_state: RecordingState = RecordingState.NOT_RECORDING
         self._elapsed_seconds: int = 0
         self._active_op_ids: set[str] = set()
+        self._recording_op_id: str | None = None
 
         self._timer = QTimer(self)
         self._timer.setInterval(1000)
@@ -233,6 +234,9 @@ class ScreenTab(QWidget):
             }:
                 self._timer.stop()
                 self._set_recording_state(RecordingState.FAILED)
+                # Actually stop the recording operation, not just the UI state.
+                if self._recording_op_id is not None and self.operation_manager is not None:
+                    self.operation_manager.request_cancellation(self._recording_op_id)
                 self._set_status(_("Device disconnected during recording. Recording was aborted."))
         else:
             model = device.model or _("Android")
@@ -321,6 +325,8 @@ class ScreenTab(QWidget):
         if op_id not in self._active_op_ids:
             return
         self._active_op_ids.remove(op_id)
+        if op_id == self._recording_op_id:
+            self._recording_op_id = None
 
         if isinstance(result, OperationResult):
             if result.success and isinstance(result.data, ScreenshotResult):
@@ -358,6 +364,8 @@ class ScreenTab(QWidget):
         if op_id not in self._active_op_ids:
             return
         self._active_op_ids.remove(op_id)
+        if op_id == self._recording_op_id:
+            self._recording_op_id = None
         if self._recording_state in {
             RecordingState.RECORDING,
             RecordingState.STOPPING,
@@ -479,6 +487,7 @@ class ScreenTab(QWidget):
             message=_("Recording screen..."),
         )
         self._active_op_ids.add(op.id)
+        self._recording_op_id = op.id
 
         self._set_recording_state(RecordingState.RECORDING)
         self._elapsed_seconds = 0

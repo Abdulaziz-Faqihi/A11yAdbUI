@@ -37,7 +37,7 @@ class LogcatSignalBridge(QObject):
 
     entries_received = Signal(list)
     device_changed = Signal(object)
-    status_updated = Signal(str)
+    device_disconnected = Signal(str)
 
 
 class LogcatTab(QWidget):
@@ -65,11 +65,13 @@ class LogcatTab(QWidget):
         self._is_repopulating = False
         # Incremented for every started stream so late batches from a stopped stream are dropped.
         self._stream_generation = 0
+        # Serial of the device this tab is currently streaming from, if any.
+        self._streaming_serial: str | None = None
 
         self._signal_bridge = LogcatSignalBridge()
         self._signal_bridge.entries_received.connect(self._on_entries_received)
         self._signal_bridge.device_changed.connect(self._on_device_changed)
-        self._signal_bridge.status_updated.connect(self._set_status)
+        self._signal_bridge.device_disconnected.connect(self._on_device_disconnected)
 
         # Batch UI flush timer (250ms) to ensure high-performance rendering under log flood
         self._flush_timer = QTimer(self)
@@ -222,22 +224,29 @@ class LogcatTab(QWidget):
     def _subscribe_events(self) -> None:
         if self.event_bus is None:
             return
-        self.event_bus.subscribe(
-            CurrentDeviceChangedEvent,
-            lambda e: self._signal_bridge.device_changed.emit(e.device),
-        )
-        self.event_bus.subscribe(
-            DeviceDisconnectedEvent,
-            lambda e: self._signal_bridge.status_updated.emit(
-                _("Device {serial} disconnected. Logcat stopped.").format(serial=e.serial)
-            ),
-        )
+        self.event_bus.subscribe(CurrentDeviceChangedEvent, self._on_current_device_event)
+        self.event_bus.subscribe(DeviceDisconnectedEvent, self._on_device_disconnected_event)
+
+    # EventBus callbacks (may run on background threads): only emit queued signals.
+    def _on_current_device_event(self, event: CurrentDeviceChangedEvent) -> None:
+        self._signal_bridge.device_changed.emit(event.device)
+
+    def _on_device_disconnected_event(self, event: DeviceDisconnectedEvent) -> None:
+        self._signal_bridge.device_disconnected.emit(event.serial)
+
+    def _on_device_disconnected(self, serial: str) -> None:
+        """Report a stopped stream only if this tab was streaming from that device."""
+        if serial != self._streaming_serial:
+            return
+        self._on_stop_clicked()
+        self._set_status(_("Device {serial} disconnected. Logcat stopped.").format(serial=serial))
 
     def _update_device_banner(self, device: Device | None) -> None:
         if device is None or device.state != DeviceState.CONNECTED:
             self.device_banner.setText(_("Device: No connected device selected."))
             self.start_btn.setEnabled(False)
-            if self.logcat_manager and self.logcat_manager.is_streaming:
+            manager_streaming = self.logcat_manager is not None and self.logcat_manager.is_streaming
+            if self._streaming_serial is not None or manager_streaming:
                 self._on_stop_clicked()
         else:
             model = device.model or _("Android")
@@ -301,6 +310,7 @@ class LogcatTab(QWidget):
             )
             return
         if res.success:
+            self._streaming_serial = device.serial
             self._set_status(_("Streaming logcat from {serial}.").format(serial=device.serial))
         else:
             self.start_btn.setEnabled(True)
@@ -312,6 +322,7 @@ class LogcatTab(QWidget):
     def _on_stop_clicked(self) -> None:
         # Invalidate the running stream so batches still in flight are ignored.
         self._stream_generation += 1
+        self._streaming_serial = None
         if self.logcat_manager:
             # Request cancellation without waiting for the worker thread on the UI thread.
             self.logcat_manager.stop_logcat(timeout=0)
