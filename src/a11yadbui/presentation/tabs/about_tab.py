@@ -5,6 +5,7 @@ from __future__ import annotations
 import platform
 import sys
 
+from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import (
     QApplication,
     QGroupBox,
@@ -26,6 +27,12 @@ from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.helpers.doc_viewer import open_documentation
 from a11yadbui.presentation.widgets.accessible_text_edit import AccessibleTextEditReadOnly
+
+
+class AboutSignalBridge(QObject):
+    """Marshals EventBus callbacks onto the Qt UI thread."""
+
+    settings_changed = Signal()
 
 
 class AboutTab(QWidget):
@@ -56,6 +63,9 @@ class AboutTab(QWidget):
             self._enable_detailed_descriptions = True
 
         self.setAccessibleName(_("About Tab"))
+
+        self._signal_bridge = AboutSignalBridge()
+        self._signal_bridge.settings_changed.connect(self.refresh_information)
 
         self._init_ui()
         self.refresh_information()
@@ -263,6 +273,7 @@ class AboutTab(QWidget):
             return
 
         def handle_settings_changed(event: SettingsChangedEvent) -> None:
-            self.refresh_information()
+            # EventBus callbacks may run on background threads: marshal to the UI thread.
+            self._signal_bridge.settings_changed.emit()
 
         self.event_bus.subscribe(SettingsChangedEvent, handle_settings_changed)

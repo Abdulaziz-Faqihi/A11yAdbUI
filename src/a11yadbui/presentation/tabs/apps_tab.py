@@ -44,6 +44,7 @@ from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidge
 class AppsSignalBridge(QObject):
     """Bridges background thread operations to Qt UI thread."""
 
+    device_changed = Signal(object)
     operation_started = Signal(str, str)
     operation_completed = Signal(str, object)
     operation_failed = Signal(str, str)
@@ -80,6 +81,7 @@ class AppsTab(QWidget):
         self._silent_refresh: bool = False
 
         self._signal_bridge = AppsSignalBridge()
+        self._signal_bridge.device_changed.connect(self._update_device_state)
         self._signal_bridge.operation_started.connect(self._on_operation_started_ui)
         self._signal_bridge.operation_completed.connect(self._on_operation_completed_ui)
         self._signal_bridge.operation_failed.connect(self._on_operation_failed_ui)
@@ -245,7 +247,8 @@ class AppsTab(QWidget):
             return
 
         def handle_current_device(event: CurrentDeviceChangedEvent) -> None:
-            self._update_device_state(event.device)
+            # EventBus callbacks may run on background threads: marshal to the UI thread.
+            self._signal_bridge.device_changed.emit(event.device)
 
         def handle_op_started(event: OperationStartedEvent) -> None:
             self._signal_bridge.operation_started.emit(event.operation.id, event.operation.message)
