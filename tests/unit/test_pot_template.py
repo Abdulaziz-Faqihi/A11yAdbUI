@@ -63,7 +63,7 @@ def test_pot_file_exists_and_has_valid_headers() -> None:
 
     assert "Project-Id-Version: A11yAdbUI" in content
     assert "Content-Type: text/plain; charset=UTF-8" in content
-    assert 'msgid "&About"' in content
+    assert 'msgid "A&bout"' in content
     assert 'msgid "&Devices"' in content
     assert 'msgid "&Apps"' in content
     assert 'msgid "&Shell"' in content
@@ -72,8 +72,8 @@ def test_pot_file_exists_and_has_valid_headers() -> None:
     assert 'msgid "S&ettings"' in content
     assert 'msgid "Application Information"' in content
     assert 'msgid "ADB Information"' in content
-    assert 'msgid "&Copy Application Information"' in content
-    assert 'msgid "Copy &ADB Information"' in content
+    assert 'msgid "Co&py Application Information"' in content
+    assert 'msgid "Cop&y ADB Information"' in content
 
 
 def test_all_pot_entries_translated_in_po_files() -> None:
@@ -147,3 +147,28 @@ def test_all_source_gettext_calls_present_in_pot() -> None:
                         f"String literal '{val}' in {p.name}:{node.lineno} "
                         f"is missing from {pot_path.name}"
                     )
+
+
+def test_all_source_ngettext_calls_present_in_pot_with_plural() -> None:
+    """ngettext() literals must be extracted as plural entries (msgid + msgid_plural)."""
+    repo_root = Path(__file__).resolve().parents[2]
+    pot_content = (repo_root / "languages" / "a11yadbui.pot").read_text(encoding="utf-8")
+
+    found = 0
+    for p in (repo_root / "src").rglob("*.py"):
+        tree = ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", None)
+            if name != "ngettext" or len(node.args) < 2:
+                continue
+            singular, plural = node.args[0], node.args[1]
+            if not (isinstance(singular, ast.Constant) and isinstance(plural, ast.Constant)):
+                continue
+            found += 1
+            assert f'msgid "{singular.value}"\nmsgid_plural "{plural.value}"' in pot_content, (
+                f"Plural entry for {singular.value!r} missing from POT ({p.name}:{node.lineno})"
+            )
+    assert found > 0

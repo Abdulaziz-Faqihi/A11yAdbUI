@@ -22,9 +22,37 @@ LANG_DIR = REPO_ROOT / "languages"
 
 # Ensure src is on sys.path to import project translation utilities
 sys.path.insert(0, str(SRC_DIR))
-from a11yadbui.localization.translator import load_po_file  # noqa: E402
+from a11yadbui.localization.translator import (  # noqa: E402
+    CONTEXT_SEPARATOR,
+    load_po_catalog,
+)
 
 PLACEHOLDER_REGEX = re.compile(r"\{([a-zA-Z0-9_]+(?::[0-9a-zA-Z_.]+)?)\}|(%[sd])")
+
+# Plural-Forms headers per language (must match rules known to the translator).
+PLURAL_FORMS = {
+    "en": "nplurals=2; plural=(n != 1);",
+    "ar": (
+        "nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+        "n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);"
+    ),
+}
+DEFAULT_PLURAL_FORMS = "nplurals=2; plural=(n != 1);"
+
+
+def nplurals_for(lang_code: str) -> int:
+    header = PLURAL_FORMS.get(lang_code, DEFAULT_PLURAL_FORMS)
+    match = re.search(r"nplurals\s*=\s*(\d+)", header)
+    return int(match.group(1)) if match else 2
+
+
+def _split_key(key: str) -> tuple[str | None, str]:
+    """Split a catalog key into (msgctxt, msgid)."""
+    if CONTEXT_SEPARATOR in key:
+        context, msgid = key.split(CONTEXT_SEPARATOR, 1)
+        return context, msgid
+    return None, key
+
 
 INSTALLER_MESSAGES = [
     "Create a desktop shortcut",
@@ -55,13 +83,29 @@ def escape_str(s: str) -> str:
     return s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
 
+def _format_field(keyword: str, value: str) -> list[str]:
+    """Format one PO keyword/value pair, splitting multi-line values."""
+    if "\n" not in value:
+        return [f'{keyword} "{escape_str(value)}"']
+    lines = [f'{keyword} ""']
+    parts = value.split("\n")
+    for i, part in enumerate(parts):
+        suffix = "\\n" if i < len(parts) - 1 else ""
+        lines.append(f'"{escape_str(part)}{suffix}"')
+    return lines
+
+
 def format_po_entry(
     msgid: str,
     msgstr: str = "",
     references: list[str] | None = None,
     comments: list[str] | None = None,
+    *,
+    context: str | None = None,
+    msgid_plural: str | None = None,
+    plural_msgstrs: list[str] | None = None,
 ) -> str:
-    """Format a single gettext PO/POT entry with references and multi-line escaping."""
+    """Format a single gettext PO/POT entry (optionally with context and plural forms)."""
     lines: list[str] = []
 
     if comments:
@@ -71,30 +115,47 @@ def format_po_entry(
     if references:
         lines.append("#: " + " ".join(references))
 
-    if "\n" in msgid:
-        lines.append('msgid ""')
-        parts = msgid.split("\n")
-        for i, part in enumerate(parts):
-            suffix = "\\n" if i < len(parts) - 1 else ""
-            lines.append(f'"{escape_str(part)}{suffix}"')
-    else:
-        lines.append(f'msgid "{escape_str(msgid)}"')
+    if context is not None:
+        lines.extend(_format_field("msgctxt", context))
+    lines.extend(_format_field("msgid", msgid))
 
-    if "\n" in msgstr:
-        lines.append('msgstr ""')
-        parts = msgstr.split("\n")
-        for i, part in enumerate(parts):
-            suffix = "\\n" if i < len(parts) - 1 else ""
-            lines.append(f'"{escape_str(part)}{suffix}"')
+    if msgid_plural is not None:
+        lines.extend(_format_field("msgid_plural", msgid_plural))
+        for index, form in enumerate(plural_msgstrs or ["", ""]):
+            lines.extend(_format_field(f"msgstr[{index}]", form))
     else:
-        lines.append(f'msgstr "{escape_str(msgstr)}"')
+        lines.extend(_format_field("msgstr", msgstr))
 
     return "\n".join(lines)
 
 
-def extract_strings_from_code() -> dict[str, list[str]]:
-    """Scan all Python files in src/ using AST and extract _(...) string calls."""
+def _str_arg(node: ast.Call, index: int) -> str | None:
+    if len(node.args) > index:
+        arg = node.args[index]
+        if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+            return arg.value
+    return None
+
+
+def _func_name(node: ast.Call) -> str | None:
+    func = node.func
+    if isinstance(func, ast.Name):
+        return func.id
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    return None
+
+
+def extract_strings_from_code() -> tuple[dict[str, list[str]], dict[str, tuple[str, list[str]]]]:
+    """Scan src/ with the AST and extract translatable strings.
+
+    Returns:
+        (strings, plurals): ``strings`` maps catalog keys (msgid, or
+        ``context + CONTEXT_SEPARATOR + msgid`` for pgettext) to source references;
+        ``plurals`` maps a singular msgid to ``(msgid_plural, references)``.
+    """
     all_strings: dict[str, list[str]] = {}
+    plurals: dict[str, tuple[str, list[str]]] = {}
 
     for py_file in sorted(SRC_DIR.rglob("*.py")):
         try:
@@ -104,33 +165,39 @@ def extract_strings_from_code() -> dict[str, list[str]]:
             print(f"[WARNING] Failed to parse {py_file}: {err}")
             continue
 
+        rel_path = py_file.relative_to(REPO_ROOT).as_posix()
         for node in ast.walk(tree):
-            if isinstance(node, ast.Call):
-                func = node.func
-                is_gettext = False
-                if isinstance(func, ast.Name) and func.id in ("_", "gettext"):
-                    is_gettext = True
-                elif isinstance(func, ast.Attribute) and func.attr in ("_", "gettext"):
-                    is_gettext = True
-
-                if (
-                    is_gettext
-                    and node.args
-                    and isinstance(node.args[0], ast.Constant)
-                    and isinstance(node.args[0].value, str)
-                ):
-                    val = node.args[0].value
-                    rel_path = py_file.relative_to(REPO_ROOT).as_posix()
-                    all_strings.setdefault(val, []).append(f"{rel_path}:{node.lineno}")
+            if not isinstance(node, ast.Call):
+                continue
+            name = _func_name(node)
+            ref = f"{rel_path}:{node.lineno}"
+            if name in ("_", "gettext"):
+                val = _str_arg(node, 0)
+                if val is not None:
+                    all_strings.setdefault(val, []).append(ref)
+            elif name == "pgettext":
+                context, val = _str_arg(node, 0), _str_arg(node, 1)
+                if context is not None and val is not None:
+                    key = f"{context}{CONTEXT_SEPARATOR}{val}"
+                    all_strings.setdefault(key, []).append(ref)
+            elif name == "ngettext":
+                singular, plural = _str_arg(node, 0), _str_arg(node, 1)
+                if singular is not None and plural is not None:
+                    _, refs = plurals.setdefault(singular, (plural, []))
+                    refs.append(ref)
 
     # Include installer strings
     for s in INSTALLER_MESSAGES:
         all_strings.setdefault(s, ["installer/A11yAdbUI.iss:1"])
 
-    return all_strings
+    return all_strings, plurals
 
 
-def update_pot_file(pot_path: Path, strings: dict[str, list[str]]) -> None:
+def update_pot_file(
+    pot_path: Path,
+    strings: dict[str, list[str]],
+    plurals: dict[str, tuple[str, list[str]]],
+) -> None:
     """Generate the template languages/a11yadbui.pot file."""
     lines: list[str] = [
         "# A11yAdbUI Translation Template",
@@ -146,12 +213,24 @@ def update_pot_file(pot_path: Path, strings: dict[str, list[str]]) -> None:
         "",
     ]
 
-    for msgid, refs in sorted(strings.items()):
-        lines.append(format_po_entry(msgid=msgid, msgstr="", references=refs))
+    for key, refs in sorted(strings.items()):
+        context, msgid = _split_key(key)
+        lines.append(format_po_entry(msgid=msgid, msgstr="", references=refs, context=context))
+        lines.append("")
+
+    for singular, (plural, refs) in sorted(plurals.items()):
+        lines.append(
+            format_po_entry(
+                msgid=singular,
+                references=refs,
+                msgid_plural=plural,
+                plural_msgstrs=["", ""],
+            )
+        )
         lines.append("")
 
     pot_path.write_text("\n".join(lines), encoding="utf-8")
-    print(f"Updated POT template: {pot_path.name} ({len(strings)} entries)")
+    print(f"Updated POT template: {pot_path.name} ({len(strings) + len(plurals)} entries)")
 
 
 def sync_po_file(
@@ -159,11 +238,16 @@ def sync_po_file(
     lang_code: str,
     lang_name: str,
     strings: dict[str, list[str]],
+    plurals: dict[str, tuple[str, list[str]]] | None = None,
 ) -> None:
     """Merge newly extracted strings into an existing PO file, preserving translations."""
+    plurals = plurals or {}
     existing_translations: dict[str, str] = {}
+    existing_plurals: dict[str, list[str]] = {}
     if po_path.is_file():
-        existing_translations = load_po_file(po_path)
+        catalog = load_po_catalog(po_path)
+        existing_translations = catalog.messages
+        existing_plurals = catalog.plurals
 
     translated_count = 0
     untranslated_count = 0
@@ -177,18 +261,20 @@ def sync_po_file(
         '"Project-Id-Version: A11yAdbUI 1.0.0\\n"',
         '"Report-Msgid-Bugs-To: https://github.com/MesterPerfect/A11yAdbUI/issues\\n"',
         f'"Language: {lang_code}\\n"',
+        f'"Plural-Forms: {PLURAL_FORMS.get(lang_code, DEFAULT_PLURAL_FORMS)}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
         '"Content-Transfer-Encoding: 8bit\\n"',
         "",
     ]
 
-    for msgid, refs in sorted(strings.items()):
+    for key, refs in sorted(strings.items()):
+        context, msgid = _split_key(key)
         if lang_code == "en":
             msgstr = msgid
             translated_count += 1
         else:
-            msgstr = existing_translations.get(msgid, "")
+            msgstr = existing_translations.get(key, "")
             if msgstr:
                 translated_count += 1
                 # Validate placeholder consistency
@@ -204,14 +290,40 @@ def sync_po_file(
             else:
                 untranslated_count += 1
 
-        lines.append(format_po_entry(msgid=msgid, msgstr=msgstr, references=refs))
+        lines.append(
+            format_po_entry(msgid=msgid, msgstr=msgstr, references=refs, context=context)
+        )
         lines.append("")
 
+    count = nplurals_for(lang_code)
+    for singular, (plural, refs) in sorted(plurals.items()):
+        if lang_code == "en":
+            forms = [singular, plural]
+        else:
+            forms = list(existing_plurals.get(singular, []))
+            forms = (forms + [""] * count)[:count]
+        if all(form.strip() for form in forms):
+            translated_count += 1
+            expected = extract_placeholders(singular) | extract_placeholders(plural)
+            for form in forms:
+                if extract_placeholders(form) - expected:
+                    print(f"[ERROR] [{lang_code}] Unknown placeholder in plural of {singular!r}")
+                    sys.exit(1)
+        else:
+            untranslated_count += 1
+        lines.append(
+            format_po_entry(
+                msgid=singular, references=refs, msgid_plural=plural, plural_msgstrs=forms
+            )
+        )
+        lines.append("")
+
+    total = len(strings) + len(plurals)
     po_path.parent.mkdir(parents=True, exist_ok=True)
     po_path.write_text("\n".join(lines), encoding="utf-8")
 
-    pct = (translated_count / len(strings) * 100) if strings else 100.0
-    status = f"{translated_count}/{len(strings)} ({pct:.1f}%)"
+    pct = (translated_count / total * 100) if total else 100.0
+    status = f"{translated_count}/{total} ({pct:.1f}%)"
     if untranslated_count > 0:
         status += f" - {untranslated_count} untranslated"
     print(f"Synced [{lang_code}] catalog: {po_path.relative_to(REPO_ROOT)} [{status}]")
@@ -220,14 +332,14 @@ def sync_po_file(
 def main() -> None:
     """Extract code strings and synchronize all language catalogs."""
     print("Extracting strings from source files...")
-    strings = extract_strings_from_code()
-    print(f"Total unique strings extracted: {len(strings)}")
+    strings, plurals = extract_strings_from_code()
+    print(f"Total unique strings extracted: {len(strings)} (+{len(plurals)} plural entries)")
 
     pot_path = LANG_DIR / "a11yadbui.pot"
-    update_pot_file(pot_path, strings)
+    update_pot_file(pot_path, strings, plurals)
 
     # Sync English catalog
-    sync_po_file(LANG_DIR / "en" / "a11yadbui.po", "en", "English", strings)
+    sync_po_file(LANG_DIR / "en" / "a11yadbui.po", "en", "English", strings, plurals)
 
     # Sync all other language catalogs found in languages/
     for lang_subdir in sorted(LANG_DIR.iterdir()):
@@ -235,7 +347,7 @@ def main() -> None:
             lang_code = lang_subdir.name
             po_file = lang_subdir / "a11yadbui.po"
             lang_name = "Arabic" if lang_code == "ar" else lang_code.capitalize()
-            sync_po_file(po_file, lang_code, lang_name, strings)
+            sync_po_file(po_file, lang_code, lang_name, strings, plurals)
 
 
 if __name__ == "__main__":
