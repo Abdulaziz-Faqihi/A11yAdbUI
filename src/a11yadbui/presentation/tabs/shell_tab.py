@@ -180,7 +180,7 @@ class ShellTab(QWidget):
         header_row = QHBoxLayout()
 
         self.mode_group = QButtonGroup(self)
-        self.radio_adb = QRadioButton(_("ADB &Command Console"), self)
+        self.radio_adb = QRadioButton(_("ADB Co&mmand Console"), self)
         self.radio_adb.setAccessibleName(_("ADB Command Console mode"))
         self.radio_adb.setChecked(True)
         self.mode_group.addButton(self.radio_adb, 0)
@@ -197,7 +197,7 @@ class ShellTab(QWidget):
         header_row.addSpacing(20)
 
         # Advanced Mode Checkbox
-        self.chk_advanced = QCheckBox(_("Adv&anced Mode (Allow compound shell commands)"), self)
+        self.chk_advanced = QCheckBox(_("Ad&vanced Mode (Allow compound shell commands)"), self)
         self.chk_advanced.setAccessibleName(_("Advanced Mode"))
         header_row.addWidget(self.chk_advanced)
         header_row.addStretch()
@@ -235,18 +235,18 @@ class ShellTab(QWidget):
         # 4. Action Buttons Row
         btn_row = QHBoxLayout()
 
-        self.btn_execute = QPushButton(_("&Execute"), self)
+        self.btn_execute = QPushButton(_("E&xecute"), self)
         self.btn_execute.setAccessibleName(_("Execute command"))
         self.btn_execute.clicked.connect(self.on_execute_clicked)
         btn_row.addWidget(self.btn_execute)
 
-        self.btn_cancel = QPushButton(_("C&ancel"), self)
+        self.btn_cancel = QPushButton(_("Ca&ncel"), self)
         self.btn_cancel.setAccessibleName(_("Cancel running command"))
         self.btn_cancel.setEnabled(False)
         self.btn_cancel.clicked.connect(self.on_cancel_clicked)
         btn_row.addWidget(self.btn_cancel)
 
-        self.btn_clear_input = QPushButton(_("&Clear Input"), self)
+        self.btn_clear_input = QPushButton(_("Clear &Input"), self)
         self.btn_clear_input.setAccessibleName(_("Clear command input"))
         self.btn_clear_input.clicked.connect(self.on_clear_input_clicked)
         btn_row.addWidget(self.btn_clear_input)

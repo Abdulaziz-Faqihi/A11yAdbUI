@@ -134,7 +134,7 @@ class ScreenTab(QWidget):
         self.btn_take_screenshot.clicked.connect(self.on_take_screenshot_clicked)
         btn_row.addWidget(self.btn_take_screenshot)
 
-        self.btn_save_screenshot = QPushButton(_("&Save Screenshot..."), screenshot_group)
+        self.btn_save_screenshot = QPushButton(_("Sa&ve Screenshot..."), screenshot_group)
         self.btn_save_screenshot.setAccessibleName(_("Save Screenshot"))
         self.btn_save_screenshot.setEnabled(False)
         self.btn_save_screenshot.clicked.connect(self.on_save_screenshot_clicked)
@@ -155,12 +155,12 @@ class ScreenTab(QWidget):
         rec_layout = QVBoxLayout(recording_group)
 
         rec_btn_row = QHBoxLayout()
-        self.btn_start_recording = QPushButton(_("&Start Recording..."), recording_group)
+        self.btn_start_recording = QPushButton(_("Start &Recording..."), recording_group)
         self.btn_start_recording.setAccessibleName(_("Start Screen Recording"))
         self.btn_start_recording.clicked.connect(self.on_start_recording_clicked)
         rec_btn_row.addWidget(self.btn_start_recording)
 
-        self.btn_stop_recording = QPushButton(_("S&top Recording"), recording_group)
+        self.btn_stop_recording = QPushButton(_("St&op Recording"), recording_group)
         self.btn_stop_recording.setAccessibleName(_("Stop Screen Recording"))
         self.btn_stop_recording.setEnabled(False)
         self.btn_stop_recording.clicked.connect(self.on_stop_recording_clicked)

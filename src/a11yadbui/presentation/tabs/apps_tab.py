@@ -177,12 +177,12 @@ class AppsTab(QWidget):
         actions_layout = QHBoxLayout()
         actions_layout.setSpacing(6)
 
-        self.install_btn = QPushButton(_("&Install APK..."), self)
+        self.install_btn = QPushButton(_("Install A&PK..."), self)
         self.install_btn.setAccessibleName(_("Install APK"))
         self.install_btn.clicked.connect(self.on_install_apk_clicked)
         actions_layout.addWidget(self.install_btn)
 
-        self.launch_btn = QPushButton(_("&Launch"), self)
+        self.launch_btn = QPushButton(_("Launc&h"), self)
         self.launch_btn.setAccessibleName(_("Launch selected application"))
         self.launch_btn.clicked.connect(self.on_launch_clicked)
         actions_layout.addWidget(self.launch_btn)
@@ -197,12 +197,12 @@ class AppsTab(QWidget):
         self.details_btn.clicked.connect(self.on_details_clicked)
         actions_layout.addWidget(self.details_btn)
 
-        self.clear_data_btn = QPushButton(_("Clear &Data"), self)
+        self.clear_data_btn = QPushButton(_("Clear Da&ta"), self)
         self.clear_data_btn.setAccessibleName(_("Clear application data"))
         self.clear_data_btn.clicked.connect(self.on_clear_data_clicked)
         actions_layout.addWidget(self.clear_data_btn)
 
-        self.toggle_enable_btn = QPushButton(_("&Disable"), self)
+        self.toggle_enable_btn = QPushButton(_("D&isable"), self)
         self.toggle_enable_btn.setAccessibleName(_("Enable or disable application"))
         self.toggle_enable_btn.clicked.connect(self.on_toggle_enable_clicked)
         actions_layout.addWidget(self.toggle_enable_btn)
@@ -545,18 +545,18 @@ class AppsTab(QWidget):
         if has_selection and package:
             self.toggle_enable_btn.setEnabled(True)
             if package.is_enabled:
-                self.toggle_enable_btn.setText(_("&Disable"))
+                self.toggle_enable_btn.setText(_("D&isable"))
                 self.toggle_enable_btn.setAccessibleName(
                     _("Disable application {name}").format(name=package.display_name)
                 )
             else:
-                self.toggle_enable_btn.setText(_("&Enable"))
+                self.toggle_enable_btn.setText(_("E&nable"))
                 self.toggle_enable_btn.setAccessibleName(
                     _("Enable application {name}").format(name=package.display_name)
                 )
         else:
             self.toggle_enable_btn.setEnabled(False)
-            self.toggle_enable_btn.setText(_("&Disable"))
+            self.toggle_enable_btn.setText(_("D&isable"))
 
     def create_context_menu(self) -> QMenu | None:
         """Create and configure the context menu for the currently selected application."""
@@ -571,7 +571,7 @@ class AppsTab(QWidget):
         else:
             menu.setAccessibleDescription("")
 
-        launch_act = menu.addAction(_("&Launch"))
+        launch_act = menu.addAction(_("Launc&h"))
         launch_act.setEnabled(self.launch_btn.isEnabled())
         launch_act.triggered.connect(self.on_launch_clicked)
 
@@ -583,7 +583,7 @@ class AppsTab(QWidget):
         details_act.setEnabled(self.details_btn.isEnabled())
         details_act.triggered.connect(self.on_details_clicked)
 
-        clear_data_act = menu.addAction(_("Clear &Data"))
+        clear_data_act = menu.addAction(_("Clear Da&ta"))
         clear_data_act.setEnabled(self.clear_data_btn.isEnabled())
         clear_data_act.triggered.connect(self.on_clear_data_clicked)
 

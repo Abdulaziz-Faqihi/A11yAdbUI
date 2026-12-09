@@ -119,7 +119,7 @@ def test_bootstrap_default_bundled_search_dirs(tmp_path: Path) -> None:
     tab_names = [
         context.main_window.tabs.tabText(i) for i in range(context.main_window.tabs.count())
     ]
-    expected_tabs = ["&Devices", "&Apps", "&Shell", "&Logcat", "S&creen", "S&ettings", "&About"]
+    expected_tabs = ["&Devices", "&Apps", "&Shell", "&Logcat", "S&creen", "S&ettings", "A&bout"]
     assert tab_names == expected_tabs
 
 

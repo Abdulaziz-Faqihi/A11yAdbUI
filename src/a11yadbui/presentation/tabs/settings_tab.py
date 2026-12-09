@@ -134,13 +134,13 @@ class SettingsTab(QWidget):
         provider_layout.setSpacing(8)
 
         self.provider_btn_group = QButtonGroup(self)
-        self.bundled_radio = QRadioButton(_("&Bundled / System PATH"), self.provider_group)
+        self.bundled_radio = QRadioButton(_("Bundled / S&ystem PATH"), self.provider_group)
         self.bundled_radio.setChecked(True)
         self.bundled_radio.toggled.connect(self._on_provider_changed)
         self.provider_btn_group.addButton(self.bundled_radio)
         provider_layout.addWidget(self.bundled_radio)
 
-        self.custom_radio = QRadioButton(_("&Custom Executable"), self.provider_group)
+        self.custom_radio = QRadioButton(_("Custom E&xecutable"), self.provider_group)
         self.provider_btn_group.addButton(self.custom_radio)
         provider_layout.addWidget(self.custom_radio)
 
@@ -151,7 +151,7 @@ class SettingsTab(QWidget):
         self.custom_path_edit.setAccessibleName(_("Custom ADB Executable Path"))
         self.custom_path_label.setBuddy(self.custom_path_edit)
 
-        self.browse_adb_btn = QPushButton(_("Browse &ADB..."), self.provider_group)
+        self.browse_adb_btn = QPushButton(_("Browse ADB..."), self.provider_group)
         self.browse_adb_btn.setAccessibleName(_("Browse for ADB executable"))
         self.browse_adb_btn.clicked.connect(self._on_browse_adb)
 
@@ -175,7 +175,7 @@ class SettingsTab(QWidget):
 
         # Language row
         lang_layout = QHBoxLayout()
-        self.lang_label = QLabel(_("&Language (requires restart):"), prefs_group)
+        self.lang_label = QLabel(_("Lang&uage (requires restart):"), prefs_group)
         self.language_combo = QComboBox(prefs_group)
         self.language_combo.setAccessibleName(_("Application Language, requires restart"))
         self._populate_language_combo()
@@ -228,7 +228,7 @@ class SettingsTab(QWidget):
         self.recording_dir_edit.setPlaceholderText(_("Default: Videos"))
         self.recording_dir_label.setBuddy(self.recording_dir_edit)
 
-        self.browse_recording_btn = QPushButton(_("Browse R&ecordings..."), prefs_group)
+        self.browse_recording_btn = QPushButton(_("Browse Recordings..."), prefs_group)
         self.browse_recording_btn.setAccessibleName(_("Browse Recording Save Folder"))
         self.browse_recording_btn.clicked.connect(self._on_browse_recording_dir)
 
@@ -239,13 +239,13 @@ class SettingsTab(QWidget):
 
         # Default save directory row (General fallback)
         save_dir_layout = QHBoxLayout()
-        self.save_dir_label = QLabel(_("General Sa&ve Directory:"), prefs_group)
+        self.save_dir_label = QLabel(_("General Save D&irectory:"), prefs_group)
         self.save_dir_edit = QLineEdit(prefs_group)
         self.save_dir_edit.setAccessibleName(_("General Save Directory"))
         self.save_dir_edit.setPlaceholderText(_("Default: Documents/A11yAdbUI"))
         self.save_dir_label.setBuddy(self.save_dir_edit)
 
-        self.browse_save_dir_btn = QPushButton(_("Bro&wse Folder..."), prefs_group)
+        self.browse_save_dir_btn = QPushButton(_("Browse Folder..."), prefs_group)
         self.browse_save_dir_btn.setAccessibleName(_("Browse General Save Directory"))
         self.browse_save_dir_btn.clicked.connect(self._on_browse_save_dir)
 
@@ -256,14 +256,14 @@ class SettingsTab(QWidget):
 
         # Confirm destructive actions checkbox
         self.confirm_destructive_check = QCheckBox(
-            _("Confirm &destructive actions (e.g. app uninstall, device reboot)"), prefs_group
+            _("Confir&m destructive actions (e.g. app uninstall, device reboot)"), prefs_group
         )
         self.confirm_destructive_check.setChecked(True)
         prefs_layout.addWidget(self.confirm_destructive_check)
 
         # Enable detailed accessible descriptions checkbox
         self.detailed_descriptions_check = QCheckBox(
-            _("Enable &detailed accessible descriptions (requires restart)"), prefs_group
+            _("Enable detailed accessible descriptions (re&quires restart)"), prefs_group
         )
         self.detailed_descriptions_check.setAccessibleName(
             _("Enable detailed accessible descriptions, requires restart")
@@ -288,7 +288,7 @@ class SettingsTab(QWidget):
 
         # Logging Level row
         logging_layout = QHBoxLayout()
-        self.logging_level_label = QLabel(_("Loggin&g Level:"), prefs_group)
+        self.logging_level_label = QLabel(_("Loggi&ng Level:"), prefs_group)
         self.logging_level_combo = QComboBox(prefs_group)
         self.logging_level_combo.setAccessibleName(_("Logging Level"))
         self.logging_level_combo.addItem(_("Error"), LoggingLevel.ERROR.value)
@@ -311,13 +311,13 @@ class SettingsTab(QWidget):
         updates_layout.setSpacing(8)
 
         self.check_updates_startup_check = QCheckBox(
-            _("Check for updates automatically on &startup"), self.updates_group
+            _("Chec&k for updates automatically on startup"), self.updates_group
         )
         self.check_updates_startup_check.setChecked(True)
         updates_layout.addWidget(self.check_updates_startup_check)
 
         update_btn_layout = QHBoxLayout()
-        self.check_updates_btn = QPushButton(_("Check for Updates &Now (F3)"), self.updates_group)
+        self.check_updates_btn = QPushButton(_("Check for Updates No&w (F3)"), self.updates_group)
         self.check_updates_btn.setAccessibleName(_("Check for Updates Now"))
         self.check_updates_btn.clicked.connect(self._on_check_updates_clicked)
         update_btn_layout.addWidget(self.check_updates_btn)
@@ -333,7 +333,7 @@ class SettingsTab(QWidget):
 
         # --- Action Buttons Row ---
         actions_layout = QHBoxLayout()
-        self.save_btn = QPushButton(_("&Save Settings"), content_widget)
+        self.save_btn = QPushButton(_("Sa&ve Settings"), content_widget)
         self.save_btn.setAccessibleName(_("Save Settings"))
         self.save_btn.clicked.connect(self._on_save_settings)
 

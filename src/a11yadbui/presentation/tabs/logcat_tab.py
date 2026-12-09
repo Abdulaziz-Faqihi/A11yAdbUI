@@ -98,7 +98,7 @@ class LogcatTab(QWidget):
         controls_layout = QHBoxLayout(controls_group)
         controls_layout.setSpacing(8)
 
-        self.start_btn = QPushButton(_("&Start Logcat"), self)
+        self.start_btn = QPushButton(_("Sta&rt Logcat"), self)
         self.start_btn.setAccessibleName(_("Start Logcat streaming"))
         self.start_btn.clicked.connect(self._on_start_clicked)
         controls_layout.addWidget(self.start_btn)
@@ -109,17 +109,17 @@ class LogcatTab(QWidget):
         self.stop_btn.clicked.connect(self._on_stop_clicked)
         controls_layout.addWidget(self.stop_btn)
 
-        self.clear_btn = QPushButton(_("&Clear Logs"), self)
+        self.clear_btn = QPushButton(_("Clear L&ogs"), self)
         self.clear_btn.setAccessibleName(_("Clear log output"))
         self.clear_btn.clicked.connect(self._on_clear_clicked)
         controls_layout.addWidget(self.clear_btn)
 
-        self.export_btn = QPushButton(_("&Export Logs..."), self)
+        self.export_btn = QPushButton(_("E&xport Logs..."), self)
         self.export_btn.setAccessibleName(_("Export log entries to file"))
         self.export_btn.clicked.connect(self._on_export_clicked)
         controls_layout.addWidget(self.export_btn)
 
-        self.autoscroll_cb = QCheckBox(_("&Auto-scroll"), self)
+        self.autoscroll_cb = QCheckBox(_("A&uto-scroll"), self)
         self.autoscroll_cb.setAccessibleName(_("Auto-scroll output"))
         self.autoscroll_cb.setChecked(True)
         controls_layout.addWidget(self.autoscroll_cb)
@@ -133,7 +133,7 @@ class LogcatTab(QWidget):
         filter_layout.setSpacing(8)
 
         # Minimum Log Level
-        level_label = QLabel(_("&Level:"), self)
+        level_label = QLabel(_("Le&vel:"), self)
         self.level_combo = QComboBox(self)
         level_label.setBuddy(self.level_combo)
         self.level_combo.setAccessibleName(_("Minimum log level filter"))
@@ -158,7 +158,7 @@ class LogcatTab(QWidget):
         filter_layout.addWidget(self.tag_edit)
 
         # PID Filter
-        pid_label = QLabel(_("&PID:"), self)
+        pid_label = QLabel(_("P&ID:"), self)
         self.pid_edit = QLineEdit(self)
         pid_label.setBuddy(self.pid_edit)
         self.pid_edit.setAccessibleName(_("Process ID filter"))
@@ -168,7 +168,7 @@ class LogcatTab(QWidget):
         filter_layout.addWidget(self.pid_edit)
 
         # Text Search
-        search_label = QLabel(_("Sea&rch:"), self)
+        search_label = QLabel(_("Searc&h:"), self)
         self.search_edit = QLineEdit(self)
         search_label.setBuddy(self.search_edit)
         self.search_edit.setAccessibleName(_("Message search filter"))
@@ -180,7 +180,7 @@ class LogcatTab(QWidget):
         main_layout.addWidget(filter_group)
 
         # 4. Log Display Console
-        log_label = QLabel(_("Log &Output:"), self)
+        log_label = QLabel(_("Log Out&put:"), self)
         self.log_edit = AccessibleTextEditReadOnly(self)
         log_label.setBuddy(self.log_edit)
         self.log_edit.set_accessible_name(_("Logcat output console"))

@@ -115,7 +115,7 @@ class AboutTab(QWidget):
         self.whats_new_btn.clicked.connect(self._on_open_whats_new)
         app_btn_layout.addWidget(self.whats_new_btn)
 
-        self.copy_app_btn = QPushButton(_("&Copy Application Information"), self.app_group)
+        self.copy_app_btn = QPushButton(_("Co&py Application Information"), self.app_group)
         self.copy_app_btn.setAccessibleName(_("Copy Application Information"))
         self.copy_app_btn.clicked.connect(self._on_copy_app_info)
         app_btn_layout.addWidget(self.copy_app_btn)
@@ -129,7 +129,7 @@ class AboutTab(QWidget):
         adb_layout = QVBoxLayout(self.adb_group)
         adb_layout.setSpacing(8)
 
-        self.adb_info_label = QLabel(_("ADB &Environment Details:"), self.adb_group)
+        self.adb_info_label = QLabel(_("ADB En&vironment Details:"), self.adb_group)
         self.adb_info_edit = AccessibleTextEditReadOnly(self.adb_group)
         self.adb_info_edit.set_accessible_name(_("ADB Environment Information Details"))
         self.adb_info_label.setBuddy(self.adb_info_edit)
@@ -139,7 +139,7 @@ class AboutTab(QWidget):
 
         adb_btn_layout = QHBoxLayout()
         adb_btn_layout.addStretch()
-        self.copy_adb_btn = QPushButton(_("Copy &ADB Information"), self.adb_group)
+        self.copy_adb_btn = QPushButton(_("Cop&y ADB Information"), self.adb_group)
         self.copy_adb_btn.setAccessibleName(_("Copy ADB Information"))
         self.copy_adb_btn.clicked.connect(self._on_copy_adb_info)
         adb_btn_layout.addWidget(self.copy_adb_btn)
@@ -291,13 +291,13 @@ class AboutTab(QWidget):
                 "Open What's New release notes in your default web browser. Shortcut: F2."
             ),
             self.copy_app_btn: _(
-                "Copy complete application metadata to clipboard. Keyboard shortcut: Alt+C."
+                "Copy complete application metadata to clipboard. Keyboard shortcut: Alt+P."
             ),
             self.adb_info_edit: _(
                 "Read-only text displaying ADB version, resolved path, and host environment."
             ),
             self.copy_adb_btn: _(
-                "Copy complete ADB environment details to clipboard. Keyboard shortcut: Alt+A."
+                "Copy complete ADB environment details to clipboard. Keyboard shortcut: Alt+Y."
             ),
         }
         apply_accessible_descriptions(descriptions, enabled=enabled)

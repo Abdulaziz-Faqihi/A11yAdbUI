@@ -162,7 +162,7 @@ class DevicesTab(QWidget):
 
         # IP and Port inputs
         wireless_inputs_layout = QHBoxLayout()
-        self.wireless_ip_label = QLabel(_("&Device IP / Host:"), self.wireless_group)
+        self.wireless_ip_label = QLabel(_("Device IP / &Host:"), self.wireless_group)
         self.wireless_ip_edit = QLineEdit(self.wireless_group)
         self.wireless_ip_edit.setPlaceholderText(_("e.g. 192.168.1.100"))
         self.wireless_ip_edit.setAccessibleName(_("Device IP Address or Hostname"))
@@ -184,11 +184,11 @@ class DevicesTab(QWidget):
 
         # Action buttons
         wireless_btn_layout = QHBoxLayout()
-        self.connect_btn = QPushButton(_("&Connect Wirelessly"), self.wireless_group)
+        self.connect_btn = QPushButton(_("Connect &Wirelessly"), self.wireless_group)
         self.connect_btn.setAccessibleName(_("Connect Wirelessly"))
         self.connect_btn.clicked.connect(self._on_connect_clicked)
 
-        self.disconnect_btn = QPushButton(_("&Disconnect Wireless"), self.wireless_group)
+        self.disconnect_btn = QPushButton(_("Disco&nnect Wireless"), self.wireless_group)
         self.disconnect_btn.setAccessibleName(_("Disconnect Wireless"))
         self.disconnect_btn.clicked.connect(self._on_disconnect_clicked)
 
@@ -231,7 +231,7 @@ class DevicesTab(QWidget):
         self.pair_ip_edit.setAccessibleName(_("Pairing IP Address or Hostname"))
         self.pair_ip_label.setBuddy(self.pair_ip_edit)
 
-        self.pair_port_label = QLabel(_("Pairing P&ort:"), self.pair_group)
+        self.pair_port_label = QLabel(_("Pairing Por&t:"), self.pair_group)
         self.pair_port_spin = QSpinBox(self.pair_group)
         self.pair_port_spin.setLocale(QLocale.c())
         self.pair_port_spin.setRange(1, 65535)
@@ -239,7 +239,7 @@ class DevicesTab(QWidget):
         self.pair_port_spin.setAccessibleName(_("Pairing Port"))
         self.pair_port_label.setBuddy(self.pair_port_spin)
 
-        self.pair_code_label = QLabel(_("6-Digit &Pairing Code:"), self.pair_group)
+        self.pair_code_label = QLabel(_("6-Digit Pairin&g Code:"), self.pair_group)
         self.pair_code_edit = QLineEdit(self.pair_group)
         self.pair_code_edit.setMaxLength(6)
         self.pair_code_edit.setPlaceholderText(_("6 digits"))

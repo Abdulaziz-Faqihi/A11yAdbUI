@@ -189,7 +189,7 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.logcat_tab, _("&Logcat"))
         self.tabs.addTab(self.screen_tab, _("S&creen"))
         self.tabs.addTab(self.settings_tab, _("S&ettings"))
-        self.tabs.addTab(self.about_tab, _("&About"))
+        self.tabs.addTab(self.about_tab, _("A&bout"))
 
         self.setCentralWidget(self.tabs)
 

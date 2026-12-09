@@ -467,12 +467,12 @@ def test_shell_tab_detailed_accessible_descriptions_enabled_on_startup() -> None
     assert tab.btn_clear_output.accessibleName() == "Clear console output"
 
     # Mnemonics preserved
-    assert tab.radio_adb.text() == "ADB &Command Console"
+    assert tab.radio_adb.text() == "ADB Co&mmand Console"
     assert tab.radio_shell.text() == "Android S&hell"
-    assert tab.chk_advanced.text() == "Adv&anced Mode (Allow compound shell commands)"
-    assert tab.btn_execute.text() == "&Execute"
-    assert tab.btn_cancel.text() == "C&ancel"
-    assert tab.btn_clear_input.text() == "&Clear Input"
+    assert tab.chk_advanced.text() == "Ad&vanced Mode (Allow compound shell commands)"
+    assert tab.btn_execute.text() == "E&xecute"
+    assert tab.btn_cancel.text() == "Ca&ncel"
+    assert tab.btn_clear_input.text() == "Clear &Input"
     assert tab.btn_clear_output.text() == "Clear &Output"
     tab.close()
 
@@ -507,12 +507,12 @@ def test_shell_tab_detailed_accessible_descriptions_disabled_on_startup() -> Non
     assert tab.btn_clear_output.accessibleName() == "Clear console output"
 
     # Mnemonics preserved
-    assert tab.radio_adb.text() == "ADB &Command Console"
+    assert tab.radio_adb.text() == "ADB Co&mmand Console"
     assert tab.radio_shell.text() == "Android S&hell"
-    assert tab.chk_advanced.text() == "Adv&anced Mode (Allow compound shell commands)"
-    assert tab.btn_execute.text() == "&Execute"
-    assert tab.btn_cancel.text() == "C&ancel"
-    assert tab.btn_clear_input.text() == "&Clear Input"
+    assert tab.chk_advanced.text() == "Ad&vanced Mode (Allow compound shell commands)"
+    assert tab.btn_execute.text() == "E&xecute"
+    assert tab.btn_cancel.text() == "Ca&ncel"
+    assert tab.btn_clear_input.text() == "Clear &Input"
     assert tab.btn_clear_output.text() == "Clear &Output"
     tab.close()
 
