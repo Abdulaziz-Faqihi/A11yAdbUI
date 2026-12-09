@@ -36,7 +36,11 @@ from a11yadbui.core.models.update_info import UpdateInfo
 from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.infrastructure.updates.update_checker import UpdateChecker
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import (
+    FocusKeeper,
+    announce,
+    apply_accessible_descriptions,
+)
 from a11yadbui.presentation.dialogs.update_dialog import UpdateDialog
 from a11yadbui.presentation.helpers.background import OP_ADB_PATH_TEST, run_in_background
 
@@ -347,6 +351,7 @@ class SettingsTab(QWidget):
         self.status_label.setAccessibleName(_("Settings Status"))
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
+        self._focus_keeper = FocusKeeper(self.status_label)
 
         layout.addStretch()
 
@@ -534,6 +539,7 @@ class SettingsTab(QWidget):
             self._show_status(_("Settings manager unavailable."), is_error=True)
             return
 
+        self._focus_keeper.park([self.test_adb_btn])
         self.test_adb_btn.setEnabled(False)
         self._show_status(_("Testing ADB executable..."), is_error=False)
 
@@ -561,6 +567,7 @@ class SettingsTab(QWidget):
     def _on_adb_test_completed(self, success: bool, message: str) -> None:
         """Handle completion of ADB executable test."""
         self.test_adb_btn.setEnabled(True)
+        self._focus_keeper.restore()
         if success:
             self._show_status(
                 _("ADB Test Succeeded: {message}").format(message=message), is_error=False

@@ -33,7 +33,11 @@ from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.screen_models import ScreenshotResult
 from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import (
+    FocusKeeper,
+    announce,
+    apply_accessible_descriptions,
+)
 from a11yadbui.presentation.helpers.background import OP_STOP_SCREEN_RECORDING, run_in_background
 
 
@@ -188,6 +192,7 @@ class ScreenTab(QWidget):
         self.status_label = QLabel(_("Ready."), self)
         self.status_label.setAccessibleName(_("Screen tools status"))
         layout.addWidget(self.status_label)
+        self._focus_keeper = FocusKeeper(self.status_label)
 
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
         self._update_control_states()
@@ -245,12 +250,18 @@ class ScreenTab(QWidget):
             RecordingState.TRANSFERRING,
         }
 
-        self.btn_take_screenshot.setEnabled(device_ready and not is_recording)
-        self.btn_save_screenshot.setEnabled(self._last_screenshot is not None and not is_recording)
-        self.btn_start_recording.setEnabled(device_ready and not is_recording)
-        self.btn_stop_recording.setEnabled(
-            device_ready and self._recording_state == RecordingState.RECORDING
-        )
+        states = {
+            self.btn_take_screenshot: device_ready and not is_recording,
+            self.btn_save_screenshot: self._last_screenshot is not None and not is_recording,
+            self.btn_start_recording: device_ready and not is_recording,
+            self.btn_stop_recording: device_ready
+            and self._recording_state == RecordingState.RECORDING,
+        }
+        self._focus_keeper.park([button for button, enabled in states.items() if not enabled])
+        for button, enabled in states.items():
+            button.setEnabled(enabled)
+        # When recording starts, Stop Recording is the natural next control.
+        self._focus_keeper.restore(alternatives=[self.btn_stop_recording])
 
     def _set_status(self, message: str, *, alert: bool = True) -> None:
         """Show a status message and announce it to screen readers."""
@@ -370,6 +381,7 @@ class ScreenTab(QWidget):
             message=_("Capturing screenshot..."),
         )
         self._active_op_ids.add(op.id)
+        self._focus_keeper.park([self.btn_take_screenshot])
         self.btn_take_screenshot.setEnabled(False)
 
         serial = self._current_device.serial
@@ -491,6 +503,7 @@ class ScreenTab(QWidget):
 
         self._timer.stop()
         self._set_recording_state(RecordingState.STOPPING)
+        self._focus_keeper.park([self.btn_stop_recording])
         self.btn_stop_recording.setEnabled(False)
         self._set_status(_("Stopping screen recording on device..."))
 

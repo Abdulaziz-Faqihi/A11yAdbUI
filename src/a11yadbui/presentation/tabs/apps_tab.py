@@ -35,7 +35,11 @@ from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.package_info import PackageInfo
 from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import (
+    FocusKeeper,
+    announce,
+    apply_accessible_descriptions,
+)
 from a11yadbui.presentation.dialogs.app_details_dialog import AppDetailsDialog
 from a11yadbui.presentation.dialogs.confirmation_dialog import ConfirmationDialog
 from a11yadbui.presentation.helpers.background import OP_PACKAGE_DETAILS, run_in_background
@@ -166,6 +170,8 @@ class AppsTab(QWidget):
         self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._on_table_context_menu_requested)
         layout.addWidget(self.table)
+        # The table stays enabled while busy, so focus is parked there.
+        self._focus_keeper = FocusKeeper(self.table)
 
         # Action Buttons Layout
         actions_layout = QHBoxLayout()
@@ -236,14 +242,10 @@ class AppsTab(QWidget):
     def _set_controls_busy(self, busy: bool) -> None:
         """Disable or re-enable controls while an asynchronous operation is running."""
         if busy:
-            self.refresh_btn.setEnabled(False)
-            self.install_btn.setEnabled(False)
-            self.launch_btn.setEnabled(False)
-            self.force_stop_btn.setEnabled(False)
-            self.details_btn.setEnabled(False)
-            self.clear_data_btn.setEnabled(False)
-            self.toggle_enable_btn.setEnabled(False)
-            self.uninstall_btn.setEnabled(False)
+            buttons = self._busy_controls()
+            self._focus_keeper.park(buttons)
+            for button in buttons:
+                button.setEnabled(False)
         else:
             is_connected = bool(self._get_active_serial())
             self.refresh_btn.setEnabled(is_connected)
@@ -251,6 +253,19 @@ class AppsTab(QWidget):
             self.search_input.setEnabled(is_connected)
             self.type_combo.setEnabled(is_connected)
             self._on_table_selection_changed()
+            self._focus_keeper.restore()
+
+    def _busy_controls(self) -> list[QWidget]:
+        return [
+            self.refresh_btn,
+            self.install_btn,
+            self.launch_btn,
+            self.force_stop_btn,
+            self.details_btn,
+            self.clear_data_btn,
+            self.toggle_enable_btn,
+            self.uninstall_btn,
+        ]
 
     def _subscribe_events(self) -> None:
         if self.event_bus is None:
@@ -291,6 +306,10 @@ class AppsTab(QWidget):
             device = self.device_manager.get_current_device()
 
         is_connected = device is not None and device.state == DeviceState.CONNECTED
+        if not is_connected:
+            self._focus_keeper.park(
+                [self.refresh_btn, self.install_btn, self.search_input, self.type_combo]
+            )
         self.refresh_btn.setEnabled(is_connected)
         self.install_btn.setEnabled(is_connected)
         self.search_input.setEnabled(is_connected)
@@ -506,6 +525,17 @@ class AppsTab(QWidget):
         has_device = serial is not None
         has_selection = package is not None and has_device
 
+        if not has_selection:
+            self._focus_keeper.park(
+                [
+                    self.launch_btn,
+                    self.force_stop_btn,
+                    self.details_btn,
+                    self.clear_data_btn,
+                    self.toggle_enable_btn,
+                    self.uninstall_btn,
+                ]
+            )
         self.launch_btn.setEnabled(has_selection)
         self.force_stop_btn.setEnabled(has_selection)
         self.details_btn.setEnabled(has_selection)

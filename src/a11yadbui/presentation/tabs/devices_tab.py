@@ -30,7 +30,11 @@ from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import (
+    FocusKeeper,
+    announce,
+    apply_accessible_descriptions,
+)
 from a11yadbui.presentation.helpers.background import (
     OP_DEVICE_REFRESH,
     OP_WIRELESS_CONNECT,
@@ -198,6 +202,7 @@ class DevicesTab(QWidget):
         self.wireless_status_label.setWordWrap(True)
         self.wireless_status_label.setAccessibleName(_("Wireless connection status"))
         wireless_layout.addWidget(self.wireless_status_label)
+        self._wireless_focus = FocusKeeper(self.wireless_status_label)
 
         layout.addWidget(self.wireless_group)
 
@@ -264,6 +269,7 @@ class DevicesTab(QWidget):
         self.pair_status_label.setWordWrap(True)
         self.pair_status_label.setAccessibleName(_("Wireless pairing status"))
         pair_layout.addWidget(self.pair_status_label)
+        self._pair_focus = FocusKeeper(self.pair_status_label)
 
         layout.addWidget(self.pair_group)
 
@@ -530,6 +536,7 @@ class DevicesTab(QWidget):
             return
 
         target = f"{host}:{port}"
+        self._wireless_focus.park([self.connect_btn, self.disconnect_btn])
         self.connect_btn.setEnabled(False)
         self.disconnect_btn.setEnabled(False)
         self._show_wireless_status(
@@ -559,6 +566,7 @@ class DevicesTab(QWidget):
         """Handle wireless connection completion on UI thread."""
         self.connect_btn.setEnabled(True)
         self.disconnect_btn.setEnabled(True)
+        self._wireless_focus.restore()
         self._show_wireless_status(message, is_error=not success)
         if success and self.device_manager is not None:
             self._update_table(self.device_manager.get_devices())
@@ -585,6 +593,7 @@ class DevicesTab(QWidget):
             else:
                 target = None
 
+        self._wireless_focus.park([self.connect_btn, self.disconnect_btn])
         self.connect_btn.setEnabled(False)
         self.disconnect_btn.setEnabled(False)
         self._show_wireless_status(_("Disconnecting wireless device..."), is_error=False)
@@ -612,6 +621,7 @@ class DevicesTab(QWidget):
         """Handle wireless disconnection completion on UI thread."""
         self.connect_btn.setEnabled(True)
         self.disconnect_btn.setEnabled(True)
+        self._wireless_focus.restore()
         self._show_wireless_status(message, is_error=not success)
         if success and self.device_manager is not None:
             self._update_table(self.device_manager.get_devices())
@@ -648,6 +658,7 @@ class DevicesTab(QWidget):
             return
 
         target = f"{host}:{port}"
+        self._pair_focus.park([self.pair_btn])
         self.pair_btn.setEnabled(False)
         self._show_pair_status(_("Pairing with {target}...").format(target=target), is_error=False)
 
@@ -673,6 +684,7 @@ class DevicesTab(QWidget):
     def _on_pair_completed(self, success: bool, message: str) -> None:
         """Handle wireless pairing completion on UI thread."""
         self.pair_btn.setEnabled(True)
+        self._pair_focus.restore()
         if success:
             self.pair_code_edit.clear()
             self._show_pair_status(
