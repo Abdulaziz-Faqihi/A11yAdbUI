@@ -154,11 +154,36 @@ def test_bundled_arabic_and_english_packages_loadable() -> None:
     # English check
     translator.set_language("en")
     assert translator.gettext("&Devices") == "&Devices"
-    assert translator.gettext("&About") == "&About"
+    assert translator.gettext("A&bout") == "A&bout"
 
-    # Arabic check
+    # Arabic check: Arabic labels reuse the English mnemonic letter as "(&X)" so the
+    # Alt keys stay unique and work with any keyboard layout.
     translator.set_language("ar")
-    assert translator.gettext("&Devices") == "الأ&جهزة"
-    assert translator.gettext("&About") == "&حول"
-    assert translator.gettext("&Apps") == "الت&طبيقات"
-    assert translator.gettext("S&ettings") == "الإ&عدادات"
+    assert translator.gettext("&Devices") == "الأجهزة (&D)"
+    assert translator.gettext("A&bout") == "حول (&B)"
+    assert translator.gettext("&Apps") == "التطبيقات (&A)"
+    assert translator.gettext("S&ettings") == "الإعدادات (&E)"
+
+    # Arabic plural forms come from the bundled catalog (six forms).
+    singular = "{count} device detected. No active device selected."
+    plural = "{count} devices detected. No active device selected."
+    assert "جهاز واحد" in translator.ngettext(singular, plural, 1)
+    assert "جهازين" in translator.ngettext(singular, plural, 2)
+    assert "أجهزة" in translator.ngettext(singular, plural, 5)
+
+
+def test_arabic_mnemonics_match_english_letters() -> None:
+    """Every Arabic label must use the same Alt letter as its English source string."""
+    import re
+
+    from a11yadbui.localization import load_po_file
+
+    repo_root = Path(__file__).resolve().parents[2]
+    catalog = load_po_file(repo_root / "languages" / "ar" / "a11yadbui.po")
+    mnemonic = re.compile(r"&([^\s&])")
+    for msgid, msgstr in catalog.items():
+        source = mnemonic.search(msgid)
+        if source is None:
+            continue
+        found = mnemonic.findall(msgstr)
+        assert found == [source.group(1).upper()], (msgid, msgstr)
