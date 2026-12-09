@@ -1,5 +1,6 @@
 """Application bootstrap and composition root."""
 
+import dataclasses
 import logging
 import os
 import platform
@@ -188,22 +189,8 @@ def create_app(
     )
     language_service.load_language(effective_lang.code)
     if effective_lang.code != current_settings.language:
-        reconciled = AppSettings(
-            adb_provider=current_settings.adb_provider,
-            custom_adb_path=current_settings.custom_adb_path,
-            language=effective_lang.code,
-            theme=current_settings.theme,
-            default_save_directory=current_settings.default_save_directory,
-            screenshot_save_directory=current_settings.screenshot_save_directory,
-            recording_save_directory=current_settings.recording_save_directory,
-            confirm_destructive_actions=current_settings.confirm_destructive_actions,
-            enable_detailed_accessible_descriptions=(
-                current_settings.enable_detailed_accessible_descriptions
-            ),
-            logcat_buffer_capacity=current_settings.logcat_buffer_capacity,
-            logging_level=current_settings.logging_level,
-            check_for_updates_on_startup=current_settings.check_for_updates_on_startup,
-        )
+        # dataclasses.replace keeps every other field, including ones added later.
+        reconciled = dataclasses.replace(current_settings, language=effective_lang.code)
         settings_manager.save_settings(reconciled)
 
     device_manager = DeviceManager(
