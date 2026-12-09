@@ -32,7 +32,7 @@ from a11yadbui.core.models.update_info import UpdateInfo
 from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.infrastructure.updates.update_checker import UpdateChecker
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
 from a11yadbui.presentation.dialogs.update_dialog import UpdateDialog
 from a11yadbui.presentation.helpers.background import QUIET_OPERATION_TYPES
 from a11yadbui.presentation.helpers.doc_viewer import open_documentation
@@ -52,7 +52,7 @@ class MainWindowSignalBridge(QObject):
     """Bridge for cross-thread events targeted at MainWindow."""
 
     current_device_changed = Signal(object)
-    operation_started = Signal(str, str)
+    operation_started = Signal(str, str, str)
     operation_progress = Signal(str, object, str)
     operation_completed = Signal(str, object)
     operation_failed = Signal(str, str)
@@ -200,6 +200,10 @@ class MainWindow(QMainWindow):
         self.status_bar.showMessage(_("Ready"))
 
         self._update_checker: UpdateChecker | None = None
+        # Tab that was visible when each operation started; outcomes are announced from the
+        # status bar only if the user has since moved to another tab (otherwise the
+        # originating tab announces them itself).
+        self._operation_origin_tabs: dict[str, QWidget | None] = {}
 
         # Global keyboard shortcuts
         self.f1_shortcut = QShortcut(QKeySequence(Qt.Key.Key_F1), self)
@@ -253,7 +257,7 @@ class MainWindow(QMainWindow):
 
         def handle_op_started(event: OperationStartedEvent) -> None:
             self._signal_bridge.operation_started.emit(
-                event.operation.type, event.operation.message
+                event.operation.id, event.operation.type, event.operation.message
             )
 
         def handle_op_progress(event: OperationProgressEvent) -> None:
@@ -297,9 +301,16 @@ class MainWindow(QMainWindow):
         operation = self.operation_manager.get_operation(op_id)
         return operation is not None and operation.type in QUIET_OPERATION_TYPES
 
-    def _on_operation_started(self, op_type: str, message: str) -> None:
+    def _report_outcome(self, op_id: str, message: str) -> None:
+        """Show an operation outcome; announce it if the user left the originating tab."""
+        origin = self._operation_origin_tabs.pop(op_id, None)
+        moved_away = origin is not None and origin is not self.tabs.currentWidget()
+        announce(self.status_bar, message, alert=moved_away)
+
+    def _on_operation_started(self, op_id: str, op_type: str, message: str) -> None:
         if op_type in QUIET_OPERATION_TYPES:
             return
+        self._operation_origin_tabs[op_id] = self.tabs.currentWidget()
         self.status_bar.showMessage(
             message or _("Operation in progress: {op_type}...").format(op_type=op_type)
         )
@@ -328,18 +339,18 @@ class MainWindow(QMainWindow):
         if isinstance(result, OperationResult):
             if not result.success:
                 err = result.error_message or _("Unknown error")
-                self.status_bar.showMessage(_("Operation failed: {error}").format(error=err))
+                self._report_outcome(op_id, _("Operation failed: {error}").format(error=err))
                 return
             if isinstance(result.data, str) and result.data:
-                self.status_bar.showMessage(result.data)
+                self._report_outcome(op_id, result.data)
                 return
-        self.status_bar.showMessage(_("Operation completed successfully."))
+        self._report_outcome(op_id, _("Operation completed successfully."))
 
     def _on_operation_failed(self, op_id: str, error: str) -> None:
-        self.status_bar.showMessage(_("Operation failed: {error}").format(error=error))
+        self._report_outcome(op_id, _("Operation failed: {error}").format(error=error))
 
     def _on_operation_cancelled(self, op_id: str) -> None:
-        self.status_bar.showMessage(_("Operation cancelled."))
+        self._report_outcome(op_id, _("Operation cancelled."))
 
     def _on_settings_changed(self, value: object) -> None:
         if isinstance(value, AppSettings):

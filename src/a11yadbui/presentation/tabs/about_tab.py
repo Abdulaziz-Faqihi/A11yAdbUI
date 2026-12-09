@@ -25,7 +25,7 @@ from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.interfaces.adb import AdbClient
 from a11yadbui.core.interfaces.adb_resolver import AdbResolver
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
 from a11yadbui.presentation.helpers.background import OP_ADB_VERSION_QUERY, run_in_background
 from a11yadbui.presentation.helpers.doc_viewer import open_documentation
 from a11yadbui.presentation.widgets.accessible_text_edit import AccessibleTextEditReadOnly
@@ -146,6 +146,11 @@ class AboutTab(QWidget):
         adb_layout.addLayout(adb_btn_layout)
 
         layout.addWidget(self.adb_group)
+
+        # Feedback for clipboard actions, announced to screen readers.
+        self.copy_status_label = QLabel("", content_widget)
+        self.copy_status_label.setWordWrap(True)
+        layout.addWidget(self.copy_status_label)
         layout.addStretch()
 
         scroll.setWidget(content_widget)
@@ -245,6 +250,7 @@ class AboutTab(QWidget):
         clipboard = QApplication.clipboard()
         if clipboard is not None:
             clipboard.setText(text)
+            announce(self.copy_status_label, _("Application information copied to clipboard."))
 
     def _on_copy_adb_info(self) -> None:
         """Copy the full ADB information text to clipboard."""
@@ -252,6 +258,7 @@ class AboutTab(QWidget):
         clipboard = QApplication.clipboard()
         if clipboard is not None:
             clipboard.setText(text)
+            announce(self.copy_status_label, _("ADB information copied to clipboard."))
 
     def _get_current_language(self) -> str:
         if self.settings_manager is not None:

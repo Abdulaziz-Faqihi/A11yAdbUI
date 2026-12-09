@@ -36,7 +36,7 @@ from a11yadbui.core.models.update_info import UpdateInfo
 from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.infrastructure.updates.update_checker import UpdateChecker
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
 from a11yadbui.presentation.dialogs.update_dialog import UpdateDialog
 from a11yadbui.presentation.helpers.background import OP_ADB_PATH_TEST, run_in_background
 
@@ -707,8 +707,7 @@ class SettingsTab(QWidget):
             full_text = _("Error: {message}").format(message=message)
         else:
             full_text = message
-        self.status_label.setText(full_text)
-        self.status_label.setAccessibleName(full_text)
+        announce(self.status_label, full_text)
 
     def _on_check_updates_clicked(self) -> None:
         """Trigger an asynchronous check for updates from the Settings tab."""

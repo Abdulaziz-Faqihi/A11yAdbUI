@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QObject, QPoint, Qt, Signal
-from PySide6.QtGui import QAccessible, QAccessibleEvent
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -36,7 +35,7 @@ from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.package_info import PackageInfo
 from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
 from a11yadbui.presentation.dialogs.app_details_dialog import AppDetailsDialog
 from a11yadbui.presentation.dialogs.confirmation_dialog import ConfirmationDialog
 from a11yadbui.presentation.helpers.background import OP_PACKAGE_DETAILS, run_in_background
@@ -232,11 +231,7 @@ class AppsTab(QWidget):
 
     def _set_status_message(self, message: str, is_alert: bool = False) -> None:
         """Update status label and announce accessibility event for assistive tech."""
-        self.status_label.setText(message)
-        self.status_label.setAccessibleName(message)
-        if is_alert and QAccessible.isActive():
-            event = QAccessibleEvent(self.status_label, QAccessible.Event.Alert)
-            QAccessible.updateAccessibility(event)
+        announce(self.status_label, message, alert=is_alert)
 
     def _set_controls_busy(self, busy: bool) -> None:
         """Disable or re-enable controls while an asynchronous operation is running."""

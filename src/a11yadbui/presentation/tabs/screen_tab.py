@@ -33,7 +33,7 @@ from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.screen_models import ScreenshotResult
 from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
 from a11yadbui.presentation.helpers.background import OP_STOP_SCREEN_RECORDING, run_in_background
 
 
@@ -225,9 +225,7 @@ class ScreenTab(QWidget):
             }:
                 self._timer.stop()
                 self._set_recording_state(RecordingState.FAILED)
-                self.status_label.setText(
-                    _("Device disconnected during recording. Recording was aborted.")
-                )
+                self._set_status(_("Device disconnected during recording. Recording was aborted."))
         else:
             model = device.model or _("Android")
             self.device_info_label.setText(
@@ -253,6 +251,10 @@ class ScreenTab(QWidget):
         self.btn_stop_recording.setEnabled(
             device_ready and self._recording_state == RecordingState.RECORDING
         )
+
+    def _set_status(self, message: str, *, alert: bool = True) -> None:
+        """Show a status message and announce it to screen readers."""
+        announce(self.status_label, message, alert=alert)
 
     def _set_recording_state(self, state: RecordingState) -> None:
         """Update recording state and accessibility label."""
@@ -291,13 +293,13 @@ class ScreenTab(QWidget):
 
     def _on_operation_started_slot(self, op_id: str, message: str) -> None:
         if op_id in self._active_op_ids:
-            self.status_label.setText(message or _("Operation started..."))
+            self._set_status(message or _("Operation started..."))
 
     def _on_operation_progress_slot(self, op_id: str, progress: Any, message: str) -> None:
         if op_id in self._active_op_ids:
             if "Transferring" in message:
                 self._set_recording_state(RecordingState.TRANSFERRING)
-            self.status_label.setText(message or _("Operation in progress..."))
+            self._set_status(message or _("Operation in progress..."))
 
     def _on_operation_completed_slot(self, op_id: str, result: Any) -> None:
         if op_id not in self._active_op_ids:
@@ -313,14 +315,14 @@ class ScreenTab(QWidget):
                         size=kb
                     )
                 )
-                self.status_label.setText(
+                self._set_status(
                     _("Screenshot captured successfully. Click 'Save Screenshot' to save.")
                 )
             elif result.success and hasattr(result.data, "local_path"):
                 self._timer.stop()
                 self._set_recording_state(RecordingState.COMPLETED)
                 msg = result.data.message or _("Recording completed successfully.")
-                self.status_label.setText(msg)
+                self._set_status(msg)
 
             elif not result.success:
                 if self._recording_state in {
@@ -330,11 +332,9 @@ class ScreenTab(QWidget):
                 }:
                     self._timer.stop()
                     self._set_recording_state(RecordingState.FAILED)
-                self.status_label.setText(
-                    _("Operation failed: {error}").format(error=result.error_message)
-                )
+                self._set_status(_("Operation failed: {error}").format(error=result.error_message))
         else:
-            self.status_label.setText(_("Operation completed."))
+            self._set_status(_("Operation completed."))
 
         self._update_control_states()
 
@@ -350,7 +350,7 @@ class ScreenTab(QWidget):
             self._timer.stop()
             self._set_recording_state(RecordingState.FAILED)
 
-        self.status_label.setText(_("Operation failed: {error}").format(error=error))
+        self._set_status(_("Operation failed: {error}").format(error=error))
         self._update_control_states()
 
     # User Actions
@@ -360,10 +360,10 @@ class ScreenTab(QWidget):
             return
 
         if self.operation_manager.has_active_operation():
-            self.status_label.setText(_("Another operation is currently running. Please wait."))
+            self._set_status(_("Another operation is currently running. Please wait."))
             return
 
-        self.status_label.setText(_("Capturing screenshot..."))
+        self._set_status(_("Capturing screenshot..."))
         op = self.operation_manager.create_operation(
             type="screenshot",
             cancellable=False,
@@ -413,13 +413,13 @@ class ScreenTab(QWidget):
 
         res = self.screen_manager.save_screenshot(self._last_screenshot.data, file_path)
         if res.success:
-            self.status_label.setText(
+            self._set_status(
                 _("Screenshot saved successfully to '{filename}'.").format(
                     filename=Path(file_path).name
                 )
             )
         else:
-            self.status_label.setText(
+            self._set_status(
                 _("Failed to save screenshot: {error}").format(error=res.error_message)
             )
 
@@ -429,7 +429,7 @@ class ScreenTab(QWidget):
             return
 
         if self.operation_manager.has_active_operation():
-            self.status_label.setText(_("Another operation is currently running. Please wait."))
+            self._set_status(_("Another operation is currently running. Please wait."))
             return
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -467,7 +467,7 @@ class ScreenTab(QWidget):
         self._elapsed_seconds = 0
         self.timer_label.setText(_("Elapsed Time: 00:00"))
         self._timer.start()
-        self.status_label.setText(_("Recording screen... Click 'Stop Recording' when finished."))
+        self._set_status(_("Recording screen... Click 'Stop Recording' when finished."))
 
         def _task(context: OperationTaskContext) -> OperationResult:
             assert self.screen_manager is not None
@@ -492,7 +492,7 @@ class ScreenTab(QWidget):
         self._timer.stop()
         self._set_recording_state(RecordingState.STOPPING)
         self.btn_stop_recording.setEnabled(False)
-        self.status_label.setText(_("Stopping screen recording on device..."))
+        self._set_status(_("Stopping screen recording on device..."))
 
         serial = self._current_device.serial
         screen_manager = self.screen_manager

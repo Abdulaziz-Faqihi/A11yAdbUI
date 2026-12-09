@@ -28,7 +28,7 @@ from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.log_entry import LogEntry
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
 from a11yadbui.presentation.widgets import AccessibleTextEditReadOnly
 
 
@@ -261,7 +261,7 @@ class LogcatTab(QWidget):
         self._update_device_banner(device)
 
     def _set_status(self, message: str) -> None:
-        self.status_label.setText(_("Status: {message}").format(message=message))
+        announce(self.status_label, _("Status: {message}").format(message=message))
 
     def _on_start_clicked(self) -> None:
         if self.logcat_manager is None:

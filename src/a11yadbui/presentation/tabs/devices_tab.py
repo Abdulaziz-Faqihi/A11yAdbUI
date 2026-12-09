@@ -1,7 +1,6 @@
 """Devices tab displaying connected devices and managing USB, TCP/IP, and pairing connections."""
 
 from PySide6.QtCore import QLocale, QObject, Signal
-from PySide6.QtGui import QAccessible, QAccessibleEvent
 from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
@@ -31,7 +30,7 @@ from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
 from a11yadbui.presentation.helpers.background import (
     OP_DEVICE_REFRESH,
     OP_WIRELESS_CONNECT,
@@ -620,11 +619,7 @@ class DevicesTab(QWidget):
 
     def _show_wireless_status(self, message: str, is_error: bool = False) -> None:
         text = _("Error: {message}").format(message=message) if is_error else message
-        self.wireless_status_label.setText(text)
-        self.wireless_status_label.setAccessibleName(text)
-        if QAccessible.isActive():
-            event = QAccessibleEvent(self.wireless_status_label, QAccessible.Event.Alert)
-            QAccessible.updateAccessibility(event)
+        announce(self.wireless_status_label, text)
 
     # --- Secure Wireless Pairing Handlers ---
 
@@ -692,8 +687,4 @@ class DevicesTab(QWidget):
 
     def _show_pair_status(self, message: str, is_error: bool = False) -> None:
         text = _("Error: {message}").format(message=message) if is_error else message
-        self.pair_status_label.setText(text)
-        self.pair_status_label.setAccessibleName(text)
-        if QAccessible.isActive():
-            event = QAccessibleEvent(self.pair_status_label, QAccessible.Event.Alert)
-            QAccessible.updateAccessibility(event)
+        announce(self.pair_status_label, text)

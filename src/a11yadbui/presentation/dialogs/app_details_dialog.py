@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QAccessible, QAccessibleEvent, QGuiApplication, QKeyEvent
+from PySide6.QtGui import QGuiApplication, QKeyEvent
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 
 from a11yadbui.core.models.package_info import PackageInfo
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
 from a11yadbui.presentation.widgets import AccessibleTextEditReadOnly
 
 
@@ -134,11 +134,7 @@ class AppDetailsDialog(QDialog):
             clipboard.setText(text)
 
         feedback_msg = _("Application information copied to clipboard.")
-        self.status_label.setText(feedback_msg)
-
-        if QAccessible.isActive():
-            event = QAccessibleEvent(self.status_label, QAccessible.Event.Alert)
-            QAccessible.updateAccessibility(event)
+        announce(self.status_label, feedback_msg)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         """Handle Escape key to dismiss the dialog immediately."""
