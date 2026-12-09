@@ -228,10 +228,13 @@ class MainWindow(QMainWindow):
         self.f3_shortcut.activated.connect(lambda: self.check_for_updates(silent=False))
 
         # Check for updates on startup if enabled in settings
+        self._startup_update_timer = QTimer(self)
+        self._startup_update_timer.setSingleShot(True)
+        self._startup_update_timer.timeout.connect(lambda: self.check_for_updates(silent=True))
         if self.settings_manager is not None:
             saved_settings = self.settings_manager.get_settings()
             if saved_settings.check_for_updates_on_startup:
-                QTimer.singleShot(2500, lambda: self.check_for_updates(silent=True))
+                self._startup_update_timer.start(2500)
 
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
         self._subscribe_events()
@@ -429,6 +432,9 @@ class MainWindow(QMainWindow):
 
     def dispose(self) -> None:
         """Unsubscribe the window's and every tab's EventBus handlers."""
+        self._startup_update_timer.stop()
+        if self._update_checker is not None and self._update_checker.isRunning():
+            self._update_checker.wait(1000)
         for tab in (
             self.devices_tab,
             self.apps_tab,
