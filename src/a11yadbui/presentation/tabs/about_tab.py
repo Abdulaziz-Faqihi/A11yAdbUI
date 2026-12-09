@@ -5,7 +5,7 @@ from __future__ import annotations
 import platform
 import sys
 
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QApplication,
     QGroupBox,
@@ -149,6 +149,7 @@ class AboutTab(QWidget):
 
         # Feedback for clipboard actions, announced to screen readers.
         self.copy_status_label = QLabel("", content_widget)
+        self.copy_status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.copy_status_label.setWordWrap(True)
         layout.addWidget(self.copy_status_label)
         layout.addStretch()

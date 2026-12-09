@@ -1,6 +1,6 @@
 """Devices tab displaying connected devices and managing USB, TCP/IP, and pairing connections."""
 
-from PySide6.QtCore import QLocale, QObject, Signal
+from PySide6.QtCore import QLocale, QObject, Qt, Signal
 from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
@@ -112,6 +112,7 @@ class DevicesTab(QWidget):
         # Header controls
         header_layout = QHBoxLayout()
         self.status_label = QLabel(_("No devices detected."), self.devices_group)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setAccessibleName(_("Device status summary"))
         header_layout.addWidget(self.status_label)
 
@@ -199,6 +200,7 @@ class DevicesTab(QWidget):
 
         # Wireless status label
         self.wireless_status_label = QLabel("", self.wireless_group)
+        self.wireless_status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.wireless_status_label.setWordWrap(True)
         self.wireless_status_label.setAccessibleName(_("Wireless connection status"))
         wireless_layout.addWidget(self.wireless_status_label)
@@ -266,6 +268,7 @@ class DevicesTab(QWidget):
 
         # Pairing status label
         self.pair_status_label = QLabel("", self.pair_group)
+        self.pair_status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.pair_status_label.setWordWrap(True)
         self.pair_status_label.setAccessibleName(_("Wireless pairing status"))
         pair_layout.addWidget(self.pair_status_label)

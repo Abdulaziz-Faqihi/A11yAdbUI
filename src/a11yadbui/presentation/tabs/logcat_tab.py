@@ -4,7 +4,7 @@ from collections import deque
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -90,6 +90,7 @@ class LogcatTab(QWidget):
 
         # 1. Device Info Banner
         self.device_banner = QLabel(_("Device: None"), self)
+        self.device_banner.setTextFormat(Qt.TextFormat.PlainText)
         self.device_banner.setAccessibleName(_("Current target device"))
         main_layout.addWidget(self.device_banner)
 
@@ -192,6 +193,7 @@ class LogcatTab(QWidget):
 
         # 5. Status Announcement Line
         self.status_label = QLabel(_("Status: Idle."), self)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setAccessibleName(_("Logcat status"))
         main_layout.addWidget(self.status_label)
 

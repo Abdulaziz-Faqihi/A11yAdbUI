@@ -115,6 +115,7 @@ class AppsTab(QWidget):
 
         # Status summary label
         self.status_label = QLabel(_("Initializing applications view..."), self)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setAccessibleName(_("Application list summary"))
         layout.addWidget(self.status_label)
 

@@ -4,7 +4,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QFileDialog,
     QGroupBox,
@@ -120,6 +120,7 @@ class ScreenTab(QWidget):
         self.device_info_label = QLabel(
             _("No device connected. Screen tools require an active Android device."), self
         )
+        self.device_info_label.setTextFormat(Qt.TextFormat.PlainText)
         self.device_info_label.setAccessibleName(_("Connected device status"))
         layout.addWidget(self.device_info_label)
 
@@ -144,6 +145,7 @@ class ScreenTab(QWidget):
         group_layout.addLayout(btn_row)
 
         self.screenshot_info_label = QLabel(_("No screenshot captured yet."), screenshot_group)
+        self.screenshot_info_label.setTextFormat(Qt.TextFormat.PlainText)
         self.screenshot_info_label.setAccessibleName(_("Screenshot status"))
         group_layout.addWidget(self.screenshot_info_label)
 
@@ -190,6 +192,7 @@ class ScreenTab(QWidget):
 
         # 4. Status Bar
         self.status_label = QLabel(_("Ready."), self)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setAccessibleName(_("Screen tools status"))
         layout.addWidget(self.status_label)
         self._focus_keeper = FocusKeeper(self.status_label)

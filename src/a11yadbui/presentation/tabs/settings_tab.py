@@ -5,7 +5,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -325,6 +325,7 @@ class SettingsTab(QWidget):
         updates_layout.addLayout(update_btn_layout)
 
         self.updates_status_label = QLabel("", self.updates_group)
+        self.updates_status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.updates_status_label.setAccessibleName(_("Update Status"))
         self.updates_status_label.setWordWrap(True)
         updates_layout.addWidget(self.updates_status_label)
@@ -348,6 +349,7 @@ class SettingsTab(QWidget):
 
         # --- Status Label ---
         self.status_label = QLabel("", content_widget)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setAccessibleName(_("Settings Status"))
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)

@@ -67,6 +67,7 @@ class AppDetailsDialog(QDialog):
 
         # Live status announcement label
         self.status_label = QLabel(self)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setAccessibleName(_("Status announcement"))
         main_layout.addWidget(self.status_label)
 

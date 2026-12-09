@@ -46,6 +46,7 @@ class ConfirmationDialog(QDialog):
 
         # Message label
         self.message_label = QLabel(message, self)
+        self.message_label.setTextFormat(Qt.TextFormat.PlainText)
         self.message_label.setWordWrap(True)
         self.message_label.setAccessibleName(_("Confirmation description"))
         layout.addWidget(self.message_label)

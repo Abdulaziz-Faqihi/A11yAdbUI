@@ -206,6 +206,7 @@ class ShellTab(QWidget):
 
         # Device info label
         self.device_info_label = QLabel(_("No device connected."), self)
+        self.device_info_label.setTextFormat(Qt.TextFormat.PlainText)
         self.device_info_label.setAccessibleName(_("Device status banner"))
         layout.addWidget(self.device_info_label)
 
@@ -261,6 +262,7 @@ class ShellTab(QWidget):
 
         # 5. Live Accessible Status Line
         self.status_label = QLabel(_("Ready."), self)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setAccessibleName(_("Shell status"))
         layout.addWidget(self.status_label)
 
