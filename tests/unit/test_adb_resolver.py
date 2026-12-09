@@ -1,7 +1,10 @@
 """Tests for DefaultAdbResolver."""
 
+import sys
 from pathlib import Path
 from unittest.mock import patch
+
+import pytest
 
 from a11yadbui.infrastructure.adb.adb_resolver import DefaultAdbResolver
 
@@ -55,3 +58,23 @@ def test_resolver_not_found() -> None:
     with patch("shutil.which", return_value=None):
         resolved = resolver.resolve_adb_path()
         assert resolved is None
+
+
+def test_resolver_ignores_adb_in_current_directory_not_on_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A stray adb in the working directory must not be picked up implicitly."""
+    binary = "adb.exe" if sys.platform == "win32" else "adb"
+    cwd = tmp_path / "cwd"
+    cwd.mkdir()
+    (cwd / binary).write_bytes(b"")
+    path_dir = tmp_path / "sdk"
+    path_dir.mkdir()
+    (path_dir / binary).write_bytes(b"")
+
+    monkeypatch.chdir(cwd)
+    monkeypatch.setenv("PATH", str(path_dir))
+    with patch("shutil.which", return_value=str(cwd / binary)):
+        resolved = DefaultAdbResolver().resolve_adb_path()
+
+    assert resolved == path_dir / binary
