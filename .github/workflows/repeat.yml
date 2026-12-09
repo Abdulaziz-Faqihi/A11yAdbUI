@@ -4,12 +4,22 @@ permissions: {contents: read}
 jobs:
   t:
     runs-on: windows-latest
-    strategy: {fail-fast: false, matrix: {n: [1, 2, 3]}}
+    timeout-minutes: 30
+    strategy: {fail-fast: false, matrix: {n: [1, 2, 3], v: [main, branch, notests, nosetup, nogc]}}
     env: {QT_QPA_PLATFORM: offscreen, PYTHONUTF8: "1"}
     steps:
       - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
       - uses: actions/setup-python@v6
         with: {python-version: "3.11"}
-      - run: pip install -r requirements-dev.txt && pip install -e .
       - shell: bash
-        run: f=0; for i in 1 2 3 4 5; do python -m pytest -q -p no:cacheprovider > log 2>&1 || { f=$((f+1)); grep -E "fatal|FAILED|tests.*line" log; }; done; echo "REPEAT failures=$f of 5"; test $f = 0
+        run: |
+          case ${{ matrix.v }} in
+            main) git checkout -q 474e66c ;;
+            notests) rm tests/integration/test_bridge_setup_integration.py ;;
+            nosetup) rm tests/integration/test_bridge_setup_integration.py; sed -i 's/self.package_manager is not None$/False/; s/            self.package_manager is not None/            False/' src/a11yadbui/presentation/windows/main_window.py ;;
+            nogc) printf '\ngc.disable()\n' >> tests/conftest.py ;;
+          esac
+          git fetch -q https://github.com/MesterPerfect/A11yAdbUI main; [ ${{ matrix.v }} = main ] && git checkout -q FETCH_HEAD; git log -1 --oneline
+          pip install -q -r requirements-dev.txt && pip install -q -e .
+          f=0; for i in 1 2 3 4 5 6; do python -m pytest -v -p no:cacheprovider > log 2>&1 || { f=$((f+1)); echo "AT $(grep -E '::' log | grep -vE 'line ' | tail -1)"; grep -E "fatal|FAILED|A11yAdbUI.*line" log|head -5; }; done; echo "REPEAT ${{ matrix.v }} failures=$f of 6"
