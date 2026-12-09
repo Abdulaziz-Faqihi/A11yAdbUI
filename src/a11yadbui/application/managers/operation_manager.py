@@ -168,6 +168,7 @@ class OperationManager:
         operation_id: str,
         progress: int | None,
         message: str = "",
+        phase: str = "",
     ) -> None:
         """Update progress on a running operation and publish progress event."""
         with self._lock:
@@ -183,6 +184,7 @@ class OperationManager:
                 operation_id=operation_id,
                 progress=progress,
                 message=msg,
+                phase=phase,
             )
         )
 

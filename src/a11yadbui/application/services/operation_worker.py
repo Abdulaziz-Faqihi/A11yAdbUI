@@ -21,9 +21,11 @@ class OperationTaskContext:
     cancellation_token: CancellationToken
     _manager: OperationManager
 
-    def report_progress(self, progress: int | None, message: str = "") -> None:
-        """Report normalized progress (0-100 or None) and status message."""
-        self._manager.update_progress(self.operation_id, progress=progress, message=message)
+    def report_progress(self, progress: int | None, message: str = "", phase: str = "") -> None:
+        """Report normalized progress (0-100 or None), status message and optional phase id."""
+        self._manager.update_progress(
+            self.operation_id, progress=progress, message=message, phase=phase
+        )
 
     @property
     def is_cancelled(self) -> bool:

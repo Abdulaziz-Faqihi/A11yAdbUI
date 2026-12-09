@@ -78,3 +78,22 @@ def test_worker_task_cancellation() -> None:
 
     assert op.status == OperationStatus.CANCELLED
     assert not manager.has_active_operation()
+
+
+def test_report_progress_publishes_language_independent_phase() -> None:
+    from a11yadbui.application.managers.operation_manager import OperationManager
+    from a11yadbui.application.services.operation_worker import OperationTaskContext
+    from a11yadbui.core.events.event import OperationProgressEvent
+    from a11yadbui.core.events.event_bus import EventBus
+    from a11yadbui.core.operations.cancellation import CancellationToken
+    from a11yadbui.core.state.application_state import ApplicationState
+
+    bus = EventBus()
+    events: list[OperationProgressEvent] = []
+    bus.subscribe(OperationProgressEvent, events.append)
+    manager = OperationManager(bus, ApplicationState())
+    op = manager.create_operation(type="t")
+    manager.start_operation(op)
+    ctx = OperationTaskContext(op.id, CancellationToken(), manager)
+    ctx.report_progress(None, "ترجمة", phase="transferring")
+    assert events[-1].phase == "transferring"

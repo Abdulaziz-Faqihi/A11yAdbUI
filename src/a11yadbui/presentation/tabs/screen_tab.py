@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 
 from a11yadbui.application.managers.device_manager import DeviceManager
 from a11yadbui.application.managers.operation_manager import OperationManager
-from a11yadbui.application.managers.screen_manager import ScreenManager
+from a11yadbui.application.managers.screen_manager import PHASE_TRANSFERRING, ScreenManager
 from a11yadbui.application.services.operation_worker import OperationTaskContext, OperationWorker
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.enums.recording_state import RecordingState
@@ -47,7 +47,7 @@ class ScreenSignalBridge(QObject):
 
     device_changed = Signal(object)
     operation_started = Signal(str, str)
-    operation_progress = Signal(str, object, str)
+    operation_progress = Signal(str, object, str, str)
     operation_completed = Signal(str, object)
     operation_failed = Signal(str, str)
 
@@ -303,7 +303,9 @@ class ScreenTab(QWidget):
         self._bridge.operation_started.emit(event.operation.id, event.operation.message)
 
     def _on_op_progress_event(self, event: OperationProgressEvent) -> None:
-        self._bridge.operation_progress.emit(event.operation_id, event.progress, event.message)
+        self._bridge.operation_progress.emit(
+            event.operation_id, event.progress, event.message, event.phase
+        )
 
     def _on_op_completed_event(self, event: OperationCompletedEvent) -> None:
         self._bridge.operation_completed.emit(event.operation_id, event.result)
@@ -319,11 +321,12 @@ class ScreenTab(QWidget):
         if op_id in self._active_op_ids:
             self._set_status(message or _("Operation started..."))
 
-    def _on_operation_progress_slot(self, op_id: str, progress: Any, message: str) -> None:
+    def _on_operation_progress_slot(
+        self, op_id: str, progress: Any, message: str, phase: str = ""
+    ) -> None:
         if op_id in self._active_op_ids:
-            # Compare against the same catalog entry the ScreenManager reports, so this works
-            # in every language instead of matching English text inside a translated message.
-            if message == _("Transferring recording from device..."):
+            # Use the language-independent phase id, never the translated message text.
+            if phase == PHASE_TRANSFERRING:
                 self._set_recording_state(RecordingState.TRANSFERRING)
             self._set_status(message or _("Operation in progress..."))
 

@@ -26,6 +26,10 @@ logger = logging.getLogger(__name__)
 # private to the adb shell user, so screen contents are not exposed to other apps.
 DEVICE_TEMP_DIR = "/data/local/tmp"
 
+# Language-independent progress phases reported by screen recording operations.
+PHASE_RECORDING = "recording"
+PHASE_TRANSFERRING = "transferring"
+
 PNG_HEADER = b"\x89PNG\r\n\x1a\n"
 
 
@@ -253,7 +257,9 @@ class ScreenManager:
         self._active_recordings[serial] = device_temp
 
         if task_context:
-            task_context.report_progress(progress=None, message=_("Recording screen..."))
+            task_context.report_progress(
+                progress=None, message=_("Recording screen..."), phase=PHASE_RECORDING
+            )
 
         rec_cmd = AdbCommand(
             command="shell",
@@ -304,7 +310,9 @@ class ScreenManager:
 
         if task_context:
             task_context.report_progress(
-                progress=None, message=_("Transferring recording from device...")
+                progress=None,
+                message=_("Transferring recording from device..."),
+                phase=PHASE_TRANSFERRING,
             )
 
         # Pull recorded video to local destination

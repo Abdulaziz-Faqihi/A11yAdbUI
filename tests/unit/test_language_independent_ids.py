@@ -69,5 +69,9 @@ def test_transfer_phase_detected_in_translated_ui(qapp: QApplication, tmp_path: 
     tab._recording_state = RecordingState.STOPPING
     tab._active_op_ids.add("op1")
 
-    tab._on_operation_progress_slot("op1", None, "جارٍ نقل التسجيل من الجهاز...")
+    # The message text is irrelevant: only the language-independent phase id counts.
+    tab._on_operation_progress_slot("op1", None, "any translated text", "")
+    assert tab._recording_state == RecordingState.STOPPING
+
+    tab._on_operation_progress_slot("op1", None, "جارٍ نقل التسجيل من الجهاز...", "transferring")
     assert tab._recording_state == RecordingState.TRANSFERRING
