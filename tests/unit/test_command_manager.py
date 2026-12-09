@@ -170,7 +170,6 @@ def test_execute_shell_command_no_device() -> None:
     assert "requires an active connected Android device" in res.stderr
 
 
-
 def test_safe_shell_mode_quotes_each_argument_for_device_shell() -> None:
     """Safe mode must preserve argument boundaries through adb's string joining."""
     manager, adb, _ = _setup_command_manager()
