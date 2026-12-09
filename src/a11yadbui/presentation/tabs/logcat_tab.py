@@ -239,7 +239,19 @@ class LogcatTab(QWidget):
             self.device_banner.setText(
                 _("Device: {serial} ({model})").format(serial=device.serial, model=model)
             )
-            if self.logcat_manager and not self.logcat_manager.is_streaming:
+            if self.logcat_manager is None:
+                return
+            streaming_serial = self.logcat_manager.current_serial
+            if self.logcat_manager.is_streaming and streaming_serial != device.serial:
+                # Never keep streaming the previous device under the new device's banner.
+                self._on_stop_clicked()
+                self._set_status(
+                    _(
+                        "Logcat stopped because the active device changed to {serial}. "
+                        "Press Start Logcat to stream from this device."
+                    ).format(serial=device.serial)
+                )
+            elif not self.logcat_manager.is_streaming:
                 self.start_btn.setEnabled(True)
 
     def _on_device_changed(self, device: Device | None) -> None:

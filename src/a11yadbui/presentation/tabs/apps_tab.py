@@ -26,6 +26,7 @@ from a11yadbui.application.services.operation_worker import OperationTaskContext
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.events.event import (
     CurrentDeviceChangedEvent,
+    OperationCancelledEvent,
     OperationCompletedEvent,
     OperationFailedEvent,
     OperationStartedEvent,
@@ -48,6 +49,7 @@ class AppsSignalBridge(QObject):
     operation_started = Signal(str, str)
     operation_completed = Signal(str, object)
     operation_failed = Signal(str, str)
+    operation_cancelled = Signal(str)
     error_occurred = Signal(str, str)
 
 
@@ -79,12 +81,20 @@ class AppsTab(QWidget):
         self._active_op_ids: set[str] = set()
         self._current_worker: OperationWorker | None = None
         self._silent_refresh: bool = False
+        # Serial each in-flight list_packages operation was started for.
+        self._list_op_serials: dict[str, str] = {}
+        # Serial the currently displayed package list belongs to.
+        self._packages_serial: str | None = None
+        # A refresh requested while another exclusive operation was running.
+        self._refresh_pending: bool = False
+        self._pending_refresh_silent: bool = True
 
         self._signal_bridge = AppsSignalBridge()
         self._signal_bridge.device_changed.connect(self._update_device_state)
         self._signal_bridge.operation_started.connect(self._on_operation_started_ui)
         self._signal_bridge.operation_completed.connect(self._on_operation_completed_ui)
         self._signal_bridge.operation_failed.connect(self._on_operation_failed_ui)
+        self._signal_bridge.operation_cancelled.connect(self._on_operation_cancelled_ui)
         self._signal_bridge.error_occurred.connect(self._show_error_dialog)
 
         self._init_ui()
@@ -259,10 +269,14 @@ class AppsTab(QWidget):
         def handle_op_failed(event: OperationFailedEvent) -> None:
             self._signal_bridge.operation_failed.emit(event.operation_id, event.error)
 
+        def handle_op_cancelled(event: OperationCancelledEvent) -> None:
+            self._signal_bridge.operation_cancelled.emit(event.operation_id)
+
         self.event_bus.subscribe(CurrentDeviceChangedEvent, handle_current_device)
         self.event_bus.subscribe(OperationStartedEvent, handle_op_started)
         self.event_bus.subscribe(OperationCompletedEvent, handle_op_completed)
         self.event_bus.subscribe(OperationFailedEvent, handle_op_failed)
+        self.event_bus.subscribe(OperationCancelledEvent, handle_op_cancelled)
 
     def _get_active_serial(self) -> str | None:
         if self.device_manager is None:
@@ -283,9 +297,7 @@ class AppsTab(QWidget):
         self.type_combo.setEnabled(is_connected)
 
         if not is_connected or device is None:
-            self.table.setRowCount(0)
-            self._all_packages = []
-            self._displayed_packages = []
+            self._clear_packages()
             self._set_status_message(
                 _(
                     "No connected Android device selected. "
@@ -294,20 +306,37 @@ class AppsTab(QWidget):
             )
             self._update_action_buttons_state(None)
         else:
+            if device.serial != self._packages_serial:
+                # Never show another device's packages under this device's name.
+                self._clear_packages()
             self._set_status_message(
                 _("Active Device: {serial}. Ready.").format(serial=device.serial)
             )
             self.refresh_packages()
 
+    def _clear_packages(self) -> None:
+        self.table.setRowCount(0)
+        self._all_packages = []
+        self._displayed_packages = []
+        self._packages_serial = None
+
     def refresh_packages(self, silent: bool = False) -> None:
-        """Fetch package list asynchronously via OperationManager and OperationWorker."""
+        """Fetch package list asynchronously via OperationManager and OperationWorker.
+
+        If another exclusive operation is running, the refresh is deferred until it ends.
+        """
         serial = self._get_active_serial()
         if not serial or not self.package_manager or not self.operation_manager:
             return
 
         if self.operation_manager.has_active_operation():
+            self._pending_refresh_silent = (
+                silent if not self._refresh_pending else self._pending_refresh_silent and silent
+            )
+            self._refresh_pending = True
             return
 
+        self._refresh_pending = False
         self._silent_refresh = silent
         op = self.operation_manager.create_operation(
             type="list_packages",
@@ -315,6 +344,7 @@ class AppsTab(QWidget):
             message=_("Discovering installed packages..."),
         )
         self._active_op_ids.add(op.id)
+        self._list_op_serials[op.id] = serial
 
         def worker_task(ctx: OperationTaskContext) -> list[PackageInfo]:
             assert self.package_manager is not None
@@ -338,18 +368,34 @@ class AppsTab(QWidget):
             self._set_status_message(message or _("Operation in progress..."), is_alert=True)
             self._set_controls_busy(True)
 
+    def _run_pending_refresh(self) -> None:
+        """Start a refresh that was deferred because another operation was running."""
+        if self._refresh_pending and self.operation_manager is not None:
+            if not self.operation_manager.has_active_operation():
+                self.refresh_packages(silent=self._pending_refresh_silent)
+
     def _on_operation_completed_ui(self, op_id: str, result: Any) -> None:
         if op_id not in self._active_op_ids:
+            self._run_pending_refresh()
             return
         self._active_op_ids.discard(op_id)
+        list_serial = self._list_op_serials.pop(op_id, None)
         self._set_controls_busy(False)
 
         op = self.operation_manager.get_operation(op_id) if self.operation_manager else None
         if not op:
+            self._run_pending_refresh()
             return
 
         if op.type == "list_packages" and isinstance(result, list):
+            active_serial = self._get_active_serial()
+            if list_serial is not None and list_serial != active_serial:
+                # The active device changed while listing: discard the stale result.
+                self._silent_refresh = False
+                self.refresh_packages()
+                return
             self._all_packages = result
+            self._packages_serial = list_serial or active_serial
             self._apply_filter()
         elif isinstance(result, OperationResult):
             if not result.success:
@@ -374,13 +420,25 @@ class AppsTab(QWidget):
                     self.refresh_packages(silent=True)
         else:
             self._set_status_message(_("Operation completed successfully."), is_alert=True)
+        self._run_pending_refresh()
 
     def _on_operation_failed_ui(self, op_id: str, error: str) -> None:
         if op_id not in self._active_op_ids:
+            self._run_pending_refresh()
             return
         self._active_op_ids.discard(op_id)
+        self._list_op_serials.pop(op_id, None)
         self._set_controls_busy(False)
         self._set_status_message(_("Operation failed: {error}").format(error=error), is_alert=True)
+        self._run_pending_refresh()
+
+    def _on_operation_cancelled_ui(self, op_id: str) -> None:
+        if op_id in self._active_op_ids:
+            self._active_op_ids.discard(op_id)
+            self._list_op_serials.pop(op_id, None)
+            self._set_controls_busy(False)
+            self._set_status_message(_("Operation cancelled."), is_alert=True)
+        self._run_pending_refresh()
 
     def _apply_filter(self) -> None:
         search_query = self.search_input.text().strip().lower()
