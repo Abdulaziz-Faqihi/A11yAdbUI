@@ -4,7 +4,7 @@ from collections import deque
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -22,12 +22,14 @@ from a11yadbui.application.managers.device_manager import DeviceManager
 from a11yadbui.application.managers.logcat_manager import LogcatManager
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.enums.log_level import LogLevel
+from a11yadbui.core.errors.adb_error import OperationAlreadyRunningError
 from a11yadbui.core.events.event import CurrentDeviceChangedEvent, DeviceDisconnectedEvent
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.log_entry import LogEntry
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
+from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.widgets import AccessibleTextEditReadOnly
 
 
@@ -36,7 +38,7 @@ class LogcatSignalBridge(QObject):
 
     entries_received = Signal(list)
     device_changed = Signal(object)
-    status_updated = Signal(str)
+    device_disconnected = Signal(str)
 
 
 class LogcatTab(QWidget):
@@ -54,6 +56,7 @@ class LogcatTab(QWidget):
         self.logcat_manager = logcat_manager
         self.device_manager = device_manager
         self.event_bus = event_bus
+        self._subscriptions = EventSubscriptions(event_bus)
         self._enable_detailed_descriptions = (
             enable_detailed_descriptions if enable_detailed_descriptions is not None else True
         )
@@ -62,11 +65,15 @@ class LogcatTab(QWidget):
 
         self._incoming_queue: deque[LogEntry] = deque()
         self._is_repopulating = False
+        # Incremented for every started stream so late batches from a stopped stream are dropped.
+        self._stream_generation = 0
+        # Serial of the device this tab is currently streaming from, if any.
+        self._streaming_serial: str | None = None
 
         self._signal_bridge = LogcatSignalBridge()
         self._signal_bridge.entries_received.connect(self._on_entries_received)
         self._signal_bridge.device_changed.connect(self._on_device_changed)
-        self._signal_bridge.status_updated.connect(self._set_status)
+        self._signal_bridge.device_disconnected.connect(self._on_device_disconnected)
 
         # Batch UI flush timer (250ms) to ensure high-performance rendering under log flood
         self._flush_timer = QTimer(self)
@@ -87,6 +94,7 @@ class LogcatTab(QWidget):
 
         # 1. Device Info Banner
         self.device_banner = QLabel(_("Device: None"), self)
+        self.device_banner.setTextFormat(Qt.TextFormat.PlainText)
         self.device_banner.setAccessibleName(_("Current target device"))
         main_layout.addWidget(self.device_banner)
 
@@ -95,7 +103,7 @@ class LogcatTab(QWidget):
         controls_layout = QHBoxLayout(controls_group)
         controls_layout.setSpacing(8)
 
-        self.start_btn = QPushButton(_("&Start Logcat"), self)
+        self.start_btn = QPushButton(_("Sta&rt Logcat"), self)
         self.start_btn.setAccessibleName(_("Start Logcat streaming"))
         self.start_btn.clicked.connect(self._on_start_clicked)
         controls_layout.addWidget(self.start_btn)
@@ -106,17 +114,17 @@ class LogcatTab(QWidget):
         self.stop_btn.clicked.connect(self._on_stop_clicked)
         controls_layout.addWidget(self.stop_btn)
 
-        self.clear_btn = QPushButton(_("&Clear Logs"), self)
+        self.clear_btn = QPushButton(_("Clear L&ogs"), self)
         self.clear_btn.setAccessibleName(_("Clear log output"))
         self.clear_btn.clicked.connect(self._on_clear_clicked)
         controls_layout.addWidget(self.clear_btn)
 
-        self.export_btn = QPushButton(_("&Export Logs..."), self)
+        self.export_btn = QPushButton(_("E&xport Logs..."), self)
         self.export_btn.setAccessibleName(_("Export log entries to file"))
         self.export_btn.clicked.connect(self._on_export_clicked)
         controls_layout.addWidget(self.export_btn)
 
-        self.autoscroll_cb = QCheckBox(_("&Auto-scroll"), self)
+        self.autoscroll_cb = QCheckBox(_("A&uto-scroll"), self)
         self.autoscroll_cb.setAccessibleName(_("Auto-scroll output"))
         self.autoscroll_cb.setChecked(True)
         controls_layout.addWidget(self.autoscroll_cb)
@@ -130,7 +138,7 @@ class LogcatTab(QWidget):
         filter_layout.setSpacing(8)
 
         # Minimum Log Level
-        level_label = QLabel(_("&Level:"), self)
+        level_label = QLabel(_("Le&vel:"), self)
         self.level_combo = QComboBox(self)
         level_label.setBuddy(self.level_combo)
         self.level_combo.setAccessibleName(_("Minimum log level filter"))
@@ -155,7 +163,7 @@ class LogcatTab(QWidget):
         filter_layout.addWidget(self.tag_edit)
 
         # PID Filter
-        pid_label = QLabel(_("&PID:"), self)
+        pid_label = QLabel(_("P&ID:"), self)
         self.pid_edit = QLineEdit(self)
         pid_label.setBuddy(self.pid_edit)
         self.pid_edit.setAccessibleName(_("Process ID filter"))
@@ -165,7 +173,7 @@ class LogcatTab(QWidget):
         filter_layout.addWidget(self.pid_edit)
 
         # Text Search
-        search_label = QLabel(_("Sea&rch:"), self)
+        search_label = QLabel(_("Searc&h:"), self)
         self.search_edit = QLineEdit(self)
         search_label.setBuddy(self.search_edit)
         self.search_edit.setAccessibleName(_("Message search filter"))
@@ -177,7 +185,7 @@ class LogcatTab(QWidget):
         main_layout.addWidget(filter_group)
 
         # 4. Log Display Console
-        log_label = QLabel(_("Log &Output:"), self)
+        log_label = QLabel(_("Log Out&put:"), self)
         self.log_edit = AccessibleTextEditReadOnly(self)
         log_label.setBuddy(self.log_edit)
         self.log_edit.set_accessible_name(_("Logcat output console"))
@@ -189,10 +197,15 @@ class LogcatTab(QWidget):
 
         # 5. Status Announcement Line
         self.status_label = QLabel(_("Status: Idle."), self)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setAccessibleName(_("Logcat status"))
         main_layout.addWidget(self.status_label)
 
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
+
+    def dispose(self) -> None:
+        """Unsubscribe every EventBus handler registered by this view."""
+        self._subscriptions.unsubscribe_all()
 
     def apply_detailed_descriptions(self, enabled: bool) -> None:
         """Apply or clear detailed accessible descriptions for LogcatTab controls."""
@@ -217,36 +230,55 @@ class LogcatTab(QWidget):
     def _subscribe_events(self) -> None:
         if self.event_bus is None:
             return
-        self.event_bus.subscribe(
-            CurrentDeviceChangedEvent,
-            lambda e: self._signal_bridge.device_changed.emit(e.device),
-        )
-        self.event_bus.subscribe(
-            DeviceDisconnectedEvent,
-            lambda e: self._signal_bridge.status_updated.emit(
-                _("Device {serial} disconnected. Logcat stopped.").format(serial=e.serial)
-            ),
-        )
+        self._subscriptions.subscribe(CurrentDeviceChangedEvent, self._on_current_device_event)
+        self._subscriptions.subscribe(DeviceDisconnectedEvent, self._on_device_disconnected_event)
+
+    # EventBus callbacks (may run on background threads): only emit queued signals.
+    def _on_current_device_event(self, event: CurrentDeviceChangedEvent) -> None:
+        self._signal_bridge.device_changed.emit(event.device)
+
+    def _on_device_disconnected_event(self, event: DeviceDisconnectedEvent) -> None:
+        self._signal_bridge.device_disconnected.emit(event.serial)
+
+    def _on_device_disconnected(self, serial: str) -> None:
+        """Report a stopped stream only if this tab was streaming from that device."""
+        if serial != self._streaming_serial:
+            return
+        self._on_stop_clicked()
+        self._set_status(_("Device {serial} disconnected. Logcat stopped.").format(serial=serial))
 
     def _update_device_banner(self, device: Device | None) -> None:
         if device is None or device.state != DeviceState.CONNECTED:
             self.device_banner.setText(_("Device: No connected device selected."))
             self.start_btn.setEnabled(False)
-            if self.logcat_manager and self.logcat_manager.is_streaming:
+            manager_streaming = self.logcat_manager is not None and self.logcat_manager.is_streaming
+            if self._streaming_serial is not None or manager_streaming:
                 self._on_stop_clicked()
         else:
             model = device.model or _("Android")
             self.device_banner.setText(
                 _("Device: {serial} ({model})").format(serial=device.serial, model=model)
             )
-            if self.logcat_manager and not self.logcat_manager.is_streaming:
+            if self.logcat_manager is None:
+                return
+            streaming_serial = self.logcat_manager.current_serial
+            if self.logcat_manager.is_streaming and streaming_serial != device.serial:
+                # Never keep streaming the previous device under the new device's banner.
+                self._on_stop_clicked()
+                self._set_status(
+                    _(
+                        "Logcat stopped because the active device changed to {serial}. "
+                        "Press Start Logcat to stream from this device."
+                    ).format(serial=device.serial)
+                )
+            elif not self.logcat_manager.is_streaming:
                 self.start_btn.setEnabled(True)
 
     def _on_device_changed(self, device: Device | None) -> None:
         self._update_device_banner(device)
 
     def _set_status(self, message: str) -> None:
-        self.status_label.setText(_("Status: {message}").format(message=message))
+        announce(self.status_label, _("Status: {message}").format(message=message))
 
     def _on_start_clicked(self) -> None:
         if self.logcat_manager is None:
@@ -263,14 +295,28 @@ class LogcatTab(QWidget):
         self._set_status(_("Starting logcat on {serial}...").format(serial=device.serial))
         self._flush_timer.start()
 
-        def _on_batch(batch: list[LogEntry]) -> None:
-            self._signal_bridge.entries_received.emit(batch)
+        self._stream_generation += 1
+        generation = self._stream_generation
 
-        res = self.logcat_manager.start_logcat(
-            serial=device.serial,
-            on_batch_callback=_on_batch,
-        )
+        def _on_batch(batch: list[LogEntry]) -> None:
+            if generation == self._stream_generation:
+                self._signal_bridge.entries_received.emit(batch)
+
+        try:
+            res = self.logcat_manager.start_logcat(
+                serial=device.serial,
+                on_batch_callback=_on_batch,
+            )
+        except OperationAlreadyRunningError:
+            self.start_btn.setEnabled(True)
+            self.stop_btn.setEnabled(False)
+            self._flush_timer.stop()
+            self._set_status(
+                _("The previous logcat stream is still stopping. Please try again in a moment.")
+            )
+            return
         if res.success:
+            self._streaming_serial = device.serial
             self._set_status(_("Streaming logcat from {serial}.").format(serial=device.serial))
         else:
             self.start_btn.setEnabled(True)
@@ -280,8 +326,12 @@ class LogcatTab(QWidget):
             self._set_status(_("Failed to start logcat: {error}").format(error=err_msg))
 
     def _on_stop_clicked(self) -> None:
+        # Invalidate the running stream so batches still in flight are ignored.
+        self._stream_generation += 1
+        self._streaming_serial = None
         if self.logcat_manager:
-            self.logcat_manager.stop_logcat()
+            # Request cancellation without waiting for the worker thread on the UI thread.
+            self.logcat_manager.stop_logcat(timeout=0)
         self._flush_timer.stop()
         self._flush_incoming_queue()
         self.stop_btn.setEnabled(False)

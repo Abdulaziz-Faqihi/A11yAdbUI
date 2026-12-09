@@ -1,6 +1,7 @@
 """Unit tests for documentation viewer helper."""
 
 from pathlib import Path
+
 from a11yadbui.presentation.helpers.doc_viewer import get_docs_directory, open_documentation
 
 

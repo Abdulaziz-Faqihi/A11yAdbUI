@@ -109,7 +109,7 @@ def test_apps_tab_device_connected_and_table_population(qapp: QApplication) -> N
     _spin_events(timeout_seconds=0.3)
 
     assert tab.table.rowCount() == 3
-    assert "Showing 3 of 3 application(s)" in tab.status_label.text()
+    assert "Showing 3 of 3 applications" in tab.status_label.text()
 
     # Test search filter
     tab.search_input.setText("calculator")
@@ -138,19 +138,19 @@ def test_apps_tab_device_connected_and_table_population(qapp: QApplication) -> N
     _spin_events(0.05)
     assert tab.launch_btn.isEnabled() is True
     assert tab.toggle_enable_btn.isEnabled() is True
-    assert tab.toggle_enable_btn.text() == "&Disable"
+    assert tab.toggle_enable_btn.text() == "D&isable"
 
     # Select row 1 (calculator, enabled)
     tab.table.selectRow(1)
     _spin_events(0.05)
     assert tab.toggle_enable_btn.isEnabled() is True
-    assert tab.toggle_enable_btn.text() == "&Disable"
+    assert tab.toggle_enable_btn.text() == "D&isable"
 
     # Select disabled app (row 2 is disabledapp)
     tab.table.selectRow(2)
     _spin_events(0.05)
     assert tab.toggle_enable_btn.isEnabled() is True
-    assert tab.toggle_enable_btn.text() == "&Enable"
+    assert tab.toggle_enable_btn.text() == "E&nable"
 
 
 def _create_populated_apps_tab(
@@ -212,11 +212,11 @@ def test_apps_tab_context_menu_actions_and_handlers(qapp: QApplication) -> None:
 
     action_map = {action.text(): action for action in menu.actions()}
     expected_texts = [
-        "&Launch",
+        "Launc&h",
         "&Force Stop",
         "&View Details",
-        "Clear &Data",
-        "&Disable",
+        "Clear Da&ta",
+        "D&isable",
         "&Uninstall",
     ]
     for text in expected_texts:
@@ -225,7 +225,7 @@ def test_apps_tab_context_menu_actions_and_handlers(qapp: QApplication) -> None:
 
     # Test handler dispatch
     with patch.object(tab, "on_launch_clicked") as mock_fn:
-        action_map["&Launch"].trigger()
+        action_map["Launc&h"].trigger()
         assert mock_fn.called
 
     with patch.object(tab, "on_force_stop_clicked") as mock_fn:
@@ -237,11 +237,11 @@ def test_apps_tab_context_menu_actions_and_handlers(qapp: QApplication) -> None:
         assert mock_fn.called
 
     with patch.object(tab, "on_clear_data_clicked") as mock_fn:
-        action_map["Clear &Data"].trigger()
+        action_map["Clear Da&ta"].trigger()
         assert mock_fn.called
 
     with patch.object(tab, "on_toggle_enable_clicked") as mock_fn:
-        action_map["&Disable"].trigger()
+        action_map["D&isable"].trigger()
         assert mock_fn.called
 
     with patch.object(tab, "on_uninstall_clicked") as mock_fn:
@@ -254,8 +254,8 @@ def test_apps_tab_context_menu_actions_and_handlers(qapp: QApplication) -> None:
     menu_disabled = tab.create_context_menu()
     assert menu_disabled is not None
     action_map_disabled = {a.text(): a for a in menu_disabled.actions()}
-    assert "&Enable" in action_map_disabled
-    assert action_map_disabled["&Enable"].isEnabled() is True
+    assert "E&nable" in action_map_disabled
+    assert action_map_disabled["E&nable"].isEnabled() is True
 
 
 def test_apps_tab_right_click_selects_row_and_opens_menu(qapp: QApplication) -> None:

@@ -95,3 +95,22 @@ def test_command_history_persistence(tmp_path: Path) -> None:
 
     h3 = CommandHistory(persistence_file=history_file, max_entries=3)
     assert len(h3.get_history()) == 0
+
+
+def test_command_history_never_stores_pair_commands(tmp_path: Path) -> None:
+    """Pairing commands carry secrets and must not be kept or persisted."""
+    history_file = tmp_path / "history.json"
+    history = CommandHistory(persistence_file=history_file)
+    history.add("adb pair 192.168.1.5:37000 482913")
+    history.add("devices")
+
+    assert history.get_history() == ["devices"]
+    assert "482913" not in history_file.read_text(encoding="utf-8")
+
+
+def test_command_history_drops_pair_commands_from_existing_file(tmp_path: Path) -> None:
+    """Secrets saved by older versions are discarded on load."""
+    history_file = tmp_path / "history.json"
+    history_file.write_text('["devices", "pair 10.0.0.2:37000 123456"]', encoding="utf-8")
+    history = CommandHistory(persistence_file=history_file)
+    assert history.get_history() == ["devices"]

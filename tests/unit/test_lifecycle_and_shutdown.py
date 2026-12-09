@@ -3,6 +3,7 @@
 import sys
 import threading
 import time
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from PySide6.QtGui import QCloseEvent
@@ -236,7 +237,9 @@ def test_windows_process_tree_termination_fallback() -> None:
         # Verify taskkill was invoked with exact PID
         mock_subproc_run.assert_called_once()
         cmd_called = mock_subproc_run.call_args[0][0]
-        assert cmd_called == ["taskkill", "/F", "/T", "/PID", "99999"]
+        assert Path(cmd_called[0]).name.lower() == "taskkill.exe"
+        assert Path(cmd_called[0]).is_absolute()
+        assert cmd_called[1:] == ["/F", "/T", "/PID", "99999"]
 
 
 def test_shell_command_operation_shutdown_cancels_and_terminates() -> None:

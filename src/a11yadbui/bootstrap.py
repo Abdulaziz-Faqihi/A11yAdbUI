@@ -1,5 +1,6 @@
 """Application bootstrap and composition root."""
 
+import dataclasses
 import logging
 import os
 import platform
@@ -18,6 +19,7 @@ from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.package_manager import PackageManager
 from a11yadbui.application.managers.screen_manager import ScreenManager
 from a11yadbui.application.managers.settings_manager import SettingsManager
+from a11yadbui.application.services.command_history import CommandHistory
 from a11yadbui.application.services.device_monitor import DeviceMonitor
 from a11yadbui.application.services.language_service import LanguageService
 from a11yadbui.core.events.event import SettingsChangedEvent
@@ -37,7 +39,10 @@ from a11yadbui.infrastructure.logging.logger_config import (
     shutdown_logging,
 )
 from a11yadbui.infrastructure.processes.subprocess_runner import SubprocessProcessRunner
-from a11yadbui.infrastructure.settings.json_settings_repository import JsonSettingsRepository
+from a11yadbui.infrastructure.settings.json_settings_repository import (
+    JsonSettingsRepository,
+    get_default_settings_path,
+)
 from a11yadbui.presentation.theme import apply_theme
 from a11yadbui.presentation.windows.main_window import MainWindow
 
@@ -129,6 +134,7 @@ def create_app(
     process_runner: ProcessRunner | None = None,
     adb_resolver: AdbResolver | None = None,
     settings_repository: SettingsRepository | None = None,
+    command_history_file: Path | None = None,
 ) -> AppContext:
     """Create and assemble the application components (Composition Root)."""
     # 0. Initialize Settings Repository & Diagnostic Logging
@@ -188,22 +194,8 @@ def create_app(
     )
     language_service.load_language(effective_lang.code)
     if effective_lang.code != current_settings.language:
-        reconciled = AppSettings(
-            adb_provider=current_settings.adb_provider,
-            custom_adb_path=current_settings.custom_adb_path,
-            language=effective_lang.code,
-            theme=current_settings.theme,
-            default_save_directory=current_settings.default_save_directory,
-            screenshot_save_directory=current_settings.screenshot_save_directory,
-            recording_save_directory=current_settings.recording_save_directory,
-            confirm_destructive_actions=current_settings.confirm_destructive_actions,
-            enable_detailed_accessible_descriptions=(
-                current_settings.enable_detailed_accessible_descriptions
-            ),
-            logcat_buffer_capacity=current_settings.logcat_buffer_capacity,
-            logging_level=current_settings.logging_level,
-            check_for_updates_on_startup=current_settings.check_for_updates_on_startup,
-        )
+        # dataclasses.replace keeps every other field, including ones added later.
+        reconciled = dataclasses.replace(current_settings, language=effective_lang.code)
         settings_manager.save_settings(reconciled)
 
     device_manager = DeviceManager(
@@ -252,6 +244,12 @@ def create_app(
     qapp.setApplicationName("A11yAdbUI")
     apply_theme(settings_manager.get_settings().theme, qapp)
 
+    # Shell command history lives next to the settings file (removed together with
+    # the settings by the uninstaller's "remove user data" option).
+    if command_history_file is None:
+        command_history_file = get_default_settings_path().parent / "command_history.json"
+    command_history = CommandHistory(persistence_file=command_history_file)
+
     # 5. Initialize Presentation
     main_window = MainWindow(
         device_manager=device_manager,
@@ -265,6 +263,7 @@ def create_app(
         adb_client=adb_client,
         adb_resolver=adb_resolver,
         event_bus=event_bus,
+        command_history=command_history,
     )
 
     context = AppContext(

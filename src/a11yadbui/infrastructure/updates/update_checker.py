@@ -10,6 +10,12 @@ from typing import Any
 from PySide6.QtCore import QThread, Signal
 
 from a11yadbui.core.models.update_info import UpdateInfo
+from a11yadbui.infrastructure.updates.update_security import (
+    is_allowed_download_url,
+    is_installed_build,
+    normalize_sha256,
+    select_download,
+)
 from a11yadbui.localization import _
 
 logger = logging.getLogger(__name__)
@@ -98,16 +104,30 @@ class UpdateChecker(QThread):
                 current_os = platform.system().lower()  # 'windows', 'darwin', or 'linux'
                 os_downloads = channel_data.get("downloads", {}).get(current_os, {})
 
-                # In Windows installed environment vs portable detection
-                # When frozen under Program Files or installer mode, prefer installed setup
-                download_url = os_downloads.get("installed", "") or os_downloads.get("portable", "")
-                expected_hash = os_downloads.get("installed_hash", "") or os_downloads.get(
-                    "portable_hash", ""
+                # Installed (Inno Setup) builds get the installer; portable and source
+                # runs get the portable archive. URL and hash come from the same variant.
+                download_url, raw_hash = select_download(
+                    os_downloads, prefer_installed=is_installed_build()
                 )
 
                 if not download_url:
                     self.error_occurred.emit(
                         _("No compatible download found for your operating system.")
+                    )
+                    return
+
+                expected_hash = normalize_sha256(raw_hash)
+                if not is_allowed_download_url(download_url) or expected_hash is None:
+                    logger.error(
+                        "Rejected update metadata: untrusted URL or missing/invalid SHA-256 "
+                        "(url=%s)",
+                        download_url,
+                    )
+                    self.error_occurred.emit(
+                        _(
+                            "The update information failed a security check and was ignored. "
+                            "Please download updates manually from the official releases page."
+                        )
                     )
                     return
 

@@ -70,6 +70,9 @@ class OperationProgressEvent(Event):
     operation_id: str
     progress: int | None
     message: str
+    # Language-independent identifier of the current step (e.g. "transferring"),
+    # so listeners never have to interpret the translated message text.
+    phase: str = ""
 
 
 @dataclass(frozen=True)

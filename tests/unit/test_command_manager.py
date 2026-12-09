@@ -168,3 +168,15 @@ def test_execute_shell_command_no_device() -> None:
     res = manager.execute_shell_command("getprop")
     assert res.success is False
     assert "requires an active connected Android device" in res.stderr
+
+
+def test_safe_shell_mode_quotes_each_argument_for_device_shell() -> None:
+    """Safe mode must preserve argument boundaries through adb's string joining."""
+    manager, adb, _ = _setup_command_manager()
+
+    result = manager.execute_shell_command('ls "My Folder" *.txt', serial="test-device-1")
+
+    assert result.success
+    sent = adb.executed_commands[-1]
+    assert sent.command == "shell"
+    assert sent.arguments == ["ls", "'My Folder'", "'*.txt'"]

@@ -1,5 +1,6 @@
 """Asynchronous background worker executing operations outside the UI thread."""
 
+import logging
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -8,6 +9,8 @@ from typing import Any
 from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.core.operations.cancellation import CancellationToken
 from a11yadbui.core.operations.operation import Operation
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -18,9 +21,11 @@ class OperationTaskContext:
     cancellation_token: CancellationToken
     _manager: OperationManager
 
-    def report_progress(self, progress: int | None, message: str = "") -> None:
-        """Report normalized progress (0-100 or None) and status message."""
-        self._manager.update_progress(self.operation_id, progress=progress, message=message)
+    def report_progress(self, progress: int | None, message: str = "", phase: str = "") -> None:
+        """Report normalized progress (0-100 or None), status message and optional phase id."""
+        self._manager.update_progress(
+            self.operation_id, progress=progress, message=message, phase=phase
+        )
 
     @property
     def is_cancelled(self) -> bool:
@@ -85,6 +90,12 @@ class OperationWorker:
                 else:
                     self.operation_manager.complete_operation(self.operation.id, result=result)
             except Exception as e:
+                logger.error(
+                    "Operation %s (%s) raised an exception",
+                    self.operation.id,
+                    self.operation.type,
+                    exc_info=True,
+                )
                 if context.is_cancelled:
                     self.operation_manager.cancel_operation(self.operation.id)
                 else:

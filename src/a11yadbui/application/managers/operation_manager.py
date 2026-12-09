@@ -22,6 +22,15 @@ from a11yadbui.core.state.application_state import ApplicationState
 
 logger = logging.getLogger(__name__)
 
+# Finished operations are kept briefly so that UI slots queued on the Qt thread can
+# still look them up after completion; older ones are pruned to bound memory use
+# (results can be large, e.g. screenshot bytes).
+MAX_FINISHED_OPERATIONS = 50
+
+_FINISHED_STATUSES = frozenset(
+    {OperationStatus.COMPLETED, OperationStatus.FAILED, OperationStatus.CANCELLED}
+)
+
 
 class OperationManager:
     """Coordinates lifecycle of asynchronous operations and enforces single active operation."""
@@ -33,6 +42,28 @@ class OperationManager:
         self._operations: dict[str, Operation] = {}
         self._tokens: dict[str, CancellationToken] = {}
         self._active_workers: dict[str, Any] = {}
+        self._finished_order: list[str] = []
+
+    def _mark_finished(self, operation_id: str) -> None:
+        """Record a finished operation and prune the oldest finished ones.
+
+        Must be called with ``self._lock`` held.
+        """
+        self._tokens.pop(operation_id, None)
+        if operation_id in self._finished_order:
+            self._finished_order.remove(operation_id)
+        self._finished_order.append(operation_id)
+        while len(self._finished_order) > MAX_FINISHED_OPERATIONS:
+            old_id = self._finished_order.pop(0)
+            old = self._operations.get(old_id)
+            if old is not None and old.status in _FINISHED_STATUSES:
+                del self._operations[old_id]
+
+    @property
+    def tracked_operation_count(self) -> int:
+        """Return how many operations are currently retained (for diagnostics/tests)."""
+        with self._lock:
+            return len(self._operations)
 
     def create_operation(
         self,
@@ -137,6 +168,7 @@ class OperationManager:
         operation_id: str,
         progress: int | None,
         message: str = "",
+        phase: str = "",
     ) -> None:
         """Update progress on a running operation and publish progress event."""
         with self._lock:
@@ -152,6 +184,7 @@ class OperationManager:
                 operation_id=operation_id,
                 progress=progress,
                 message=msg,
+                phase=phase,
             )
         )
 
@@ -166,6 +199,7 @@ class OperationManager:
             operation.transition_to(OperationStatus.COMPLETED)
             if operation in self.state.active_operations:
                 self.state.active_operations.remove(operation)
+            self._mark_finished(operation_id)
 
         self.event_bus.publish(OperationCompletedEvent(operation_id=operation_id, result=result))
 
@@ -185,6 +219,7 @@ class OperationManager:
             operation.transition_to(OperationStatus.FAILED)
             if operation in self.state.active_operations:
                 self.state.active_operations.remove(operation)
+            self._mark_finished(operation_id)
 
         self.event_bus.publish(OperationFailedEvent(operation_id=operation_id, error=error))
 
@@ -217,6 +252,7 @@ class OperationManager:
                 operation.transition_to(OperationStatus.CANCELLED)
             if operation in self.state.active_operations:
                 self.state.active_operations.remove(operation)
+            self._mark_finished(operation_id)
 
         self.event_bus.publish(OperationCancelledEvent(operation_id=operation_id))
 

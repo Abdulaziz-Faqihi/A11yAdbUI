@@ -1,7 +1,18 @@
 """cx_Freeze build configuration for A11yAdbUI."""
 
+import re
 import sys
 from pathlib import Path
+
+
+def _read_version() -> str:
+    """Read the single source of truth: a11yadbui.__version__."""
+    init_file = Path(__file__).resolve().parent / "src" / "a11yadbui" / "__init__.py"
+    match = re.search(r'^__version__\s*=\s*"([^"]+)"', init_file.read_text(encoding="utf-8"), re.M)
+    if not match:
+        raise RuntimeError("Could not determine version from src/a11yadbui/__init__.py")
+    return match.group(1)
+
 
 try:
     import PySide6
@@ -218,7 +229,7 @@ try:
 
     setup(
         name="A11yAdbUI",
-        version="1.0.0",
+        version=_read_version(),
         description="An accessible graphical user interface for Android Debug Bridge (ADB)",
         options={"build_exe": build_exe_options},
         executables=executables,

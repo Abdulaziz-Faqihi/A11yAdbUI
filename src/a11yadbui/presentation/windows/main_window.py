@@ -13,6 +13,7 @@ from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.package_manager import PackageManager
 from a11yadbui.application.managers.screen_manager import ScreenManager
 from a11yadbui.application.managers.settings_manager import SettingsManager
+from a11yadbui.application.services.command_history import CommandHistory
 from a11yadbui.application.services.language_service import LanguageService
 from a11yadbui.core.events.event import (
     CurrentDeviceChangedEvent,
@@ -32,9 +33,13 @@ from a11yadbui.core.models.update_info import UpdateInfo
 from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.infrastructure.updates.update_checker import UpdateChecker
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
 from a11yadbui.presentation.dialogs.update_dialog import UpdateDialog
+from a11yadbui.presentation.helpers.background import QUIET_OPERATION_TYPES
 from a11yadbui.presentation.helpers.doc_viewer import open_documentation
+from a11yadbui.presentation.helpers.labels import device_state_label
+from a11yadbui.presentation.helpers.layout_direction import apply_layout_direction
+from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.tabs.about_tab import AboutTab
 from a11yadbui.presentation.tabs.apps_tab import AppsTab
 from a11yadbui.presentation.tabs.devices_tab import DevicesTab
@@ -51,7 +56,7 @@ class MainWindowSignalBridge(QObject):
     """Bridge for cross-thread events targeted at MainWindow."""
 
     current_device_changed = Signal(object)
-    operation_started = Signal(str, str)
+    operation_started = Signal(str, str, str)
     operation_progress = Signal(str, object, str)
     operation_completed = Signal(str, object)
     operation_failed = Signal(str, str)
@@ -78,6 +83,7 @@ class MainWindow(QMainWindow):
         shutdown_callback: Callable[[], None] | None = None,
         enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
+        command_history: CommandHistory | None = None,
     ) -> None:
         super().__init__(parent)
         self.device_manager = device_manager
@@ -91,6 +97,7 @@ class MainWindow(QMainWindow):
         self.adb_client = adb_client
         self.adb_resolver = adb_resolver
         self.event_bus = event_bus
+        self._subscriptions = EventSubscriptions(event_bus)
         self._shutdown_callback = shutdown_callback
 
         if enable_detailed_descriptions is not None:
@@ -104,6 +111,10 @@ class MainWindow(QMainWindow):
 
         if self.settings_manager is not None:
             apply_theme(self.settings_manager.get_settings().theme)
+
+        # Right-to-left languages such as Arabic mirror the whole UI. Language changes
+        # take effect after restart, so applying it once at window creation is sufficient.
+        apply_layout_direction()
 
         self.setWindowTitle("A11yAdbUI")
         self.resize(900, 600)
@@ -126,12 +137,14 @@ class MainWindow(QMainWindow):
         # Initialize tabs
         self.devices_tab = DevicesTab(
             device_manager=self.device_manager,
+            operation_manager=self.operation_manager,
             event_bus=self.event_bus,
             enable_detailed_descriptions=self._enable_detailed_descriptions,
             parent=self,
         )
         self.apps_tab = AppsTab(
             package_manager=self.package_manager,
+            settings_manager=self.settings_manager,
             device_manager=self.device_manager,
             operation_manager=self.operation_manager,
             event_bus=self.event_bus,
@@ -139,6 +152,7 @@ class MainWindow(QMainWindow):
             parent=self,
         )
         self.shell_tab = ShellTab(
+            command_history=command_history,
             command_manager=self.command_manager,
             device_manager=self.device_manager,
             operation_manager=self.operation_manager,
@@ -165,12 +179,14 @@ class MainWindow(QMainWindow):
         )
         self.settings_tab = SettingsTab(
             settings_manager=self.settings_manager,
+            operation_manager=self.operation_manager,
             language_service=self.language_service,
             event_bus=self.event_bus,
             enable_detailed_descriptions=self._enable_detailed_descriptions,
             parent=self,
         )
         self.about_tab = AboutTab(
+            operation_manager=self.operation_manager,
             adb_client=self.adb_client,
             adb_resolver=self.adb_resolver,
             settings_manager=self.settings_manager,
@@ -185,7 +201,7 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.logcat_tab, _("&Logcat"))
         self.tabs.addTab(self.screen_tab, _("S&creen"))
         self.tabs.addTab(self.settings_tab, _("S&ettings"))
-        self.tabs.addTab(self.about_tab, _("&About"))
+        self.tabs.addTab(self.about_tab, _("A&bout"))
 
         self.setCentralWidget(self.tabs)
 
@@ -196,6 +212,10 @@ class MainWindow(QMainWindow):
         self.status_bar.showMessage(_("Ready"))
 
         self._update_checker: UpdateChecker | None = None
+        # Tab that was visible when each operation started; outcomes are announced from the
+        # status bar only if the user has since moved to another tab (otherwise the
+        # originating tab announces them itself).
+        self._operation_origin_tabs: dict[str, QWidget | None] = {}
 
         # Global keyboard shortcuts
         self.f1_shortcut = QShortcut(QKeySequence(Qt.Key.Key_F1), self)
@@ -249,7 +269,7 @@ class MainWindow(QMainWindow):
 
         def handle_op_started(event: OperationStartedEvent) -> None:
             self._signal_bridge.operation_started.emit(
-                event.operation.type, event.operation.message
+                event.operation.id, event.operation.type, event.operation.message
             )
 
         def handle_op_progress(event: OperationProgressEvent) -> None:
@@ -269,13 +289,13 @@ class MainWindow(QMainWindow):
         def handle_settings_changed(event: SettingsChangedEvent) -> None:
             self._signal_bridge.settings_changed.emit(event.value)
 
-        self.event_bus.subscribe(CurrentDeviceChangedEvent, handle_current_device)
-        self.event_bus.subscribe(OperationStartedEvent, handle_op_started)
-        self.event_bus.subscribe(OperationProgressEvent, handle_op_progress)
-        self.event_bus.subscribe(OperationCompletedEvent, handle_op_completed)
-        self.event_bus.subscribe(OperationFailedEvent, handle_op_failed)
-        self.event_bus.subscribe(OperationCancelledEvent, handle_op_cancelled)
-        self.event_bus.subscribe(SettingsChangedEvent, handle_settings_changed)
+        self._subscriptions.subscribe(CurrentDeviceChangedEvent, handle_current_device)
+        self._subscriptions.subscribe(OperationStartedEvent, handle_op_started)
+        self._subscriptions.subscribe(OperationProgressEvent, handle_op_progress)
+        self._subscriptions.subscribe(OperationCompletedEvent, handle_op_completed)
+        self._subscriptions.subscribe(OperationFailedEvent, handle_op_failed)
+        self._subscriptions.subscribe(OperationCancelledEvent, handle_op_cancelled)
+        self._subscriptions.subscribe(SettingsChangedEvent, handle_settings_changed)
 
     def _on_current_device_changed(self, device: Device | None) -> None:
         if device is None:
@@ -283,11 +303,26 @@ class MainWindow(QMainWindow):
         else:
             self.status_bar.showMessage(
                 _("Active Device: {serial} [{state}]").format(
-                    serial=device.serial, state=device.state.name
+                    serial=device.serial, state=device_state_label(device.state)
                 )
             )
 
-    def _on_operation_started(self, op_type: str, message: str) -> None:
+    def _is_quiet_operation(self, op_id: str) -> bool:
+        if self.operation_manager is None:
+            return False
+        operation = self.operation_manager.get_operation(op_id)
+        return operation is not None and operation.type in QUIET_OPERATION_TYPES
+
+    def _report_outcome(self, op_id: str, message: str) -> None:
+        """Show an operation outcome; announce it if the user left the originating tab."""
+        origin = self._operation_origin_tabs.pop(op_id, None)
+        moved_away = origin is not None and origin is not self.tabs.currentWidget()
+        announce(self.status_bar, message, alert=moved_away)
+
+    def _on_operation_started(self, op_id: str, op_type: str, message: str) -> None:
+        if op_type in QUIET_OPERATION_TYPES:
+            return
+        self._operation_origin_tabs[op_id] = self.tabs.currentWidget()
         self.status_bar.showMessage(
             message or _("Operation in progress: {op_type}...").format(op_type=op_type)
         )
@@ -298,6 +333,8 @@ class MainWindow(QMainWindow):
         progress: int | None,
         message: str,
     ) -> None:
+        if self._is_quiet_operation(op_id):
+            return
         if progress is not None:
             msg = (
                 _("{message} {progress}%").format(message=message, progress=progress)
@@ -309,21 +346,23 @@ class MainWindow(QMainWindow):
             self.status_bar.showMessage(message)
 
     def _on_operation_completed(self, op_id: str, result: object = None) -> None:
+        if self._is_quiet_operation(op_id):
+            return
         if isinstance(result, OperationResult):
             if not result.success:
                 err = result.error_message or _("Unknown error")
-                self.status_bar.showMessage(_("Operation failed: {error}").format(error=err))
+                self._report_outcome(op_id, _("Operation failed: {error}").format(error=err))
                 return
             if isinstance(result.data, str) and result.data:
-                self.status_bar.showMessage(result.data)
+                self._report_outcome(op_id, result.data)
                 return
-        self.status_bar.showMessage(_("Operation completed successfully."))
+        self._report_outcome(op_id, _("Operation completed successfully."))
 
     def _on_operation_failed(self, op_id: str, error: str) -> None:
-        self.status_bar.showMessage(_("Operation failed: {error}").format(error=error))
+        self._report_outcome(op_id, _("Operation failed: {error}").format(error=error))
 
     def _on_operation_cancelled(self, op_id: str) -> None:
-        self.status_bar.showMessage(_("Operation cancelled."))
+        self._report_outcome(op_id, _("Operation cancelled."))
 
     def _on_settings_changed(self, value: object) -> None:
         if isinstance(value, AppSettings):
@@ -388,6 +427,19 @@ class MainWindow(QMainWindow):
         self._update_checker.error_occurred.connect(on_error)
         self._update_checker.start()
 
+    def dispose(self) -> None:
+        """Unsubscribe the window's and every tab's EventBus handlers."""
+        for tab in (
+            self.devices_tab,
+            self.apps_tab,
+            self.shell_tab,
+            self.logcat_tab,
+            self.screen_tab,
+            self.about_tab,
+        ):
+            tab.dispose()
+        self._subscriptions.unsubscribe_all()
+
     def set_shutdown_callback(self, callback: Callable[[], None] | None) -> None:
         """Set or update the shutdown callback invoked on window closure."""
         self._shutdown_callback = callback
@@ -400,4 +452,5 @@ class MainWindow(QMainWindow):
                 self._shutdown_callback()
             except Exception as e:
                 logger.warning("Exception during shutdown callback: %s", e)
+        self.dispose()
         super().closeEvent(event)

@@ -46,11 +46,13 @@ class SubprocessAdbTransport(AdbTransport):
         args.append(command.command)
         args.extend(command.arguments)
 
+        # Sanitize the full argument vector (including the subcommand) so that
+        # secrets such as Wi-Fi pairing codes are detected and redacted.
         logger.debug(
             "AdbTransport executing adb command='%s' target='%s' args=%s",
             command.command,
             target,
-            sanitize_adb_args(command.arguments),
+            sanitize_adb_args([command.command, *command.arguments])[1:],
         )
 
         proc_result = self.process_runner.run(

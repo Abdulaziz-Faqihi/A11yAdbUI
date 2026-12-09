@@ -1,7 +1,6 @@
 """Shell tab providing ADB Command Console and Android Shell interfaces."""
 
 from datetime import datetime
-from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QObject, Qt, Signal
@@ -27,6 +26,7 @@ from a11yadbui.core.enums.command_mode import CommandMode
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.events.event import (
     CurrentDeviceChangedEvent,
+    OperationCancelledEvent,
     OperationCompletedEvent,
     OperationFailedEvent,
     OperationStartedEvent,
@@ -35,7 +35,8 @@ from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.command_models import CommandExecutionResult
 from a11yadbui.core.models.device import Device
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
+from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.widgets import AccessibleTextEdit, AccessibleTextEditReadOnly
 
 
@@ -46,7 +47,7 @@ class ShellSignalBridge(QObject):
     operation_started = Signal(str, str)
     operation_completed = Signal(str, object)
     operation_failed = Signal(str, str)
-    command_finished = Signal(object)
+    operation_cancelled = Signal(str)
 
 
 class CommandInputEdit(AccessibleTextEdit):
@@ -126,6 +127,7 @@ class ShellTab(QWidget):
         event_bus: EventBus | None = None,
         enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
+        command_history: CommandHistory | None = None,
     ) -> None:
         super().__init__(parent)
         self.command_manager = command_manager
@@ -133,6 +135,7 @@ class ShellTab(QWidget):
         self.operation_manager = operation_manager
         self.settings_manager = settings_manager
         self.event_bus = event_bus
+        self._subscriptions = EventSubscriptions(event_bus)
 
         if enable_detailed_descriptions is not None:
             self._enable_detailed_descriptions = enable_detailed_descriptions
@@ -149,24 +152,30 @@ class ShellTab(QWidget):
         self._current_op_id: str | None = None
         self._mode: CommandMode = CommandMode.ADB_CONSOLE
 
-        history_file = Path.home() / ".a11yadbui" / "command_history.json"
-        self.history = CommandHistory(persistence_file=history_file)
+        # History is injected by the composition root; default to in-memory only so the
+        # tab never writes to the user's home directory implicitly (e.g. in tests).
+        self.history = (
+            command_history
+            if command_history is not None
+            else CommandHistory(persistence_file=None)
+        )
 
         self._bridge = ShellSignalBridge()
         self._bridge.device_changed.connect(self._on_device_changed_slot)
         self._bridge.operation_started.connect(self._on_operation_started_slot)
         self._bridge.operation_completed.connect(self._on_operation_completed_slot)
         self._bridge.operation_failed.connect(self._on_operation_failed_slot)
-        self._bridge.command_finished.connect(self._on_command_finished_slot)
+        self._bridge.operation_cancelled.connect(self._on_operation_cancelled_slot)
 
         self._init_ui()
         self._setup_shortcuts()
 
         if self.event_bus:
-            self.event_bus.subscribe(CurrentDeviceChangedEvent, self._on_device_changed_event)
-            self.event_bus.subscribe(OperationStartedEvent, self._on_op_started_event)
-            self.event_bus.subscribe(OperationCompletedEvent, self._on_op_completed_event)
-            self.event_bus.subscribe(OperationFailedEvent, self._on_op_failed_event)
+            self._subscriptions.subscribe(CurrentDeviceChangedEvent, self._on_device_changed_event)
+            self._subscriptions.subscribe(OperationStartedEvent, self._on_op_started_event)
+            self._subscriptions.subscribe(OperationCompletedEvent, self._on_op_completed_event)
+            self._subscriptions.subscribe(OperationFailedEvent, self._on_op_failed_event)
+            self._subscriptions.subscribe(OperationCancelledEvent, self._on_op_cancelled_event)
 
         if self.device_manager:
             current = self.device_manager.get_current_device()
@@ -180,7 +189,7 @@ class ShellTab(QWidget):
         header_row = QHBoxLayout()
 
         self.mode_group = QButtonGroup(self)
-        self.radio_adb = QRadioButton(_("ADB &Command Console"), self)
+        self.radio_adb = QRadioButton(_("ADB Co&mmand Console"), self)
         self.radio_adb.setAccessibleName(_("ADB Command Console mode"))
         self.radio_adb.setChecked(True)
         self.mode_group.addButton(self.radio_adb, 0)
@@ -197,7 +206,7 @@ class ShellTab(QWidget):
         header_row.addSpacing(20)
 
         # Advanced Mode Checkbox
-        self.chk_advanced = QCheckBox(_("Adv&anced Mode (Allow compound shell commands)"), self)
+        self.chk_advanced = QCheckBox(_("Ad&vanced Mode (Allow compound shell commands)"), self)
         self.chk_advanced.setAccessibleName(_("Advanced Mode"))
         header_row.addWidget(self.chk_advanced)
         header_row.addStretch()
@@ -206,6 +215,7 @@ class ShellTab(QWidget):
 
         # Device info label
         self.device_info_label = QLabel(_("No device connected."), self)
+        self.device_info_label.setTextFormat(Qt.TextFormat.PlainText)
         self.device_info_label.setAccessibleName(_("Device status banner"))
         layout.addWidget(self.device_info_label)
 
@@ -235,18 +245,18 @@ class ShellTab(QWidget):
         # 4. Action Buttons Row
         btn_row = QHBoxLayout()
 
-        self.btn_execute = QPushButton(_("&Execute"), self)
+        self.btn_execute = QPushButton(_("E&xecute"), self)
         self.btn_execute.setAccessibleName(_("Execute command"))
         self.btn_execute.clicked.connect(self.on_execute_clicked)
         btn_row.addWidget(self.btn_execute)
 
-        self.btn_cancel = QPushButton(_("C&ancel"), self)
+        self.btn_cancel = QPushButton(_("Ca&ncel"), self)
         self.btn_cancel.setAccessibleName(_("Cancel running command"))
         self.btn_cancel.setEnabled(False)
         self.btn_cancel.clicked.connect(self.on_cancel_clicked)
         btn_row.addWidget(self.btn_cancel)
 
-        self.btn_clear_input = QPushButton(_("&Clear Input"), self)
+        self.btn_clear_input = QPushButton(_("Clear &Input"), self)
         self.btn_clear_input.setAccessibleName(_("Clear command input"))
         self.btn_clear_input.clicked.connect(self.on_clear_input_clicked)
         btn_row.addWidget(self.btn_clear_input)
@@ -261,11 +271,16 @@ class ShellTab(QWidget):
 
         # 5. Live Accessible Status Line
         self.status_label = QLabel(_("Ready."), self)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setAccessibleName(_("Shell status"))
         layout.addWidget(self.status_label)
 
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
         self._update_ui_state()
+
+    def dispose(self) -> None:
+        """Unsubscribe every EventBus handler registered by this view."""
+        self._subscriptions.unsubscribe_all()
 
     def apply_detailed_descriptions(self, enabled: bool) -> None:
         """Apply or clear detailed accessible descriptions for ShellTab controls."""
@@ -354,7 +369,11 @@ class ShellTab(QWidget):
             if self._mode == CommandMode.ADB_CONSOLE
             else _("Android Shell")
         )
-        self.status_label.setText(_("Switched to {mode} mode.").format(mode=mode_name))
+        self._set_status(_("Switched to {mode} mode.").format(mode=mode_name), alert=False)
+
+    def _set_status(self, message: str, *, alert: bool = True) -> None:
+        """Show a status message and announce it to screen readers."""
+        announce(self.status_label, message, alert=alert)
 
     # EventBus Callbacks
     def _on_device_changed_event(self, event: CurrentDeviceChangedEvent) -> None:
@@ -369,15 +388,16 @@ class ShellTab(QWidget):
     def _on_op_failed_event(self, event: OperationFailedEvent) -> None:
         self._bridge.operation_failed.emit(event.operation_id, event.error)
 
+    def _on_op_cancelled_event(self, event: OperationCancelledEvent) -> None:
+        self._bridge.operation_cancelled.emit(event.operation_id)
+
     # Qt Slots
     def _on_device_changed_slot(self, device: Any) -> None:
         dev = device if isinstance(device, Device) else None
         # If device disconnected while a command targeting it was running:
         if self._current_op_id and dev is None:
             self._append_output(_("[ERROR: Device disconnected during command execution.]\n"))
-            self.status_label.setText(
-                _("Device disconnected during command execution. Operation aborted.")
-            )
+            self._set_status(_("Device disconnected during command execution. Operation aborted."))
             if self.operation_manager:
                 self.operation_manager.request_cancellation(self._current_op_id)
             self._current_op_id = None
@@ -385,7 +405,7 @@ class ShellTab(QWidget):
 
     def _on_operation_started_slot(self, op_id: str, message: str) -> None:
         if op_id == self._current_op_id:
-            self.status_label.setText(message or _("Command executing..."))
+            self._set_status(message or _("Command executing..."))
             self._update_ui_state()
 
     def _on_operation_completed_slot(self, op_id: str, result: Any) -> None:
@@ -395,18 +415,22 @@ class ShellTab(QWidget):
             if isinstance(result, CommandExecutionResult):
                 self._display_result(result)
             else:
-                self.status_label.setText(_("Command completed."))
+                self._set_status(_("Command completed."))
 
     def _on_operation_failed_slot(self, op_id: str, error: str) -> None:
         if op_id == self._current_op_id:
             self._current_op_id = None
             self._update_ui_state()
             self._append_output(_("[EXECUTION FAILED: {error}]\n").format(error=error))
-            self.status_label.setText(_("Command execution failed: {error}").format(error=error))
+            self._set_status(_("Command execution failed: {error}").format(error=error))
 
-    def _on_command_finished_slot(self, result: Any) -> None:
-        if isinstance(result, CommandExecutionResult):
-            self._display_result(result)
+    def _on_operation_cancelled_slot(self, op_id: str) -> None:
+        # A cancelled worker reports no result, so the tab must leave its busy state here.
+        if op_id == self._current_op_id:
+            self._current_op_id = None
+            self._update_ui_state()
+            self._append_output(_("[Command cancelled.]\n"))
+            self._set_status(_("Command execution was cancelled."))
 
     def _append_output(self, text: str) -> None:
         """Append text to output console and move cursor to end."""
@@ -443,7 +467,7 @@ class ShellTab(QWidget):
         full_block = "\n".join(blocks) + f"\n{separator}\n"
         self._append_output(full_block)
 
-        self.status_label.setText(
+        self._set_status(
             _("Command finished with exit code {code} ({status}).").format(
                 code=result.exit_code, status=status_str
             )
@@ -454,14 +478,14 @@ class ShellTab(QWidget):
         """Execute command asynchronously through OperationManager and CommandManager."""
         cmd_text = self.input_edit.toPlainText().strip()
         if not cmd_text:
-            self.status_label.setText(_("Please enter a command to execute."))
+            self._set_status(_("Please enter a command to execute."))
             return
 
         if not self.command_manager or not self.operation_manager:
             return
 
         if self.operation_manager.has_active_operation():
-            self.status_label.setText(_("Another operation is currently running. Please wait."))
+            self._set_status(_("Another operation is currently running. Please wait."))
             return
 
         is_shell = (self._mode == CommandMode.ANDROID_SHELL) or (
@@ -472,9 +496,7 @@ class ShellTab(QWidget):
         serial = self._current_device.serial if self._current_device else None
 
         if is_shell and not serial:
-            self.status_label.setText(
-                _("Cannot execute Android Shell command: No device is connected.")
-            )
+            self._set_status(_("Cannot execute Android Shell command: No device is connected."))
             return
 
         # Add to history and clear input
@@ -518,16 +540,16 @@ class ShellTab(QWidget):
         if not self._current_op_id or not self.operation_manager:
             return
 
-        self.status_label.setText(_("Requesting command cancellation..."))
+        self._set_status(_("Requesting command cancellation..."))
         self.operation_manager.request_cancellation(self._current_op_id)
 
     def on_clear_input_clicked(self) -> None:
         """Clear command input edit."""
         self.input_edit.clear()
         self.input_edit.setFocus()
-        self.status_label.setText(_("Command input cleared."))
+        self._set_status(_("Command input cleared."))
 
     def on_clear_output_clicked(self) -> None:
         """Clear output console."""
         self.output_edit.clear()
-        self.status_label.setText(_("Output console cleared."))
+        self._set_status(_("Output console cleared."))

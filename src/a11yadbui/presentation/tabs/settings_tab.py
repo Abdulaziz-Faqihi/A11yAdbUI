@@ -1,12 +1,12 @@
 """Settings tab providing accessible application preferences and ADB provider configuration."""
 
+import logging
 import subprocess
 import sys
-import threading
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -27,20 +27,34 @@ from PySide6.QtWidgets import (
 )
 
 from a11yadbui import __version__
+from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.settings_manager import SettingsManager
 from a11yadbui.application.services.language_service import LanguageService
 from a11yadbui.core.enums.settings_enums import AdbProviderType, LoggingLevel, ThemeMode
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.settings import AppSettings
 from a11yadbui.core.models.update_info import UpdateInfo
+from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.infrastructure.updates.update_checker import UpdateChecker
 from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.accessibility import (
+    FocusKeeper,
+    announce,
+    apply_accessible_descriptions,
+)
+from a11yadbui.presentation.dialogs.confirmation_dialog import ConfirmationDialog
 from a11yadbui.presentation.dialogs.update_dialog import UpdateDialog
+from a11yadbui.presentation.helpers.background import OP_ADB_PATH_TEST, run_in_background
+
+logger = logging.getLogger(__name__)
 
 
-def restart_application() -> None:
-    """Spawn a new instance of the application and terminate current instance."""
+def restart_application() -> bool:
+    """Spawn a new instance of the application and terminate the current one.
+
+    Returns False (and keeps the current instance running) if the new instance could not
+    be started.
+    """
     if getattr(sys, "frozen", False):
         args = [sys.executable, *sys.argv[1:]]
     else:
@@ -53,18 +67,27 @@ def restart_application() -> None:
     try:
         subprocess.Popen(args, creationflags=creationflags, close_fds=True)
     except Exception:
-        pass
+        logger.exception("Failed to start a new A11yAdbUI instance for restart")
+        QMessageBox.critical(
+            QApplication.activeWindow(),
+            _("Restart Failed"),
+            _(
+                "A11yAdbUI could not be restarted automatically. "
+                "Please close and reopen the application to apply the changes."
+            ),
+        )
+        return False
 
     qapp = QApplication.instance()
     if qapp is not None:
         qapp.quit()
+    return True
 
 
 class SettingsTabSignalBridge(QObject):
     """Bridge for cross-thread signals in SettingsTab."""
 
     adb_test_completed = Signal(bool, str)
-    settings_saved = Signal(str)
 
 
 class SettingsTab(QWidget):
@@ -76,11 +99,13 @@ class SettingsTab(QWidget):
         language_service: LanguageService | None = None,
         event_bus: EventBus | None = None,
         enable_detailed_descriptions: bool | None = None,
-        restart_callback: Callable[[], None] | None = None,
+        restart_callback: Callable[[], bool | None] | None = None,
         parent: QWidget | None = None,
+        operation_manager: OperationManager | None = None,
     ) -> None:
         super().__init__(parent)
         self.settings_manager = settings_manager
+        self.operation_manager = operation_manager
         self.language_service = (
             language_service if language_service is not None else LanguageService()
         )
@@ -101,7 +126,6 @@ class SettingsTab(QWidget):
 
         self._signal_bridge = SettingsTabSignalBridge()
         self._signal_bridge.adb_test_completed.connect(self._on_adb_test_completed)
-        self._signal_bridge.settings_saved.connect(self._on_settings_saved)
 
         self._init_ui()
         self.load_settings()
@@ -126,13 +150,13 @@ class SettingsTab(QWidget):
         provider_layout.setSpacing(8)
 
         self.provider_btn_group = QButtonGroup(self)
-        self.bundled_radio = QRadioButton(_("&Bundled / System PATH"), self.provider_group)
+        self.bundled_radio = QRadioButton(_("Bundled / S&ystem PATH"), self.provider_group)
         self.bundled_radio.setChecked(True)
         self.bundled_radio.toggled.connect(self._on_provider_changed)
         self.provider_btn_group.addButton(self.bundled_radio)
         provider_layout.addWidget(self.bundled_radio)
 
-        self.custom_radio = QRadioButton(_("&Custom Executable"), self.provider_group)
+        self.custom_radio = QRadioButton(_("Custom E&xecutable"), self.provider_group)
         self.provider_btn_group.addButton(self.custom_radio)
         provider_layout.addWidget(self.custom_radio)
 
@@ -143,7 +167,7 @@ class SettingsTab(QWidget):
         self.custom_path_edit.setAccessibleName(_("Custom ADB Executable Path"))
         self.custom_path_label.setBuddy(self.custom_path_edit)
 
-        self.browse_adb_btn = QPushButton(_("Browse &ADB..."), self.provider_group)
+        self.browse_adb_btn = QPushButton(_("Browse ADB..."), self.provider_group)
         self.browse_adb_btn.setAccessibleName(_("Browse for ADB executable"))
         self.browse_adb_btn.clicked.connect(self._on_browse_adb)
 
@@ -167,7 +191,7 @@ class SettingsTab(QWidget):
 
         # Language row
         lang_layout = QHBoxLayout()
-        self.lang_label = QLabel(_("&Language (requires restart):"), prefs_group)
+        self.lang_label = QLabel(_("Lang&uage (requires restart):"), prefs_group)
         self.language_combo = QComboBox(prefs_group)
         self.language_combo.setAccessibleName(_("Application Language, requires restart"))
         self._populate_language_combo()
@@ -220,7 +244,7 @@ class SettingsTab(QWidget):
         self.recording_dir_edit.setPlaceholderText(_("Default: Videos"))
         self.recording_dir_label.setBuddy(self.recording_dir_edit)
 
-        self.browse_recording_btn = QPushButton(_("Browse R&ecordings..."), prefs_group)
+        self.browse_recording_btn = QPushButton(_("Browse Recordings..."), prefs_group)
         self.browse_recording_btn.setAccessibleName(_("Browse Recording Save Folder"))
         self.browse_recording_btn.clicked.connect(self._on_browse_recording_dir)
 
@@ -231,13 +255,13 @@ class SettingsTab(QWidget):
 
         # Default save directory row (General fallback)
         save_dir_layout = QHBoxLayout()
-        self.save_dir_label = QLabel(_("General Sa&ve Directory:"), prefs_group)
+        self.save_dir_label = QLabel(_("General Save D&irectory:"), prefs_group)
         self.save_dir_edit = QLineEdit(prefs_group)
         self.save_dir_edit.setAccessibleName(_("General Save Directory"))
         self.save_dir_edit.setPlaceholderText(_("Default: Documents/A11yAdbUI"))
         self.save_dir_label.setBuddy(self.save_dir_edit)
 
-        self.browse_save_dir_btn = QPushButton(_("Bro&wse Folder..."), prefs_group)
+        self.browse_save_dir_btn = QPushButton(_("Browse Folder..."), prefs_group)
         self.browse_save_dir_btn.setAccessibleName(_("Browse General Save Directory"))
         self.browse_save_dir_btn.clicked.connect(self._on_browse_save_dir)
 
@@ -248,14 +272,14 @@ class SettingsTab(QWidget):
 
         # Confirm destructive actions checkbox
         self.confirm_destructive_check = QCheckBox(
-            _("Confirm &destructive actions (e.g. app uninstall, device reboot)"), prefs_group
+            _("Confir&m destructive actions (e.g. app uninstall, device reboot)"), prefs_group
         )
         self.confirm_destructive_check.setChecked(True)
         prefs_layout.addWidget(self.confirm_destructive_check)
 
         # Enable detailed accessible descriptions checkbox
         self.detailed_descriptions_check = QCheckBox(
-            _("Enable &detailed accessible descriptions (requires restart)"), prefs_group
+            _("Enable detailed accessible descriptions (re&quires restart)"), prefs_group
         )
         self.detailed_descriptions_check.setAccessibleName(
             _("Enable detailed accessible descriptions, requires restart")
@@ -280,7 +304,7 @@ class SettingsTab(QWidget):
 
         # Logging Level row
         logging_layout = QHBoxLayout()
-        self.logging_level_label = QLabel(_("Loggin&g Level:"), prefs_group)
+        self.logging_level_label = QLabel(_("Loggi&ng Level:"), prefs_group)
         self.logging_level_combo = QComboBox(prefs_group)
         self.logging_level_combo.setAccessibleName(_("Logging Level"))
         self.logging_level_combo.addItem(_("Error"), LoggingLevel.ERROR.value)
@@ -303,13 +327,13 @@ class SettingsTab(QWidget):
         updates_layout.setSpacing(8)
 
         self.check_updates_startup_check = QCheckBox(
-            _("Check for updates automatically on &startup"), self.updates_group
+            _("Chec&k for updates automatically on startup"), self.updates_group
         )
         self.check_updates_startup_check.setChecked(True)
         updates_layout.addWidget(self.check_updates_startup_check)
 
         update_btn_layout = QHBoxLayout()
-        self.check_updates_btn = QPushButton(_("Check for Updates &Now (F3)"), self.updates_group)
+        self.check_updates_btn = QPushButton(_("Check for Updates No&w (F3)"), self.updates_group)
         self.check_updates_btn.setAccessibleName(_("Check for Updates Now"))
         self.check_updates_btn.clicked.connect(self._on_check_updates_clicked)
         update_btn_layout.addWidget(self.check_updates_btn)
@@ -317,6 +341,7 @@ class SettingsTab(QWidget):
         updates_layout.addLayout(update_btn_layout)
 
         self.updates_status_label = QLabel("", self.updates_group)
+        self.updates_status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.updates_status_label.setAccessibleName(_("Update Status"))
         self.updates_status_label.setWordWrap(True)
         updates_layout.addWidget(self.updates_status_label)
@@ -325,7 +350,7 @@ class SettingsTab(QWidget):
 
         # --- Action Buttons Row ---
         actions_layout = QHBoxLayout()
-        self.save_btn = QPushButton(_("&Save Settings"), content_widget)
+        self.save_btn = QPushButton(_("Sa&ve Settings"), content_widget)
         self.save_btn.setAccessibleName(_("Save Settings"))
         self.save_btn.clicked.connect(self._on_save_settings)
 
@@ -340,9 +365,11 @@ class SettingsTab(QWidget):
 
         # --- Status Label ---
         self.status_label = QLabel("", content_widget)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setAccessibleName(_("Settings Status"))
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
+        self._focus_keeper = FocusKeeper(self.status_label)
 
         layout.addStretch()
 
@@ -530,19 +557,35 @@ class SettingsTab(QWidget):
             self._show_status(_("Settings manager unavailable."), is_error=True)
             return
 
+        self._focus_keeper.park([self.test_adb_btn])
         self.test_adb_btn.setEnabled(False)
         self._show_status(_("Testing ADB executable..."), is_error=False)
 
-        def _worker() -> None:
-            assert self.settings_manager is not None
-            success, message = self.settings_manager.test_adb_path(path)
-            self._signal_bridge.adb_test_completed.emit(success, message)
+        settings_manager = self.settings_manager
 
-        threading.Thread(target=_worker, daemon=True).start()
+        def _task() -> OperationResult:
+            try:
+                success, message = settings_manager.test_adb_path(path)
+            except Exception as e:
+                self._signal_bridge.adb_test_completed.emit(False, str(e))
+                raise
+            self._signal_bridge.adb_test_completed.emit(success, message)
+            if success:
+                return OperationResult(success=True, data=message)
+            return OperationResult(success=False, error=OperationError(message=message))
+
+        if not run_in_background(
+            self.operation_manager,
+            op_type=OP_ADB_PATH_TEST,
+            message=_("Testing ADB executable..."),
+            task=_task,
+        ):
+            self._on_adb_test_completed(False, _("An ADB test is already running."))
 
     def _on_adb_test_completed(self, success: bool, message: str) -> None:
         """Handle completion of ADB executable test."""
         self.test_adb_btn.setEnabled(True)
+        self._focus_keeper.restore()
         if success:
             self._show_status(
                 _("ADB Test Succeeded: {message}").format(message=message), is_error=False
@@ -632,12 +675,9 @@ class SettingsTab(QWidget):
         needs_restart = current_saved.has_restart_required_changes(new_settings)
 
         if needs_restart:
-            if self._prompt_restart(is_reset=False):
-                self.settings_manager.save_settings(new_settings)
-                self._restart_callback()
-                return
-            else:
-                self.settings_manager.save_settings(new_settings)
+            restart_now = self._prompt_restart(is_reset=False)
+            self.settings_manager.save_settings(new_settings)
+            if not restart_now or self._restart_callback() is False:
                 self._show_status(
                     _(
                         "Settings saved. Some changes will take effect after "
@@ -649,10 +689,26 @@ class SettingsTab(QWidget):
             self.settings_manager.save_settings(new_settings)
             self._show_status(_("Settings saved successfully."), is_error=False)
 
+    def _confirm_reset(self) -> bool:
+        """Ask the user to confirm resetting all settings (Cancel is the default)."""
+        return ConfirmationDialog.confirm_action(
+            parent=self,
+            title=_("Reset to Defaults"),
+            message=_(
+                "Restore all settings to their default values? "
+                "Your current preferences will be replaced."
+            ),
+            confirm_text=_("Reset"),
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
+        )
+
     def _on_reset_defaults(self) -> None:
         """Reset settings to default values and update UI."""
         if self.settings_manager is None:
             self._show_status(_("Settings manager unavailable."), is_error=True)
+            return
+
+        if not self._confirm_reset():
             return
 
         current_saved = self.settings_manager.get_settings()
@@ -660,14 +716,10 @@ class SettingsTab(QWidget):
         needs_restart = current_saved.has_restart_required_changes(default_settings)
 
         if needs_restart:
-            if self._prompt_restart(is_reset=True):
-                defaults = self.settings_manager.reset_to_defaults()
-                self._populate_fields(defaults)
-                self._restart_callback()
-                return
-            else:
-                defaults = self.settings_manager.reset_to_defaults()
-                self._populate_fields(defaults)
+            restart_now = self._prompt_restart(is_reset=True)
+            defaults = self.settings_manager.reset_to_defaults()
+            self._populate_fields(defaults)
+            if not restart_now or self._restart_callback() is False:
                 self._show_status(
                     _(
                         "Settings reset to defaults. Some changes will take effect after "
@@ -680,17 +732,13 @@ class SettingsTab(QWidget):
             self._populate_fields(defaults)
             self._show_status(_("Settings reset to defaults."), is_error=False)
 
-    def _on_settings_saved(self, message: str) -> None:
-        self._show_status(message, is_error=False)
-
     def _show_status(self, message: str, is_error: bool = False) -> None:
         """Update status label and announce to screen reader."""
         if is_error:
             full_text = _("Error: {message}").format(message=message)
         else:
             full_text = message
-        self.status_label.setText(full_text)
-        self.status_label.setAccessibleName(full_text)
+        announce(self.status_label, full_text)
 
     def _on_check_updates_clicked(self) -> None:
         """Trigger an asynchronous check for updates from the Settings tab."""

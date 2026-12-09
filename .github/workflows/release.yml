@@ -12,8 +12,9 @@ on:
         required: false
         default: ''
 
+# Least privilege by default; only the release job may write to the repository.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -26,10 +27,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
 
@@ -65,8 +66,8 @@ jobs:
           if (Test-Path "languages") {
               Copy-Item -Path "languages" -Destination "dist\A11yAdbUI\languages" -Recurse -Force
           }
-          # Compile the Inno Setup script to generate the .exe installer
-          iscc installer/A11yAdbUI.iss
+          # Compile the Inno Setup script; the version comes from a11yadbui.__version__
+          iscc "/DMyAppVersion=$env:APP_VERSION" installer/A11yAdbUI.iss
 
       - name: Create Windows Portable (ZIP)
         if: matrix.os == 'windows-latest'
@@ -148,7 +149,7 @@ jobs:
       # UPLOAD ARTIFACTS
       # ==========================================
       - name: Upload Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: build-${{ matrix.os }}
           path: |
@@ -162,12 +163,19 @@ jobs:
     name: Create GitHub Release
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      # Workflow inputs are passed through the environment, never interpolated
+      # into shell scripts, to prevent command injection.
+      INPUT_TAG_NAME: ${{ github.event.inputs.tag_name }}
+      INPUT_RELEASE_NAME: ${{ github.event.inputs.release_name }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Download all build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: artifacts
           merge-multiple: true
@@ -175,31 +183,45 @@ jobs:
       - name: Extract Version, Info & Release Notes
         id: release_info
         run: |
-          export APP_VERSION=$(python -c "import sys; sys.path.append('src'); import a11yadbui; print(a11yadbui.__version__.strip())" | tr -d '\r')
-          
-          if [ -n "${{ github.event.inputs.tag_name }}" ]; then
-            echo "TAG_NAME=${{ github.event.inputs.tag_name }}" >> $GITHUB_ENV
-            echo "RELEASE_NAME=${{ github.event.inputs.release_name }}" >> $GITHUB_ENV
+          APP_VERSION=$(python -c "import sys; sys.path.append('src'); import a11yadbui; print(a11yadbui.__version__.strip())" | tr -d '\r')
+          echo "APP_VERSION=${APP_VERSION}" >> "$GITHUB_ENV"
+
+          if [ -n "$INPUT_TAG_NAME" ]; then
+            TAG_NAME="$INPUT_TAG_NAME"
+            RELEASE_NAME="${INPUT_RELEASE_NAME:-A11yAdbUI $INPUT_TAG_NAME}"
           else
-            echo "TAG_NAME=v${APP_VERSION}" >> $GITHUB_ENV
-            echo "RELEASE_NAME=A11yAdbUI v${APP_VERSION}" >> $GITHUB_ENV
+            TAG_NAME="v${APP_VERSION}"
+            RELEASE_NAME="A11yAdbUI v${APP_VERSION}"
           fi
 
-          echo "RELEASE_NOTES<<EOF" >> $GITHUB_ENV
-          python -c "
+          # Validate the tag so it is safe to use in URLs, git refs and file names.
+          if ! printf '%s' "$TAG_NAME" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$'; then
+            echo "Invalid tag name: $TAG_NAME" >&2
+            exit 1
+          fi
+          case "$RELEASE_NAME" in
+            *$'\n'*) echo "Release name must be a single line" >&2; exit 1 ;;
+          esac
+
+          echo "TAG_NAME=${TAG_NAME}" >> "$GITHUB_ENV"
+          echo "RELEASE_NAME=${RELEASE_NAME}" >> "$GITHUB_ENV"
+
+          # Release notes go to a file (used via body_path) instead of $GITHUB_ENV,
+          # so their content can never inject environment variables.
+          python - << 'PYEOF'
           import json, os
+          fallback = 'تحديث جديد لتطبيق A11yAdbUI.'
+          notes = fallback
           if os.path.exists('update.json'):
               try:
                   with open('update.json', 'r', encoding='utf-8') as f:
                       data = json.load(f)
-                      notes = data.get('stable', {}).get('release_notes', {}).get('ar', 'تحديث جديد لتطبيق A11yAdbUI.')
-                      print(notes)
-              except Exception as e:
-                  print('تحديث جديد لتطبيق A11yAdbUI.')
-          else:
-              print('تحديث جديد لتطبيق A11yAdbUI.')
-          " >> $GITHUB_ENV
-          echo "EOF" >> $GITHUB_ENV
+                  notes = data.get('stable', {}).get('release_notes', {}).get('ar', fallback)
+              except Exception:
+                  notes = fallback
+          with open('release_notes.md', 'w', encoding='utf-8') as f:
+              f.write(notes)
+          PYEOF
 
       - name: Compute Artifact SHA-256 Hashes & Update update.json
         run: |
@@ -278,21 +300,12 @@ jobs:
               print("update.json successfully updated with actual build hashes and URLs.")
           EOF
 
-      - name: Commit and Push Updated update.json to Main
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          git checkout main
-          git add update.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(updater): auto-update hashes in update.json for release ${{ env.TAG_NAME }} [skip ci]" && git push origin main)
-
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ env.TAG_NAME }}
           name: ${{ env.RELEASE_NAME }}
-          body: ${{ env.RELEASE_NOTES }}
+          body_path: release_notes.md
           files: |
             artifacts/**/*.zip
             artifacts/**/*.dmg
@@ -300,3 +313,14 @@ jobs:
             artifacts/**/*.deb
             artifacts/**/*.exe
           generate_release_notes: true
+
+      # Publish update.json only after the release assets exist, so installed
+      # clients never see a manifest pointing at missing files.
+      - name: Commit and Push Updated update.json to Main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          git add update.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(updater): auto-update hashes in update.json for release ${TAG_NAME} [skip ci]" && git push origin main)

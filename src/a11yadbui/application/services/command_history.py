@@ -1,7 +1,18 @@
 """Command history service with optional persistence."""
 
 import json
+import os
+import re
+import tempfile
 from pathlib import Path
+
+# Commands carrying secrets (e.g. "adb pair <host:port> <code>") are never stored.
+_SENSITIVE_COMMAND_PATTERN = re.compile(r"(^|\s)pair(\s|$)", re.IGNORECASE)
+
+
+def is_sensitive_command(command: str) -> bool:
+    """Return True if the command line may contain a secret and must not be persisted."""
+    return bool(_SENSITIVE_COMMAND_PATTERN.search(command))
 
 
 class CommandHistory:
@@ -21,6 +32,12 @@ class CommandHistory:
         """Add a command to history and reset navigation index."""
         cleaned = command.strip()
         if not cleaned:
+            return
+
+        if is_sensitive_command(cleaned):
+            # Do not keep pairing codes or similar secrets in history.
+            self._index = -1
+            self._temp_input = ""
             return
 
         # Do not add duplicate of the most recent command
@@ -85,9 +102,11 @@ class CommandHistory:
             content = self.persistence_file.read_text(encoding="utf-8")
             data = json.loads(content)
             if isinstance(data, list):
-                self._history = [str(item) for item in data if str(item).strip()][
-                    -self.max_entries :
-                ]
+                self._history = [
+                    str(item)
+                    for item in data
+                    if str(item).strip() and not is_sensitive_command(str(item))
+                ][-self.max_entries :]
         except Exception:
             self._history = []
 
@@ -95,11 +114,25 @@ class CommandHistory:
         """Save history to persistence file."""
         if not self.persistence_file:
             return
+        temp_path: Path | None = None
         try:
             self.persistence_file.parent.mkdir(parents=True, exist_ok=True)
-            self.persistence_file.write_text(
-                json.dumps(self._history, indent=2),
+            # Atomic write: temp file in the same directory, then replace.
+            with tempfile.NamedTemporaryFile(
+                mode="w",
                 encoding="utf-8",
-            )
-        except Exception:
-            pass
+                dir=str(self.persistence_file.parent),
+                delete=False,
+                suffix=".tmp",
+            ) as f:
+                temp_path = Path(f.name)
+                f.write(json.dumps(self._history, indent=2, ensure_ascii=False))
+                f.flush()
+                os.fsync(f.fileno())
+            temp_path.replace(self.persistence_file)
+        except OSError:
+            if temp_path is not None:
+                try:
+                    temp_path.unlink(missing_ok=True)
+                except OSError:
+                    pass

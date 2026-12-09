@@ -1,9 +1,6 @@
 """Devices tab displaying connected devices and managing USB, TCP/IP, and pairing connections."""
 
-import threading
-
-from PySide6.QtCore import QLocale, QObject, Signal
-from PySide6.QtGui import QAccessible, QAccessibleEvent
+from PySide6.QtCore import QLocale, QObject, Qt, Signal
 from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
@@ -19,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from a11yadbui.application.managers.device_manager import DeviceManager
+from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.core.enums.connection_type import ConnectionType
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.events.event import (
@@ -30,8 +28,22 @@ from a11yadbui.core.events.event import (
 )
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
-from a11yadbui.localization import _
-from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.core.operations.operation_result import OperationResult
+from a11yadbui.localization import _, ngettext
+from a11yadbui.presentation.accessibility import (
+    FocusKeeper,
+    announce,
+    apply_accessible_descriptions,
+)
+from a11yadbui.presentation.helpers.background import (
+    OP_DEVICE_REFRESH,
+    OP_WIRELESS_CONNECT,
+    OP_WIRELESS_DISCONNECT,
+    OP_WIRELESS_PAIR,
+    run_in_background,
+)
+from a11yadbui.presentation.helpers.labels import device_state_label
+from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
 
 
@@ -54,10 +66,13 @@ class DevicesTab(QWidget):
         event_bus: EventBus | None = None,
         enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
+        operation_manager: OperationManager | None = None,
     ) -> None:
         super().__init__(parent)
         self.device_manager = device_manager
         self.event_bus = event_bus
+        self._subscriptions = EventSubscriptions(event_bus)
+        self.operation_manager = operation_manager
         self._enable_detailed_descriptions = (
             enable_detailed_descriptions if enable_detailed_descriptions is not None else True
         )
@@ -100,6 +115,7 @@ class DevicesTab(QWidget):
         # Header controls
         header_layout = QHBoxLayout()
         self.status_label = QLabel(_("No devices detected."), self.devices_group)
+        self.status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.status_label.setAccessibleName(_("Device status summary"))
         header_layout.addWidget(self.status_label)
 
@@ -150,7 +166,7 @@ class DevicesTab(QWidget):
 
         # IP and Port inputs
         wireless_inputs_layout = QHBoxLayout()
-        self.wireless_ip_label = QLabel(_("&Device IP / Host:"), self.wireless_group)
+        self.wireless_ip_label = QLabel(_("Device IP / &Host:"), self.wireless_group)
         self.wireless_ip_edit = QLineEdit(self.wireless_group)
         self.wireless_ip_edit.setPlaceholderText(_("e.g. 192.168.1.100"))
         self.wireless_ip_edit.setAccessibleName(_("Device IP Address or Hostname"))
@@ -172,11 +188,11 @@ class DevicesTab(QWidget):
 
         # Action buttons
         wireless_btn_layout = QHBoxLayout()
-        self.connect_btn = QPushButton(_("&Connect Wirelessly"), self.wireless_group)
+        self.connect_btn = QPushButton(_("Connect &Wirelessly"), self.wireless_group)
         self.connect_btn.setAccessibleName(_("Connect Wirelessly"))
         self.connect_btn.clicked.connect(self._on_connect_clicked)
 
-        self.disconnect_btn = QPushButton(_("&Disconnect Wireless"), self.wireless_group)
+        self.disconnect_btn = QPushButton(_("Disco&nnect Wireless"), self.wireless_group)
         self.disconnect_btn.setAccessibleName(_("Disconnect Wireless"))
         self.disconnect_btn.clicked.connect(self._on_disconnect_clicked)
 
@@ -187,9 +203,11 @@ class DevicesTab(QWidget):
 
         # Wireless status label
         self.wireless_status_label = QLabel("", self.wireless_group)
+        self.wireless_status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.wireless_status_label.setWordWrap(True)
         self.wireless_status_label.setAccessibleName(_("Wireless connection status"))
         wireless_layout.addWidget(self.wireless_status_label)
+        self._wireless_focus = FocusKeeper(self.wireless_status_label)
 
         layout.addWidget(self.wireless_group)
 
@@ -218,7 +236,7 @@ class DevicesTab(QWidget):
         self.pair_ip_edit.setAccessibleName(_("Pairing IP Address or Hostname"))
         self.pair_ip_label.setBuddy(self.pair_ip_edit)
 
-        self.pair_port_label = QLabel(_("Pairing P&ort:"), self.pair_group)
+        self.pair_port_label = QLabel(_("Pairing Por&t:"), self.pair_group)
         self.pair_port_spin = QSpinBox(self.pair_group)
         self.pair_port_spin.setLocale(QLocale.c())
         self.pair_port_spin.setRange(1, 65535)
@@ -226,7 +244,7 @@ class DevicesTab(QWidget):
         self.pair_port_spin.setAccessibleName(_("Pairing Port"))
         self.pair_port_label.setBuddy(self.pair_port_spin)
 
-        self.pair_code_label = QLabel(_("6-Digit &Pairing Code:"), self.pair_group)
+        self.pair_code_label = QLabel(_("6-Digit Pairin&g Code:"), self.pair_group)
         self.pair_code_edit = QLineEdit(self.pair_group)
         self.pair_code_edit.setMaxLength(6)
         self.pair_code_edit.setPlaceholderText(_("6 digits"))
@@ -253,9 +271,11 @@ class DevicesTab(QWidget):
 
         # Pairing status label
         self.pair_status_label = QLabel("", self.pair_group)
+        self.pair_status_label.setTextFormat(Qt.TextFormat.PlainText)
         self.pair_status_label.setWordWrap(True)
         self.pair_status_label.setAccessibleName(_("Wireless pairing status"))
         pair_layout.addWidget(self.pair_status_label)
+        self._pair_focus = FocusKeeper(self.pair_status_label)
 
         layout.addWidget(self.pair_group)
 
@@ -265,6 +285,10 @@ class DevicesTab(QWidget):
         main_layout.addWidget(scroll)
 
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
+
+    def dispose(self) -> None:
+        """Unsubscribe every EventBus handler registered by this view."""
+        self._subscriptions.unsubscribe_all()
 
     def apply_detailed_descriptions(self, enabled: bool) -> None:
         """Apply or clear detailed accessible descriptions for DevicesTab controls."""
@@ -340,19 +364,35 @@ class DevicesTab(QWidget):
             if self.device_manager is not None:
                 self._signal_bridge.devices_updated.emit(self.device_manager.get_devices())
 
-        self.event_bus.subscribe(DeviceListChangedEvent, handle_device_list)
-        self.event_bus.subscribe(CurrentDeviceChangedEvent, handle_current_device)
-        self.event_bus.subscribe(DeviceConnectedEvent, handle_device_connected)
-        self.event_bus.subscribe(DeviceDisconnectedEvent, handle_device_disconnected)
-        self.event_bus.subscribe(DeviceStateChangedEvent, handle_device_state)
+        self._subscriptions.subscribe(DeviceListChangedEvent, handle_device_list)
+        self._subscriptions.subscribe(CurrentDeviceChangedEvent, handle_current_device)
+        self._subscriptions.subscribe(DeviceConnectedEvent, handle_device_connected)
+        self._subscriptions.subscribe(DeviceDisconnectedEvent, handle_device_disconnected)
+        self._subscriptions.subscribe(DeviceStateChangedEvent, handle_device_state)
 
     def on_refresh_clicked(self) -> None:
-        """Trigger device discovery via DeviceManager."""
+        """Trigger device discovery via DeviceManager without blocking the UI thread."""
         if self.device_manager is None:
             return
-        devices = self.device_manager.refresh_devices()
-        self._update_table(devices)
-        self._update_status(self.device_manager.get_current_device())
+        device_manager = self.device_manager
+
+        def _task() -> list[Device]:
+            devices = device_manager.refresh_devices()
+            self._signal_bridge.devices_updated.emit(devices)
+            return devices
+
+        run_in_background(
+            self.operation_manager,
+            op_type=OP_DEVICE_REFRESH,
+            message=_("Refreshing devices..."),
+            task=_task,
+        )
+
+    @staticmethod
+    def _result_message(res: OperationResult) -> str:
+        if res.success:
+            return res.data if isinstance(res.data, str) else ""
+        return res.error.message if res.error else ""
 
     def _on_selection_changed(self) -> None:
         selected_rows = self.table.selectionModel().selectedRows()
@@ -360,8 +400,8 @@ class DevicesTab(QWidget):
             return
         row = selected_rows[0].row()
         serial_item = self.table.item(row, 0)
-        if serial_item:
-            serial = serial_item.text().split()[0].strip()
+        serial = serial_item.data(Qt.ItemDataRole.UserRole) if serial_item else None
+        if isinstance(serial, str) and serial:
             self.device_manager.select_device(serial)
             # If a classic wireless TCP/IP device is selected, populate wireless IP/port fields
             device = self.device_manager.get_current_device()
@@ -406,6 +446,8 @@ class DevicesTab(QWidget):
             conn_text = self._format_connection_type(dev.connection_type)
 
             item_serial = QTableWidgetItem(serial_text)
+            # The display text is localized; keep the raw serial as language-independent data.
+            item_serial.setData(Qt.ItemDataRole.UserRole, dev.serial)
             item_state = QTableWidgetItem(state_text)
             item_model = QTableWidgetItem(model_text)
             item_conn = QTableWidgetItem(conn_text)
@@ -442,26 +484,24 @@ class DevicesTab(QWidget):
         elif current_device is not None:
             state_desc = self._format_state(current_device.state)
             self.status_label.setText(
-                _("{count} device(s) detected. Active: {serial} ({state})").format(
-                    count=count, serial=current_device.serial, state=state_desc
-                )
+                ngettext(
+                    "{count} device detected. Active: {serial} ({state})",
+                    "{count} devices detected. Active: {serial} ({state})",
+                    count,
+                ).format(count=count, serial=current_device.serial, state=state_desc)
             )
         else:
             self.status_label.setText(
-                _("{count} device(s) detected. No active device selected.").format(count=count)
+                ngettext(
+                    "{count} device detected. No active device selected.",
+                    "{count} devices detected. No active device selected.",
+                    count,
+                ).format(count=count)
             )
 
     @staticmethod
     def _format_state(state: DeviceState) -> str:
-        mapping = {
-            DeviceState.CONNECTED: _("Connected / Authorized"),
-            DeviceState.UNAUTHORIZED: _("Unauthorized (Accept prompt on device)"),
-            DeviceState.OFFLINE: _("Device Offline"),
-            DeviceState.CONNECTING: _("Connecting..."),
-            DeviceState.DISCONNECTED: _("Disconnected"),
-            DeviceState.UNKNOWN: _("Unknown State"),
-        }
-        return mapping.get(state, _("Unknown"))
+        return device_state_label(state)
 
     @staticmethod
     def _format_connection_type(conn_type: ConnectionType | str | None) -> str:
@@ -482,7 +522,7 @@ class DevicesTab(QWidget):
             return _("Wireless (Pairing)")
         elif val == ConnectionType.EMULATOR.value:
             return _("Emulator")
-        return val.capitalize()
+        return _("Other ({connection_type})").format(connection_type=val)
 
     # --- Wireless TCP/IP Handlers ---
 
@@ -506,24 +546,37 @@ class DevicesTab(QWidget):
             return
 
         target = f"{host}:{port}"
+        self._wireless_focus.park([self.connect_btn, self.disconnect_btn])
         self.connect_btn.setEnabled(False)
         self.disconnect_btn.setEnabled(False)
         self._show_wireless_status(
             _("Connecting to {target}...").format(target=target), is_error=False
         )
 
-        def _worker() -> None:
-            assert self.device_manager is not None
-            res = self.device_manager.connect_wireless(host, port)
-            msg = res.data if res.success else (res.error.message if res.error else "")
-            self._signal_bridge.connect_completed.emit(res.success, msg)
+        device_manager = self.device_manager
 
-        threading.Thread(target=_worker, daemon=True).start()
+        def _task() -> OperationResult:
+            try:
+                res = device_manager.connect_wireless(host, port)
+            except Exception as e:
+                self._signal_bridge.connect_completed.emit(False, str(e))
+                raise
+            self._signal_bridge.connect_completed.emit(res.success, self._result_message(res))
+            return res
+
+        if not run_in_background(
+            self.operation_manager,
+            op_type=OP_WIRELESS_CONNECT,
+            message=_("Connecting to {target}...").format(target=target),
+            task=_task,
+        ):
+            self._on_connect_completed(False, _("A wireless operation is already running."))
 
     def _on_connect_completed(self, success: bool, message: str) -> None:
         """Handle wireless connection completion on UI thread."""
         self.connect_btn.setEnabled(True)
         self.disconnect_btn.setEnabled(True)
+        self._wireless_focus.restore()
         self._show_wireless_status(message, is_error=not success)
         if success and self.device_manager is not None:
             self._update_table(self.device_manager.get_devices())
@@ -550,22 +603,35 @@ class DevicesTab(QWidget):
             else:
                 target = None
 
+        self._wireless_focus.park([self.connect_btn, self.disconnect_btn])
         self.connect_btn.setEnabled(False)
         self.disconnect_btn.setEnabled(False)
         self._show_wireless_status(_("Disconnecting wireless device..."), is_error=False)
 
-        def _worker() -> None:
-            assert self.device_manager is not None
-            res = self.device_manager.disconnect_wireless(target)
-            msg = res.data if res.success else (res.error.message if res.error else "")
-            self._signal_bridge.disconnect_completed.emit(res.success, msg)
+        device_manager = self.device_manager
 
-        threading.Thread(target=_worker, daemon=True).start()
+        def _task() -> OperationResult:
+            try:
+                res = device_manager.disconnect_wireless(target)
+            except Exception as e:
+                self._signal_bridge.disconnect_completed.emit(False, str(e))
+                raise
+            self._signal_bridge.disconnect_completed.emit(res.success, self._result_message(res))
+            return res
+
+        if not run_in_background(
+            self.operation_manager,
+            op_type=OP_WIRELESS_DISCONNECT,
+            message=_("Disconnecting wireless device..."),
+            task=_task,
+        ):
+            self._on_disconnect_completed(False, _("A wireless operation is already running."))
 
     def _on_disconnect_completed(self, success: bool, message: str) -> None:
         """Handle wireless disconnection completion on UI thread."""
         self.connect_btn.setEnabled(True)
         self.disconnect_btn.setEnabled(True)
+        self._wireless_focus.restore()
         self._show_wireless_status(message, is_error=not success)
         if success and self.device_manager is not None:
             self._update_table(self.device_manager.get_devices())
@@ -573,11 +639,7 @@ class DevicesTab(QWidget):
 
     def _show_wireless_status(self, message: str, is_error: bool = False) -> None:
         text = _("Error: {message}").format(message=message) if is_error else message
-        self.wireless_status_label.setText(text)
-        self.wireless_status_label.setAccessibleName(text)
-        if QAccessible.isActive():
-            event = QAccessibleEvent(self.wireless_status_label, QAccessible.Event.Alert)
-            QAccessible.updateAccessibility(event)
+        announce(self.wireless_status_label, text)
 
     # --- Secure Wireless Pairing Handlers ---
 
@@ -606,20 +668,33 @@ class DevicesTab(QWidget):
             return
 
         target = f"{host}:{port}"
+        self._pair_focus.park([self.pair_btn])
         self.pair_btn.setEnabled(False)
         self._show_pair_status(_("Pairing with {target}...").format(target=target), is_error=False)
 
-        def _worker() -> None:
-            assert self.device_manager is not None
-            res = self.device_manager.pair_wireless(host, port, code)
-            msg = res.data if res.success else (res.error.message if res.error else "")
-            self._signal_bridge.pair_completed.emit(res.success, msg)
+        device_manager = self.device_manager
 
-        threading.Thread(target=_worker, daemon=True).start()
+        def _task() -> OperationResult:
+            try:
+                res = device_manager.pair_wireless(host, port, code)
+            except Exception as e:
+                self._signal_bridge.pair_completed.emit(False, str(e))
+                raise
+            self._signal_bridge.pair_completed.emit(res.success, self._result_message(res))
+            return res
+
+        if not run_in_background(
+            self.operation_manager,
+            op_type=OP_WIRELESS_PAIR,
+            message=_("Pairing with {target}...").format(target=target),
+            task=_task,
+        ):
+            self._on_pair_completed(False, _("Pairing is already in progress."))
 
     def _on_pair_completed(self, success: bool, message: str) -> None:
         """Handle wireless pairing completion on UI thread."""
         self.pair_btn.setEnabled(True)
+        self._pair_focus.restore()
         if success:
             self.pair_code_edit.clear()
             self._show_pair_status(
@@ -634,8 +709,4 @@ class DevicesTab(QWidget):
 
     def _show_pair_status(self, message: str, is_error: bool = False) -> None:
         text = _("Error: {message}").format(message=message) if is_error else message
-        self.pair_status_label.setText(text)
-        self.pair_status_label.setAccessibleName(text)
-        if QAccessible.isActive():
-            event = QAccessibleEvent(self.pair_status_label, QAccessible.Event.Alert)
-            QAccessible.updateAccessibility(event)
+        announce(self.pair_status_label, text)

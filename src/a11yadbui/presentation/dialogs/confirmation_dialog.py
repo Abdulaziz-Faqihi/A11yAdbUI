@@ -22,7 +22,6 @@ class ConfirmationDialog(QDialog):
         title: str,
         message: str,
         confirm_button_text: str | None = None,
-        is_destructive: bool = True,
         parent: QWidget | None = None,
         *,
         enable_detailed_descriptions: bool | None = None,
@@ -46,6 +45,7 @@ class ConfirmationDialog(QDialog):
 
         # Message label
         self.message_label = QLabel(message, self)
+        self.message_label.setTextFormat(Qt.TextFormat.PlainText)
         self.message_label.setWordWrap(True)
         self.message_label.setAccessibleName(_("Confirmation description"))
         layout.addWidget(self.message_label)
@@ -108,7 +108,6 @@ class ConfirmationDialog(QDialog):
             title=title,
             message=message,
             confirm_button_text=confirm_text,
-            is_destructive=True,
             parent=parent,
             enable_detailed_descriptions=effective_descriptions,
         )

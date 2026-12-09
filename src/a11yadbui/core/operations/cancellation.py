@@ -52,3 +52,11 @@ class CancellationToken:
                 callback()
             except Exception:
                 pass
+
+    def remove_callback(self, callback: Callable[[], None]) -> None:
+        """Unregister a handler that is no longer needed (e.g. its process finished)."""
+        with self._lock:
+            try:
+                self._callbacks.remove(callback)
+            except ValueError:
+                pass

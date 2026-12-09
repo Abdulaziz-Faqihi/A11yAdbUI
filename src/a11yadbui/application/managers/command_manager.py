@@ -270,7 +270,11 @@ class CommandManager:
                     target_device=target_serial,
                     execution_time_seconds=time.time() - start_time,
                 )
-            args = tokens
+            # `adb shell` joins its arguments with spaces and hands the result to the
+            # device's /system/bin/sh, which would re-split and expand them. Quote
+            # every token so the device receives exactly the arguments the user typed
+            # (spaces preserved, no globbing or other shell interpretation).
+            args = [shlex.quote(token) for token in tokens]
         else:
             # In Advanced Mode, pass raw command string as single argument to
             # Android's sh interpreter
