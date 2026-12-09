@@ -1,9 +1,11 @@
 import logging
+import os
 import subprocess
 import sys
 import threading
 import time
-from collections.abc import Iterator
+from collections import deque
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +14,15 @@ from a11yadbui.core.operations.cancellation import CancellationToken
 from a11yadbui.infrastructure.logging.logger_config import sanitize_adb_args, truncate_for_log
 
 logger = logging.getLogger(__name__)
+
+# Number of trailing stderr lines kept from streaming processes for diagnostics.
+_STREAM_STDERR_TAIL_LINES = 20
+
+
+def _taskkill_path() -> str:
+    """Return the absolute path of taskkill.exe so it cannot be hijacked via CWD/PATH."""
+    system_root = os.environ.get("SystemRoot") or os.environ.get("WINDIR") or r"C:\Windows"
+    return os.path.join(system_root, "System32", "taskkill.exe")
 
 
 class SubprocessProcessRunner(ProcessRunner):
@@ -56,7 +67,7 @@ class SubprocessProcessRunner(ProcessRunner):
                     # child processes are not orphaned.
                     try:
                         subprocess.run(
-                            ["taskkill", "/F", "/T", "/PID", str(process.pid)],
+                            [_taskkill_path(), "/F", "/T", "/PID", str(process.pid)],
                             capture_output=True,
                             creationflags=subprocess.CREATE_NO_WINDOW,
                             timeout=timeout,
@@ -200,13 +211,15 @@ class SubprocessProcessRunner(ProcessRunner):
         with self._lock:
             self._active_processes.add(process)
 
+        kill_callback: Callable[[], None] | None = None
         if cancellation_token:
 
             def _kill_on_cancel() -> None:
                 logger.info("Cancellation requested for process [PID %s]", pid)
                 self._terminate_process(process)
 
-            cancellation_token.add_callback(_kill_on_cancel)
+            kill_callback = _kill_on_cancel
+            cancellation_token.add_callback(kill_callback)
 
         try:
             raw_stdout, raw_stderr = process.communicate(timeout=timeout)
@@ -310,6 +323,8 @@ class SubprocessProcessRunner(ProcessRunner):
                         pass
             with self._lock:
                 self._active_processes.discard(process)
+            if cancellation_token and kill_callback is not None:
+                cancellation_token.remove_callback(kill_callback)
 
     def stream(
         self,
@@ -361,13 +376,34 @@ class SubprocessProcessRunner(ProcessRunner):
         with self._lock:
             self._active_processes.add(process)
 
+        stream_kill_callback: Callable[[], None] | None = None
         if cancellation_token:
 
             def _kill_on_cancel() -> None:
                 logger.info("Cancellation requested for streaming process [PID %s]", pid)
                 self._terminate_process(process)
 
-            cancellation_token.add_callback(_kill_on_cancel)
+            stream_kill_callback = _kill_on_cancel
+            cancellation_token.add_callback(stream_kill_callback)
+
+        # stderr must be drained concurrently: if its pipe buffer filled up while we
+        # only read stdout, the child would block and the stream would stall.
+        stderr_tail: deque[str] = deque(maxlen=_STREAM_STDERR_TAIL_LINES)
+
+        def _drain_stderr() -> None:
+            stderr_pipe = process.stderr
+            if stderr_pipe is None:
+                return
+            try:
+                for err_line in iter(stderr_pipe.readline, ""):
+                    stderr_tail.append(err_line.rstrip())
+            except (OSError, ValueError):
+                pass
+
+        stderr_thread = threading.Thread(
+            target=_drain_stderr, daemon=True, name=f"StreamStderr-{pid}"
+        )
+        stderr_thread.start()
 
         try:
             if process.stdout:
@@ -381,3 +417,12 @@ class SubprocessProcessRunner(ProcessRunner):
             finally:
                 with self._lock:
                     self._active_processes.discard(process)
+                if cancellation_token and stream_kill_callback is not None:
+                    cancellation_token.remove_callback(stream_kill_callback)
+                stderr_thread.join(timeout=1.0)
+                if stderr_tail:
+                    logger.debug(
+                        "Streaming process [PID %s] stderr (last lines): %s",
+                        pid,
+                        truncate_for_log(" | ".join(stderr_tail), 500),
+                    )
