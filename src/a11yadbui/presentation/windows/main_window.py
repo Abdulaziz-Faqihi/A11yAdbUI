@@ -13,6 +13,7 @@ from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.package_manager import PackageManager
 from a11yadbui.application.managers.screen_manager import ScreenManager
 from a11yadbui.application.managers.settings_manager import SettingsManager
+from a11yadbui.application.services.command_history import CommandHistory
 from a11yadbui.application.services.language_service import LanguageService
 from a11yadbui.core.events.event import (
     CurrentDeviceChangedEvent,
@@ -82,6 +83,7 @@ class MainWindow(QMainWindow):
         shutdown_callback: Callable[[], None] | None = None,
         enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
+        command_history: CommandHistory | None = None,
     ) -> None:
         super().__init__(parent)
         self.device_manager = device_manager
@@ -150,6 +152,7 @@ class MainWindow(QMainWindow):
             parent=self,
         )
         self.shell_tab = ShellTab(
+            command_history=command_history,
             command_manager=self.command_manager,
             device_manager=self.device_manager,
             operation_manager=self.operation_manager,

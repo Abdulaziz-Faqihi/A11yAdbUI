@@ -1,7 +1,6 @@
 """Shell tab providing ADB Command Console and Android Shell interfaces."""
 
 from datetime import datetime
-from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QObject, Qt, Signal
@@ -126,6 +125,7 @@ class ShellTab(QWidget):
         event_bus: EventBus | None = None,
         enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
+        command_history: CommandHistory | None = None,
     ) -> None:
         super().__init__(parent)
         self.command_manager = command_manager
@@ -150,8 +150,13 @@ class ShellTab(QWidget):
         self._current_op_id: str | None = None
         self._mode: CommandMode = CommandMode.ADB_CONSOLE
 
-        history_file = Path.home() / ".a11yadbui" / "command_history.json"
-        self.history = CommandHistory(persistence_file=history_file)
+        # History is injected by the composition root; default to in-memory only so the
+        # tab never writes to the user's home directory implicitly (e.g. in tests).
+        self.history = (
+            command_history
+            if command_history is not None
+            else CommandHistory(persistence_file=None)
+        )
 
         self._bridge = ShellSignalBridge()
         self._bridge.device_changed.connect(self._on_device_changed_slot)
