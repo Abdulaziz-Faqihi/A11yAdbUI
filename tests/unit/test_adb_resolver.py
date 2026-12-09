@@ -48,8 +48,9 @@ def test_resolver_system_path_fallback() -> None:
         assert resolved == Path("C:\\system\\platform-tools\\adb.exe")
 
 
-def test_resolver_not_found() -> None:
+def test_resolver_not_found(monkeypatch: pytest.MonkeyPatch) -> None:
     """Verify returns None when no valid binary can be located."""
+    monkeypatch.setenv("PATH", "")
     resolver = DefaultAdbResolver(
         custom_adb_path=Path("/invalid/custom/path"),
         bundled_search_dirs=[Path("/invalid/bundled")],

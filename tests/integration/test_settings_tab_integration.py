@@ -1,5 +1,6 @@
 """Headless Qt integration tests for SettingsTab and SettingsManager integration."""
 
+import os
 import time
 from pathlib import Path
 from unittest.mock import patch
@@ -18,9 +19,10 @@ from tests.mocks.fake_adb import FakeAdbClient, FakeAdbResolver, FakeProcessRunn
 
 
 def _get_qapp() -> QApplication:
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     app = QApplication.instance()
     if app is None:
-        return QApplication([])
+        return QApplication(["--platform", "offscreen"])
     assert isinstance(app, QApplication)
     return app
 
@@ -274,12 +276,16 @@ def test_bootstrap_composition_root_with_settings(tmp_path: Path) -> None:
     context = create_app(
         adb_client=adb,
         settings_repository=repo,
+        command_history_file=tmp_path / "command_history.json",
     )
-
-    assert context.settings_manager is not None
-    assert context.main_window.settings_tab is not None
-    assert context.main_window.settings_tab.settings_manager is context.settings_manager
-    assert context.state.settings["language"] == "en"
+    try:
+        assert context.settings_manager is not None
+        assert context.main_window.settings_tab is not None
+        assert context.main_window.settings_tab.settings_manager is context.settings_manager
+        assert context.state.settings["language"] == "en"
+    finally:
+        context.main_window.close()
+        context.shutdown()
 
 
 def test_settings_tab_dynamic_languages_populating(tmp_path: Path) -> None:
@@ -338,8 +344,12 @@ def test_bootstrap_reconciles_missing_language(tmp_path: Path) -> None:
     context = create_app(
         adb_client=FakeAdbClient(),
         settings_repository=repo,
+        command_history_file=tmp_path / "command_history.json",
     )
-
-    # Saved language "xyz" was reconciled to installed fallback "en"
-    assert context.settings_manager.get_settings().language == "en"
-    assert context.state.settings["language"] == "en"
+    try:
+        # Saved language "xyz" was reconciled to installed fallback "en"
+        assert context.settings_manager.get_settings().language == "en"
+        assert context.state.settings["language"] == "en"
+    finally:
+        context.main_window.close()
+        context.shutdown()

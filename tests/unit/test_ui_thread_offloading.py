@@ -78,11 +78,12 @@ def test_wireless_connect_is_a_tracked_operation(qapp: QApplication) -> None:
     bus, state, op_mgr = _managers([])
     manager = DeviceManager(adb_client=FakeAdbClient(devices=[]), event_bus=bus, state=state)
     started: list[str] = []
-    op_mgr.start_operation = MagicMock(  # type: ignore[method-assign]
-        side_effect=lambda op: (
-            started.append(op.type) or OperationManager.start_operation(op_mgr, op)
-        )
-    )
+
+    def _spy_start(op: Any) -> None:
+        started.append(op.type)
+        OperationManager.start_operation(op_mgr, op)
+
+    op_mgr.start_operation = MagicMock(side_effect=_spy_start)  # type: ignore[method-assign]
     manager.connect_wireless = MagicMock(  # type: ignore[method-assign]
         return_value=OperationResult(success=True, data="connected to 10.0.0.2:5555")
     )

@@ -165,7 +165,12 @@ def test_all_source_ngettext_calls_present_in_pot_with_plural() -> None:
             if name != "ngettext" or len(node.args) < 2:
                 continue
             singular, plural = node.args[0], node.args[1]
-            if not (isinstance(singular, ast.Constant) and isinstance(plural, ast.Constant)):
+            if not (
+                isinstance(singular, ast.Constant)
+                and isinstance(plural, ast.Constant)
+                and isinstance(singular.value, str)
+                and isinstance(plural.value, str)
+            ):
                 continue
             found += 1
             assert f'msgid "{singular.value}"\nmsgid_plural "{plural.value}"' in pot_content, (

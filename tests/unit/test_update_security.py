@@ -146,7 +146,12 @@ def test_update_dialog_reject_cancels_download(qapp: object) -> None:
     import a11yadbui.presentation.dialogs.update_dialog as module
 
     original = module.launch_update_file
-    module.launch_update_file = lambda path: bool(launched.append(path)) or True  # type: ignore[assignment]
+
+    def _fake_launch(path: object) -> bool:
+        launched.append(str(path))
+        return True
+
+    module.launch_update_file = _fake_launch  # type: ignore[assignment]
     try:
         dialog._on_download_complete("C:/tmp/setup.exe")
     finally:

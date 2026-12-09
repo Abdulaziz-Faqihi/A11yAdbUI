@@ -115,12 +115,20 @@ def test_unix_shell_scripts_prefer_local_venv() -> None:
 def test_bootstrap_default_bundled_search_dirs(tmp_path: Path) -> None:
     """Verify that bootstrap DefaultAdbResolver configures bundled candidate search paths."""
     repo = JsonSettingsRepository(file_path=tmp_path / "settings.json")
-    context = create_app(adb_client=FakeAdbClient(), settings_repository=repo)
-    tab_names = [
-        context.main_window.tabs.tabText(i) for i in range(context.main_window.tabs.count())
-    ]
-    expected_tabs = ["&Devices", "&Apps", "&Shell", "&Logcat", "S&creen", "S&ettings", "A&bout"]
-    assert tab_names == expected_tabs
+    context = create_app(
+        adb_client=FakeAdbClient(),
+        settings_repository=repo,
+        command_history_file=tmp_path / "command_history.json",
+    )
+    try:
+        tab_names = [
+            context.main_window.tabs.tabText(i) for i in range(context.main_window.tabs.count())
+        ]
+        expected_tabs = ["&Devices", "&Apps", "&Shell", "&Logcat", "S&creen", "S&ettings", "A&bout"]
+        assert tab_names == expected_tabs
+    finally:
+        context.main_window.close()
+        context.shutdown()
 
 
 def test_default_settings_path_resolution() -> None:
@@ -186,6 +194,22 @@ def test_run_script_executes_successfully_in_offscreen_mode() -> None:
         _cleanly_terminate(proc)
 
 
+def _find_inno_setup_compiler() -> Path | None:
+    """Locate Inno Setup compiler (ISCC.exe) if installed on Windows."""
+    candidates = [
+        Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"))
+        / "Inno Setup 6"
+        / "ISCC.exe",
+        Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Inno Setup 6" / "ISCC.exe",
+        Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Inno Setup 6" / "ISCC.exe",
+    ]
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    which_iscc = shutil.which("iscc.exe")
+    return Path(which_iscc) if which_iscc else None
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows batch script test")
 @requires_local_venv
 def test_frozen_executable_launch() -> None:
@@ -194,14 +218,33 @@ def test_frozen_executable_launch() -> None:
     exe_path = repo_root / "dist" / "A11yAdbUI" / "A11yAdbUI.exe"
 
     if not exe_path.is_file():
-        # Build executable if not already present
-        build_proc = subprocess.run(
-            ["cmd.exe", "/c", str(repo_root / "scripts" / "build.bat")],
-            cwd=str(repo_root),
-            capture_output=True,
-            text=True,
-        )
-        assert build_proc.returncode == 0, f"build.bat failed: {build_proc.stdout}"
+        if _find_inno_setup_compiler() is not None:
+            build_proc = subprocess.run(
+                ["cmd.exe", "/c", str(repo_root / "scripts" / "build.bat")],
+                cwd=str(repo_root),
+                capture_output=True,
+                text=True,
+            )
+            assert build_proc.returncode == 0, f"build.bat failed: {build_proc.stdout}"
+        else:
+            # Inno Setup is not installed; still verify cx_Freeze standalone build directly.
+            venv_python = repo_root / ".venv" / "Scripts" / "python.exe"
+            docs_proc = subprocess.run(
+                [str(venv_python), str(repo_root / "scripts" / "build_docs.py")],
+                cwd=str(repo_root),
+                capture_output=True,
+                text=True,
+            )
+            assert docs_proc.returncode == 0, f"build_docs.py failed: {docs_proc.stdout}"
+            freeze_proc = subprocess.run(
+                [str(venv_python), "setup.py", "build_exe"],
+                cwd=str(repo_root),
+                capture_output=True,
+                text=True,
+            )
+            assert freeze_proc.returncode == 0, (
+                f"setup.py build_exe failed: {freeze_proc.stdout}\n{freeze_proc.stderr}"
+            )
 
     assert exe_path.is_file(), f"Executable not found at {exe_path}"
 

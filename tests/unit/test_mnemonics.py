@@ -31,19 +31,28 @@ def _page_mnemonics(page: QWidget) -> list[tuple[str, str]]:
 
 def test_tab_bar_mnemonics_are_unique(qapp: QApplication) -> None:
     window = MainWindow()
-    keys = [_mnemonic(window.tabs.tabText(i)) for i in range(window.tabs.count())]
-    assert None not in keys
-    assert len(keys) == len(set(keys)), keys
+    try:
+        keys = [_mnemonic(window.tabs.tabText(i)) for i in range(window.tabs.count())]
+        assert None not in keys
+        assert len(keys) == len(set(keys)), keys
+    finally:
+        window.close()
+        window.dispose()
 
 
 def test_page_mnemonics_unique_and_do_not_clash_with_tabs(qapp: QApplication) -> None:
     window = MainWindow()
-    tab_keys = {_mnemonic(window.tabs.tabText(i)) for i in range(window.tabs.count())}
-    for index in range(window.tabs.count()):
-        page = window.tabs.widget(index)
-        entries = _page_mnemonics(page)
-        keys = [key for key, _text in entries]
-        duplicates = {key for key in keys if keys.count(key) > 1}
-        assert not duplicates, (window.tabs.tabText(index), entries)
-        clashes = [entry for entry in entries if entry[0] in tab_keys]
-        assert not clashes, (window.tabs.tabText(index), clashes)
+    try:
+        tab_keys = {_mnemonic(window.tabs.tabText(i)) for i in range(window.tabs.count())}
+        for index in range(window.tabs.count()):
+            page = window.tabs.widget(index)
+            assert page is not None
+            entries = _page_mnemonics(page)
+            keys = [key for key, _text in entries]
+            duplicates = {key for key in keys if keys.count(key) > 1}
+            assert not duplicates, (window.tabs.tabText(index), entries)
+            clashes = [entry for entry in entries if entry[0] in tab_keys]
+            assert not clashes, (window.tabs.tabText(index), clashes)
+    finally:
+        window.close()
+        window.dispose()
