@@ -26,6 +26,7 @@ from a11yadbui.core.enums.command_mode import CommandMode
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.events.event import (
     CurrentDeviceChangedEvent,
+    OperationCancelledEvent,
     OperationCompletedEvent,
     OperationFailedEvent,
     OperationStartedEvent,
@@ -46,6 +47,7 @@ class ShellSignalBridge(QObject):
     operation_started = Signal(str, str)
     operation_completed = Signal(str, object)
     operation_failed = Signal(str, str)
+    operation_cancelled = Signal(str)
 
 
 class CommandInputEdit(AccessibleTextEdit):
@@ -163,6 +165,7 @@ class ShellTab(QWidget):
         self._bridge.operation_started.connect(self._on_operation_started_slot)
         self._bridge.operation_completed.connect(self._on_operation_completed_slot)
         self._bridge.operation_failed.connect(self._on_operation_failed_slot)
+        self._bridge.operation_cancelled.connect(self._on_operation_cancelled_slot)
 
         self._init_ui()
         self._setup_shortcuts()
@@ -172,6 +175,7 @@ class ShellTab(QWidget):
             self._subscriptions.subscribe(OperationStartedEvent, self._on_op_started_event)
             self._subscriptions.subscribe(OperationCompletedEvent, self._on_op_completed_event)
             self._subscriptions.subscribe(OperationFailedEvent, self._on_op_failed_event)
+            self._subscriptions.subscribe(OperationCancelledEvent, self._on_op_cancelled_event)
 
         if self.device_manager:
             current = self.device_manager.get_current_device()
@@ -384,6 +388,9 @@ class ShellTab(QWidget):
     def _on_op_failed_event(self, event: OperationFailedEvent) -> None:
         self._bridge.operation_failed.emit(event.operation_id, event.error)
 
+    def _on_op_cancelled_event(self, event: OperationCancelledEvent) -> None:
+        self._bridge.operation_cancelled.emit(event.operation_id)
+
     # Qt Slots
     def _on_device_changed_slot(self, device: Any) -> None:
         dev = device if isinstance(device, Device) else None
@@ -416,6 +423,14 @@ class ShellTab(QWidget):
             self._update_ui_state()
             self._append_output(_("[EXECUTION FAILED: {error}]\n").format(error=error))
             self._set_status(_("Command execution failed: {error}").format(error=error))
+
+    def _on_operation_cancelled_slot(self, op_id: str) -> None:
+        # A cancelled worker reports no result, so the tab must leave its busy state here.
+        if op_id == self._current_op_id:
+            self._current_op_id = None
+            self._update_ui_state()
+            self._append_output(_("[Command cancelled.]\n"))
+            self._set_status(_("Command execution was cancelled."))
 
     def _append_output(self, text: str) -> None:
         """Append text to output console and move cursor to end."""

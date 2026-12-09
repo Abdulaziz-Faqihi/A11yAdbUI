@@ -549,3 +549,33 @@ def test_shell_tab_startup_from_settings_manager(tmp_path: Path) -> None:
     assert tab.accessibleDescription() == ""
     assert tab.btn_execute.accessibleDescription() == ""
     tab.close()
+
+
+def test_shell_tab_leaves_busy_state_when_command_is_cancelled() -> None:
+    """A cancelled command reports no result; the tab must still become idle."""
+    _get_qapp()
+    state = ApplicationState()
+    event_bus = EventBus()
+    op_manager = OperationManager(event_bus=event_bus, state=state)
+    cmd_manager = CommandManager(
+        adb_client=FakeAdbClient(devices=[]),
+        operation_manager=op_manager,
+        event_bus=event_bus,
+        state=state,
+    )
+    tab = ShellTab(
+        command_manager=cmd_manager,
+        device_manager=None,
+        operation_manager=op_manager,
+        event_bus=event_bus,
+    )
+    op = op_manager.create_operation(type="adb_command", cancellable=True)
+    tab._current_op_id = op.id
+    op_manager.start_operation(op)
+    op_manager.request_cancellation(op.id)
+    op_manager.cancel_operation(op.id)
+    _get_qapp().processEvents()
+
+    assert tab._current_op_id is None
+    assert not tab.btn_cancel.isEnabled()
+    assert "cancelled" in tab.output_edit.toPlainText().lower()
