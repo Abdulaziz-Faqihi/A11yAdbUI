@@ -2,7 +2,11 @@
 ; Accessible Graphical User Interface for Android Debug Bridge (ADB)
 
 #define MyAppName "A11yAdbUI"
-#define MyAppVersion "1.0.0"
+; The release pipeline passes the real version with /DMyAppVersion=<version>
+; (taken from a11yadbui.__version__). The value below is only a local fallback.
+#ifndef MyAppVersion
+  #define MyAppVersion "1.0.0"
+#endif
 #define MyAppPublisher "tecwindow"
 #define MyAppCopyright "Copyright (C) 2026 tecwindow & A11yAdbUI Contributors"
 #define MyAppDescription "Accessible Graphical User Interface for Android Debug Bridge (ADB)"
@@ -83,39 +87,20 @@ var
 
 procedure PersistSelectedLanguage(LangCode: String);
 var
-  ConfigDir, ConfigFile: String;
-  Lines: TArrayOfString;
-  I: Integer;
-  Found: Boolean;
-  Content: String;
+  ConfigDir, ConfigFile, Content: String;
 begin
+  { Seed the UI language only on a first installation. Updates (including the
+    unattended ones started from inside the application) must never overwrite
+    the language the user chose in the application settings, and the settings
+    file is never rewritten with text manipulation that could corrupt it. }
   ConfigDir := ExpandConstant('{userappdata}\tecwindow\a11yAdbUI\config');
   ConfigFile := ConfigDir + '\settings.json';
 
-  if not ForceDirectories(ConfigDir) then
+  if FileExists(ConfigFile) then
     Exit;
 
-  if FileExists(ConfigFile) then
-  begin
-    if LoadStringsFromFile(ConfigFile, Lines) then
-    begin
-      Found := False;
-      for I := 0 to GetArrayLength(Lines) - 1 do
-      begin
-        if Pos('"language"', Lines[I]) > 0 then
-        begin
-          Lines[I] := '  "language": "' + LangCode + '",';
-          Found := True;
-          Break;
-        end;
-      end;
-      if Found then
-      begin
-        SaveStringsToFile(ConfigFile, Lines, False);
-        Exit;
-      end;
-    end;
-  end;
+  if not ForceDirectories(ConfigDir) then
+    Exit;
 
   Content := '{' + #13#10 +
              '  "language": "' + LangCode + '"' + #13#10 +

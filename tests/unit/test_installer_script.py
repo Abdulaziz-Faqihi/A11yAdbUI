@@ -105,3 +105,33 @@ def test_compiled_installer_produced() -> None:
     installer_exe = repo_root / "dist" / "installer" / "A11yAdbUI_Setup.exe"
     if installer_exe.is_file():
         assert installer_exe.stat().st_size > 1_000_000
+
+
+def test_version_has_single_source_of_truth() -> None:
+    """Installer, setup.py and pyproject must derive the version from __version__."""
+    import re
+
+    from a11yadbui import __version__
+
+    repo_root = Path(__file__).resolve().parents[2]
+    iss = (repo_root / "installer" / "A11yAdbUI.iss").read_text(encoding="utf-8")
+    # The installer default must match, and CI must be able to override it.
+    assert "#ifndef MyAppVersion" in iss
+    assert f'#define MyAppVersion "{__version__}"' in iss
+
+    pyproject = (repo_root / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'dynamic = ["version"]' in pyproject
+    assert not re.search(r'^version\s*=\s*"', pyproject, re.M)
+
+    setup_py = (repo_root / "setup.py").read_text(encoding="utf-8")
+    assert "version=_read_version()" in setup_py
+
+
+def test_installer_never_overwrites_existing_language_setting() -> None:
+    """Updates must not replace the language the user chose in the application."""
+    repo_root = Path(__file__).resolve().parents[2]
+    iss = (repo_root / "installer" / "A11yAdbUI.iss").read_text(encoding="utf-8")
+    body = iss[iss.index("procedure PersistSelectedLanguage") :]
+    body = body[: body.index("end;\n\nprocedure") if "end;\n\nprocedure" in body else len(body)]
+    assert "if FileExists(ConfigFile) then\n    Exit;" in body
+    assert "SaveStringsToFile" not in body
