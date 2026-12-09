@@ -34,6 +34,7 @@ from a11yadbui.infrastructure.updates.update_checker import UpdateChecker
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.dialogs.update_dialog import UpdateDialog
+from a11yadbui.presentation.helpers.background import QUIET_OPERATION_TYPES
 from a11yadbui.presentation.helpers.doc_viewer import open_documentation
 from a11yadbui.presentation.tabs.about_tab import AboutTab
 from a11yadbui.presentation.tabs.apps_tab import AppsTab
@@ -126,6 +127,7 @@ class MainWindow(QMainWindow):
         # Initialize tabs
         self.devices_tab = DevicesTab(
             device_manager=self.device_manager,
+            operation_manager=self.operation_manager,
             event_bus=self.event_bus,
             enable_detailed_descriptions=self._enable_detailed_descriptions,
             parent=self,
@@ -165,12 +167,14 @@ class MainWindow(QMainWindow):
         )
         self.settings_tab = SettingsTab(
             settings_manager=self.settings_manager,
+            operation_manager=self.operation_manager,
             language_service=self.language_service,
             event_bus=self.event_bus,
             enable_detailed_descriptions=self._enable_detailed_descriptions,
             parent=self,
         )
         self.about_tab = AboutTab(
+            operation_manager=self.operation_manager,
             adb_client=self.adb_client,
             adb_resolver=self.adb_resolver,
             settings_manager=self.settings_manager,
@@ -287,7 +291,15 @@ class MainWindow(QMainWindow):
                 )
             )
 
+    def _is_quiet_operation(self, op_id: str) -> bool:
+        if self.operation_manager is None:
+            return False
+        operation = self.operation_manager.get_operation(op_id)
+        return operation is not None and operation.type in QUIET_OPERATION_TYPES
+
     def _on_operation_started(self, op_type: str, message: str) -> None:
+        if op_type in QUIET_OPERATION_TYPES:
+            return
         self.status_bar.showMessage(
             message or _("Operation in progress: {op_type}...").format(op_type=op_type)
         )
@@ -298,6 +310,8 @@ class MainWindow(QMainWindow):
         progress: int | None,
         message: str,
     ) -> None:
+        if self._is_quiet_operation(op_id):
+            return
         if progress is not None:
             msg = (
                 _("{message} {progress}%").format(message=message, progress=progress)
@@ -309,6 +323,8 @@ class MainWindow(QMainWindow):
             self.status_bar.showMessage(message)
 
     def _on_operation_completed(self, op_id: str, result: object = None) -> None:
+        if self._is_quiet_operation(op_id):
+            return
         if isinstance(result, OperationResult):
             if not result.success:
                 err = result.error_message or _("Unknown error")

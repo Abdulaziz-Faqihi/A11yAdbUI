@@ -34,6 +34,7 @@ from a11yadbui.core.models.screen_models import ScreenshotResult
 from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.helpers.background import OP_STOP_SCREEN_RECORDING, run_in_background
 
 
 class ScreenSignalBridge(QObject):
@@ -494,13 +495,15 @@ class ScreenTab(QWidget):
         self.status_label.setText(_("Stopping screen recording on device..."))
 
         serial = self._current_device.serial
+        screen_manager = self.screen_manager
 
-        # Run stop command asynchronously so UI does not block
-        def _stop_worker() -> None:
-            assert self.screen_manager is not None
-            self.screen_manager.stop_screen_recording(serial)
+        # Run stop command as a background operation so the UI does not block
+        def _stop_task() -> None:
+            screen_manager.stop_screen_recording(serial)
 
-        import threading
-
-        t = threading.Thread(target=_stop_worker, daemon=True)
-        t.start()
+        run_in_background(
+            self.operation_manager,
+            op_type=OP_STOP_SCREEN_RECORDING,
+            message=_("Stopping screen recording on device..."),
+            task=_stop_task,
+        )

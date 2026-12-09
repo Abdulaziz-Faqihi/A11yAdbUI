@@ -39,6 +39,7 @@ from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.dialogs.app_details_dialog import AppDetailsDialog
 from a11yadbui.presentation.dialogs.confirmation_dialog import ConfirmationDialog
+from a11yadbui.presentation.helpers.background import OP_PACKAGE_DETAILS, run_in_background
 from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
 
 
@@ -50,6 +51,8 @@ class AppsSignalBridge(QObject):
     operation_completed = Signal(str, object)
     operation_failed = Signal(str, str)
     operation_cancelled = Signal(str)
+    details_ready = Signal(object)
+    details_failed = Signal(str)
     error_occurred = Signal(str, str)
 
 
@@ -95,6 +98,8 @@ class AppsTab(QWidget):
         self._signal_bridge.operation_completed.connect(self._on_operation_completed_ui)
         self._signal_bridge.operation_failed.connect(self._on_operation_failed_ui)
         self._signal_bridge.operation_cancelled.connect(self._on_operation_cancelled_ui)
+        self._signal_bridge.details_ready.connect(self._show_details_dialog)
+        self._signal_bridge.details_failed.connect(self._on_details_failed)
         self._signal_bridge.error_occurred.connect(self._show_error_dialog)
 
         self._init_ui()
@@ -677,15 +682,42 @@ class AppsTab(QWidget):
         if not pkg or not serial or not self.package_manager:
             return
 
-        details = self.package_manager.get_package_details(
-            serial=serial, package_name=pkg.package_name
-        )
+        package_manager = self.package_manager
+        package_name = pkg.package_name
+
+        def _task() -> PackageInfo:
+            try:
+                details = package_manager.get_package_details(
+                    serial=serial, package_name=package_name
+                )
+            except Exception as e:
+                self._signal_bridge.details_failed.emit(str(e))
+                raise
+            self._signal_bridge.details_ready.emit(details)
+            return details
+
+        self._set_status_message(_("Loading details for {name}...").format(name=pkg.display_name))
+        if not run_in_background(
+            self.operation_manager,
+            op_type=OP_PACKAGE_DETAILS,
+            message=_("Loading details for {name}...").format(name=pkg.display_name),
+            task=_task,
+        ):
+            self._set_status_message(_("Application details are already loading."))
+
+    def _show_details_dialog(self, details: PackageInfo) -> None:
+        self._set_status_message(_("Details loaded for {name}.").format(name=details.display_name))
         dialog = AppDetailsDialog(
             package_info=details,
             parent=self,
             enable_detailed_descriptions=self._enable_detailed_descriptions,
         )
         dialog.exec()
+
+    def _on_details_failed(self, error: str) -> None:
+        self._set_status_message(
+            _("Could not load application details: {error}").format(error=error), is_alert=True
+        )
 
     def on_clear_data_clicked(self) -> None:
         """Confirm and clear application data."""

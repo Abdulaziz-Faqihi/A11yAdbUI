@@ -5,7 +5,7 @@ from __future__ import annotations
 import platform
 import sys
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtWidgets import (
     QApplication,
     QGroupBox,
@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from a11yadbui import __version__
+from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.settings_manager import SettingsManager
 from a11yadbui.core.events.event import SettingsChangedEvent
 from a11yadbui.core.events.event_bus import EventBus
@@ -25,6 +26,7 @@ from a11yadbui.core.interfaces.adb import AdbClient
 from a11yadbui.core.interfaces.adb_resolver import AdbResolver
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.helpers.background import OP_ADB_VERSION_QUERY, run_in_background
 from a11yadbui.presentation.helpers.doc_viewer import open_documentation
 from a11yadbui.presentation.widgets.accessible_text_edit import AccessibleTextEditReadOnly
 
@@ -33,6 +35,7 @@ class AboutSignalBridge(QObject):
     """Marshals EventBus callbacks onto the Qt UI thread."""
 
     settings_changed = Signal()
+    adb_info_ready = Signal(str)
 
 
 class AboutTab(QWidget):
@@ -46,8 +49,10 @@ class AboutTab(QWidget):
         event_bus: EventBus | None = None,
         enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
+        operation_manager: OperationManager | None = None,
     ) -> None:
         super().__init__(parent)
+        self.operation_manager = operation_manager
         self.adb_client = adb_client
         self.adb_resolver = adb_resolver
         self.settings_manager = settings_manager
@@ -66,6 +71,7 @@ class AboutTab(QWidget):
 
         self._signal_bridge = AboutSignalBridge()
         self._signal_bridge.settings_changed.connect(self.refresh_information)
+        self._signal_bridge.adb_info_ready.connect(self._on_adb_info_ready)
 
         self._init_ui()
         self.refresh_information()
@@ -148,9 +154,30 @@ class AboutTab(QWidget):
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
 
     def refresh_information(self) -> None:
-        """Populate both Application Information and ADB Environment text sections."""
+        """Populate both sections; ADB details are queried off the UI thread."""
         self.app_info_edit.set_text(self._build_app_info_text())
-        self.adb_info_edit.set_text(self._build_adb_info_text())
+        if not self.adb_info_edit.toPlainText():
+            self.adb_info_edit.set_text(_("Querying ADB information..."))
+        self._refresh_adb_information()
+
+    def _refresh_adb_information(self) -> None:
+        def _task() -> str:
+            text = self._build_adb_info_text()
+            self._signal_bridge.adb_info_ready.emit(text)
+            return text
+
+        started = run_in_background(
+            self.operation_manager,
+            op_type=OP_ADB_VERSION_QUERY,
+            message=_("Querying ADB information..."),
+            task=_task,
+        )
+        if not started:
+            # A query is still running with possibly outdated settings: retry shortly.
+            QTimer.singleShot(200, self._refresh_adb_information)
+
+    def _on_adb_info_ready(self, text: str) -> None:
+        self.adb_info_edit.set_text(text)
 
     def _build_app_info_text(self) -> str:
         """Format complete application metadata."""

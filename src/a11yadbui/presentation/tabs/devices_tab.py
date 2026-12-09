@@ -1,7 +1,5 @@
 """Devices tab displaying connected devices and managing USB, TCP/IP, and pairing connections."""
 
-import threading
-
 from PySide6.QtCore import QLocale, QObject, Signal
 from PySide6.QtGui import QAccessible, QAccessibleEvent
 from PySide6.QtWidgets import (
@@ -19,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from a11yadbui.application.managers.device_manager import DeviceManager
+from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.core.enums.connection_type import ConnectionType
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.events.event import (
@@ -30,8 +29,16 @@ from a11yadbui.core.events.event import (
 )
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
+from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
+from a11yadbui.presentation.helpers.background import (
+    OP_DEVICE_REFRESH,
+    OP_WIRELESS_CONNECT,
+    OP_WIRELESS_DISCONNECT,
+    OP_WIRELESS_PAIR,
+    run_in_background,
+)
 from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
 
 
@@ -54,10 +61,12 @@ class DevicesTab(QWidget):
         event_bus: EventBus | None = None,
         enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
+        operation_manager: OperationManager | None = None,
     ) -> None:
         super().__init__(parent)
         self.device_manager = device_manager
         self.event_bus = event_bus
+        self.operation_manager = operation_manager
         self._enable_detailed_descriptions = (
             enable_detailed_descriptions if enable_detailed_descriptions is not None else True
         )
@@ -347,12 +356,28 @@ class DevicesTab(QWidget):
         self.event_bus.subscribe(DeviceStateChangedEvent, handle_device_state)
 
     def on_refresh_clicked(self) -> None:
-        """Trigger device discovery via DeviceManager."""
+        """Trigger device discovery via DeviceManager without blocking the UI thread."""
         if self.device_manager is None:
             return
-        devices = self.device_manager.refresh_devices()
-        self._update_table(devices)
-        self._update_status(self.device_manager.get_current_device())
+        device_manager = self.device_manager
+
+        def _task() -> list[Device]:
+            devices = device_manager.refresh_devices()
+            self._signal_bridge.devices_updated.emit(devices)
+            return devices
+
+        run_in_background(
+            self.operation_manager,
+            op_type=OP_DEVICE_REFRESH,
+            message=_("Refreshing devices..."),
+            task=_task,
+        )
+
+    @staticmethod
+    def _result_message(res: OperationResult) -> str:
+        if res.success:
+            return res.data if isinstance(res.data, str) else ""
+        return res.error.message if res.error else ""
 
     def _on_selection_changed(self) -> None:
         selected_rows = self.table.selectionModel().selectedRows()
@@ -512,13 +537,24 @@ class DevicesTab(QWidget):
             _("Connecting to {target}...").format(target=target), is_error=False
         )
 
-        def _worker() -> None:
-            assert self.device_manager is not None
-            res = self.device_manager.connect_wireless(host, port)
-            msg = res.data if res.success else (res.error.message if res.error else "")
-            self._signal_bridge.connect_completed.emit(res.success, msg)
+        device_manager = self.device_manager
 
-        threading.Thread(target=_worker, daemon=True).start()
+        def _task() -> OperationResult:
+            try:
+                res = device_manager.connect_wireless(host, port)
+            except Exception as e:
+                self._signal_bridge.connect_completed.emit(False, str(e))
+                raise
+            self._signal_bridge.connect_completed.emit(res.success, self._result_message(res))
+            return res
+
+        if not run_in_background(
+            self.operation_manager,
+            op_type=OP_WIRELESS_CONNECT,
+            message=_("Connecting to {target}...").format(target=target),
+            task=_task,
+        ):
+            self._on_connect_completed(False, _("A wireless operation is already running."))
 
     def _on_connect_completed(self, success: bool, message: str) -> None:
         """Handle wireless connection completion on UI thread."""
@@ -554,13 +590,24 @@ class DevicesTab(QWidget):
         self.disconnect_btn.setEnabled(False)
         self._show_wireless_status(_("Disconnecting wireless device..."), is_error=False)
 
-        def _worker() -> None:
-            assert self.device_manager is not None
-            res = self.device_manager.disconnect_wireless(target)
-            msg = res.data if res.success else (res.error.message if res.error else "")
-            self._signal_bridge.disconnect_completed.emit(res.success, msg)
+        device_manager = self.device_manager
 
-        threading.Thread(target=_worker, daemon=True).start()
+        def _task() -> OperationResult:
+            try:
+                res = device_manager.disconnect_wireless(target)
+            except Exception as e:
+                self._signal_bridge.disconnect_completed.emit(False, str(e))
+                raise
+            self._signal_bridge.disconnect_completed.emit(res.success, self._result_message(res))
+            return res
+
+        if not run_in_background(
+            self.operation_manager,
+            op_type=OP_WIRELESS_DISCONNECT,
+            message=_("Disconnecting wireless device..."),
+            task=_task,
+        ):
+            self._on_disconnect_completed(False, _("A wireless operation is already running."))
 
     def _on_disconnect_completed(self, success: bool, message: str) -> None:
         """Handle wireless disconnection completion on UI thread."""
@@ -609,13 +656,24 @@ class DevicesTab(QWidget):
         self.pair_btn.setEnabled(False)
         self._show_pair_status(_("Pairing with {target}...").format(target=target), is_error=False)
 
-        def _worker() -> None:
-            assert self.device_manager is not None
-            res = self.device_manager.pair_wireless(host, port, code)
-            msg = res.data if res.success else (res.error.message if res.error else "")
-            self._signal_bridge.pair_completed.emit(res.success, msg)
+        device_manager = self.device_manager
 
-        threading.Thread(target=_worker, daemon=True).start()
+        def _task() -> OperationResult:
+            try:
+                res = device_manager.pair_wireless(host, port, code)
+            except Exception as e:
+                self._signal_bridge.pair_completed.emit(False, str(e))
+                raise
+            self._signal_bridge.pair_completed.emit(res.success, self._result_message(res))
+            return res
+
+        if not run_in_background(
+            self.operation_manager,
+            op_type=OP_WIRELESS_PAIR,
+            message=_("Pairing with {target}...").format(target=target),
+            task=_task,
+        ):
+            self._on_pair_completed(False, _("Pairing is already in progress."))
 
     def _on_pair_completed(self, success: bool, message: str) -> None:
         """Handle wireless pairing completion on UI thread."""

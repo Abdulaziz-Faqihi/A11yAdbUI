@@ -22,6 +22,7 @@ from a11yadbui.application.managers.device_manager import DeviceManager
 from a11yadbui.application.managers.logcat_manager import LogcatManager
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.enums.log_level import LogLevel
+from a11yadbui.core.errors.adb_error import OperationAlreadyRunningError
 from a11yadbui.core.events.event import CurrentDeviceChangedEvent, DeviceDisconnectedEvent
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
@@ -62,6 +63,8 @@ class LogcatTab(QWidget):
 
         self._incoming_queue: deque[LogEntry] = deque()
         self._is_repopulating = False
+        # Incremented for every started stream so late batches from a stopped stream are dropped.
+        self._stream_generation = 0
 
         self._signal_bridge = LogcatSignalBridge()
         self._signal_bridge.entries_received.connect(self._on_entries_received)
@@ -275,13 +278,26 @@ class LogcatTab(QWidget):
         self._set_status(_("Starting logcat on {serial}...").format(serial=device.serial))
         self._flush_timer.start()
 
-        def _on_batch(batch: list[LogEntry]) -> None:
-            self._signal_bridge.entries_received.emit(batch)
+        self._stream_generation += 1
+        generation = self._stream_generation
 
-        res = self.logcat_manager.start_logcat(
-            serial=device.serial,
-            on_batch_callback=_on_batch,
-        )
+        def _on_batch(batch: list[LogEntry]) -> None:
+            if generation == self._stream_generation:
+                self._signal_bridge.entries_received.emit(batch)
+
+        try:
+            res = self.logcat_manager.start_logcat(
+                serial=device.serial,
+                on_batch_callback=_on_batch,
+            )
+        except OperationAlreadyRunningError:
+            self.start_btn.setEnabled(True)
+            self.stop_btn.setEnabled(False)
+            self._flush_timer.stop()
+            self._set_status(
+                _("The previous logcat stream is still stopping. Please try again in a moment.")
+            )
+            return
         if res.success:
             self._set_status(_("Streaming logcat from {serial}.").format(serial=device.serial))
         else:
@@ -292,8 +308,11 @@ class LogcatTab(QWidget):
             self._set_status(_("Failed to start logcat: {error}").format(error=err_msg))
 
     def _on_stop_clicked(self) -> None:
+        # Invalidate the running stream so batches still in flight are ignored.
+        self._stream_generation += 1
         if self.logcat_manager:
-            self.logcat_manager.stop_logcat()
+            # Request cancellation without waiting for the worker thread on the UI thread.
+            self.logcat_manager.stop_logcat(timeout=0)
         self._flush_timer.stop()
         self._flush_incoming_queue()
         self.stop_btn.setEnabled(False)

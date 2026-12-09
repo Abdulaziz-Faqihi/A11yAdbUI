@@ -2,7 +2,6 @@
 
 import subprocess
 import sys
-import threading
 from collections.abc import Callable
 from pathlib import Path
 
@@ -27,16 +26,19 @@ from PySide6.QtWidgets import (
 )
 
 from a11yadbui import __version__
+from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.settings_manager import SettingsManager
 from a11yadbui.application.services.language_service import LanguageService
 from a11yadbui.core.enums.settings_enums import AdbProviderType, LoggingLevel, ThemeMode
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.settings import AppSettings
 from a11yadbui.core.models.update_info import UpdateInfo
+from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.infrastructure.updates.update_checker import UpdateChecker
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import apply_accessible_descriptions
 from a11yadbui.presentation.dialogs.update_dialog import UpdateDialog
+from a11yadbui.presentation.helpers.background import OP_ADB_PATH_TEST, run_in_background
 
 
 def restart_application() -> None:
@@ -78,9 +80,11 @@ class SettingsTab(QWidget):
         enable_detailed_descriptions: bool | None = None,
         restart_callback: Callable[[], None] | None = None,
         parent: QWidget | None = None,
+        operation_manager: OperationManager | None = None,
     ) -> None:
         super().__init__(parent)
         self.settings_manager = settings_manager
+        self.operation_manager = operation_manager
         self.language_service = (
             language_service if language_service is not None else LanguageService()
         )
@@ -533,12 +537,26 @@ class SettingsTab(QWidget):
         self.test_adb_btn.setEnabled(False)
         self._show_status(_("Testing ADB executable..."), is_error=False)
 
-        def _worker() -> None:
-            assert self.settings_manager is not None
-            success, message = self.settings_manager.test_adb_path(path)
-            self._signal_bridge.adb_test_completed.emit(success, message)
+        settings_manager = self.settings_manager
 
-        threading.Thread(target=_worker, daemon=True).start()
+        def _task() -> OperationResult:
+            try:
+                success, message = settings_manager.test_adb_path(path)
+            except Exception as e:
+                self._signal_bridge.adb_test_completed.emit(False, str(e))
+                raise
+            self._signal_bridge.adb_test_completed.emit(success, message)
+            if success:
+                return OperationResult(success=True, data=message)
+            return OperationResult(success=False, error=OperationError(message=message))
+
+        if not run_in_background(
+            self.operation_manager,
+            op_type=OP_ADB_PATH_TEST,
+            message=_("Testing ADB executable..."),
+            task=_task,
+        ):
+            self._on_adb_test_completed(False, _("An ADB test is already running."))
 
     def _on_adb_test_completed(self, success: bool, message: str) -> None:
         """Handle completion of ADB executable test."""
