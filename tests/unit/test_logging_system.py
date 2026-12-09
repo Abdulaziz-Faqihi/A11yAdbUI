@@ -6,6 +6,8 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
+import pytest
+
 from a11yadbui.application.managers.device_manager import DeviceManager
 from a11yadbui.core.commands.adb_command import AdbCommand
 from a11yadbui.core.events.event import DeviceConnectedEvent
@@ -300,3 +302,48 @@ def test_setup_logging_idempotent_no_duplicate_handlers(tmp_path: Path) -> None:
 
     content = log_file.read_text(encoding="utf-8")
     assert content.count("Unique test line 12345") == 1
+
+
+def test_transport_debug_log_redacts_pairing_code(caplog: pytest.LogCaptureFixture) -> None:
+    """The ADB transport must not log Wi-Fi pairing codes in clear text."""
+    from a11yadbui.core.commands.adb_command import AdbCommand
+    from a11yadbui.core.interfaces.adb import ProcessResult
+    from a11yadbui.infrastructure.adb.subprocess_transport import SubprocessAdbTransport
+
+    class _Runner:
+        def run(self, **_kwargs: object) -> ProcessResult:
+            return ProcessResult(exit_code=0, stdout="", stderr="")
+
+    class _Resolver:
+        def resolve_adb_path(self) -> Path:
+            return Path("adb")
+
+    transport = SubprocessAdbTransport(_Runner(), _Resolver())  # type: ignore[arg-type]
+    with caplog.at_level(logging.DEBUG, logger="a11yadbui"):
+        transport.execute(AdbCommand(command="pair", arguments=["192.168.1.5:37000", "482913"]))
+
+    assert "482913" not in caplog.text
+    assert "[REDACTED_PAIRING_CODE]" in caplog.text
+
+
+def test_sanitize_log_message_handles_list_representation() -> None:
+    """Pairing codes inside list reprs of argument vectors are redacted."""
+    raw = "args=['adb', 'pair', '192.168.1.5:37000', '482913']"
+    assert "482913" not in sanitize_log_message(raw)
+
+
+def test_sensitive_data_filter_redacts_formatted_records() -> None:
+    """The handler filter redacts secrets that arrive via %-style arguments."""
+    from a11yadbui.infrastructure.logging.logger_config import SensitiveDataFilter
+
+    record = logging.LogRecord(
+        "a11yadbui.test",
+        logging.DEBUG,
+        __file__,
+        1,
+        "Executing: %s",
+        ("pair 10.0.0.2:37000 123456",),
+        None,
+    )
+    assert SensitiveDataFilter().filter(record) is True
+    assert "123456" not in record.getMessage()

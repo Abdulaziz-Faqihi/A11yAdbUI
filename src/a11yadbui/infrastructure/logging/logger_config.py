@@ -50,15 +50,18 @@ def sanitize_adb_args(args: Sequence[str]) -> list[str]:
     return sanitized
 
 
+_PAIR_COMMAND_PATTERN = re.compile(
+    r"(\bpair\b['\"]?[\s,]+['\"]?[^\s'\",]+['\"]?[\s,]+['\"]?)(\d{6})\b",
+    flags=re.IGNORECASE,
+)
+
+
 def sanitize_log_message(message: str) -> str:
     """Sanitize sensitive substrings from log messages."""
-    # Redact 6-digit numeric codes following 'pair' or 'pairing code'
-    sanitized = re.sub(
-        r"(pair\s+\S+\s+)(\d{6})",
-        r"\1[REDACTED_PAIRING_CODE]",
-        message,
-        flags=re.IGNORECASE,
-    )
+    # Redact 6-digit numeric codes following 'pair <host:port>', both in plain
+    # command lines ("pair 10.0.0.2:37000 123456") and in list representations
+    # ("'pair', '10.0.0.2:37000', '123456'").
+    sanitized = _PAIR_COMMAND_PATTERN.sub(r"\1[REDACTED_PAIRING_CODE]", message)
     sanitized = re.sub(
         r"(pairing[_ ]code[:=]\s*)(\d{6})",
         r"\1[REDACTED_PAIRING_CODE]",
@@ -66,6 +69,25 @@ def sanitize_log_message(message: str) -> str:
         flags=re.IGNORECASE,
     )
     return sanitized
+
+
+class SensitiveDataFilter(logging.Filter):
+    """Logging filter that redacts secrets (e.g. pairing codes) from every record.
+
+    Applied at handler level so that secrets are removed regardless of which
+    module produced the record or how the message was formatted.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            message = record.getMessage()
+        except Exception:
+            return True
+        sanitized = sanitize_log_message(message)
+        if sanitized != message:
+            record.msg = sanitized
+            record.args = None
+        return True
 
 
 def truncate_for_log(text: str | None, max_length: int = 500) -> str:
@@ -168,6 +190,7 @@ def setup_logging(
         )
         file_handler.setLevel(effective_level)
         file_handler.setFormatter(formatter)
+        file_handler.addFilter(SensitiveDataFilter())
         file_handler._is_a11yadbui_handler = True  # type: ignore[attr-defined]
         root_logger.addHandler(file_handler)
     except OSError as e:
@@ -178,6 +201,7 @@ def setup_logging(
         stream_handler = logging.StreamHandler(sys.stdout)
         stream_handler.setLevel(effective_level)
         stream_handler.setFormatter(formatter)
+        stream_handler.addFilter(SensitiveDataFilter())
         stream_handler._is_a11yadbui_handler = True  # type: ignore[attr-defined]
         root_logger.addHandler(stream_handler)
 
