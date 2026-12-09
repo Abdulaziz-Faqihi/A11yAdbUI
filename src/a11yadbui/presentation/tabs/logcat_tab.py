@@ -29,6 +29,7 @@ from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.log_entry import LogEntry
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
+from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.widgets import AccessibleTextEditReadOnly
 
 
@@ -55,6 +56,7 @@ class LogcatTab(QWidget):
         self.logcat_manager = logcat_manager
         self.device_manager = device_manager
         self.event_bus = event_bus
+        self._subscriptions = EventSubscriptions(event_bus)
         self._enable_detailed_descriptions = (
             enable_detailed_descriptions if enable_detailed_descriptions is not None else True
         )
@@ -201,6 +203,10 @@ class LogcatTab(QWidget):
 
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
 
+    def dispose(self) -> None:
+        """Unsubscribe every EventBus handler registered by this view."""
+        self._subscriptions.unsubscribe_all()
+
     def apply_detailed_descriptions(self, enabled: bool) -> None:
         """Apply or clear detailed accessible descriptions for LogcatTab controls."""
         self._enable_detailed_descriptions = enabled
@@ -224,8 +230,8 @@ class LogcatTab(QWidget):
     def _subscribe_events(self) -> None:
         if self.event_bus is None:
             return
-        self.event_bus.subscribe(CurrentDeviceChangedEvent, self._on_current_device_event)
-        self.event_bus.subscribe(DeviceDisconnectedEvent, self._on_device_disconnected_event)
+        self._subscriptions.subscribe(CurrentDeviceChangedEvent, self._on_current_device_event)
+        self._subscriptions.subscribe(DeviceDisconnectedEvent, self._on_device_disconnected_event)
 
     # EventBus callbacks (may run on background threads): only emit queued signals.
     def _on_current_device_event(self, event: CurrentDeviceChangedEvent) -> None:

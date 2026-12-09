@@ -29,6 +29,7 @@ from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
 from a11yadbui.presentation.helpers.background import OP_ADB_VERSION_QUERY, run_in_background
 from a11yadbui.presentation.helpers.doc_viewer import open_documentation
+from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.widgets.accessible_text_edit import AccessibleTextEditReadOnly
 
 
@@ -58,6 +59,7 @@ class AboutTab(QWidget):
         self.adb_resolver = adb_resolver
         self.settings_manager = settings_manager
         self.event_bus = event_bus
+        self._subscriptions = EventSubscriptions(event_bus)
 
         if enable_detailed_descriptions is not None:
             self._enable_detailed_descriptions = enable_detailed_descriptions
@@ -286,6 +288,10 @@ class AboutTab(QWidget):
         """Open What's New notes in default browser."""
         open_documentation("whats_new", language=self._get_current_language(), parent=self)
 
+    def dispose(self) -> None:
+        """Unsubscribe every EventBus handler registered by this view."""
+        self._subscriptions.unsubscribe_all()
+
     def apply_detailed_descriptions(self, enabled: bool) -> None:
         """Apply or clear detailed accessible descriptions for AboutTab controls."""
         self._enable_detailed_descriptions = enabled
@@ -323,4 +329,4 @@ class AboutTab(QWidget):
             # EventBus callbacks may run on background threads: marshal to the UI thread.
             self._signal_bridge.settings_changed.emit()
 
-        self.event_bus.subscribe(SettingsChangedEvent, handle_settings_changed)
+        self._subscriptions.subscribe(SettingsChangedEvent, handle_settings_changed)

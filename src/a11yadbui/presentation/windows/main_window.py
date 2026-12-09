@@ -38,6 +38,7 @@ from a11yadbui.presentation.helpers.background import QUIET_OPERATION_TYPES
 from a11yadbui.presentation.helpers.doc_viewer import open_documentation
 from a11yadbui.presentation.helpers.labels import device_state_label
 from a11yadbui.presentation.helpers.layout_direction import apply_layout_direction
+from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.tabs.about_tab import AboutTab
 from a11yadbui.presentation.tabs.apps_tab import AppsTab
 from a11yadbui.presentation.tabs.devices_tab import DevicesTab
@@ -94,6 +95,7 @@ class MainWindow(QMainWindow):
         self.adb_client = adb_client
         self.adb_resolver = adb_resolver
         self.event_bus = event_bus
+        self._subscriptions = EventSubscriptions(event_bus)
         self._shutdown_callback = shutdown_callback
 
         if enable_detailed_descriptions is not None:
@@ -284,13 +286,13 @@ class MainWindow(QMainWindow):
         def handle_settings_changed(event: SettingsChangedEvent) -> None:
             self._signal_bridge.settings_changed.emit(event.value)
 
-        self.event_bus.subscribe(CurrentDeviceChangedEvent, handle_current_device)
-        self.event_bus.subscribe(OperationStartedEvent, handle_op_started)
-        self.event_bus.subscribe(OperationProgressEvent, handle_op_progress)
-        self.event_bus.subscribe(OperationCompletedEvent, handle_op_completed)
-        self.event_bus.subscribe(OperationFailedEvent, handle_op_failed)
-        self.event_bus.subscribe(OperationCancelledEvent, handle_op_cancelled)
-        self.event_bus.subscribe(SettingsChangedEvent, handle_settings_changed)
+        self._subscriptions.subscribe(CurrentDeviceChangedEvent, handle_current_device)
+        self._subscriptions.subscribe(OperationStartedEvent, handle_op_started)
+        self._subscriptions.subscribe(OperationProgressEvent, handle_op_progress)
+        self._subscriptions.subscribe(OperationCompletedEvent, handle_op_completed)
+        self._subscriptions.subscribe(OperationFailedEvent, handle_op_failed)
+        self._subscriptions.subscribe(OperationCancelledEvent, handle_op_cancelled)
+        self._subscriptions.subscribe(SettingsChangedEvent, handle_settings_changed)
 
     def _on_current_device_changed(self, device: Device | None) -> None:
         if device is None:
@@ -422,6 +424,19 @@ class MainWindow(QMainWindow):
         self._update_checker.error_occurred.connect(on_error)
         self._update_checker.start()
 
+    def dispose(self) -> None:
+        """Unsubscribe the window's and every tab's EventBus handlers."""
+        for tab in (
+            self.devices_tab,
+            self.apps_tab,
+            self.shell_tab,
+            self.logcat_tab,
+            self.screen_tab,
+            self.about_tab,
+        ):
+            tab.dispose()
+        self._subscriptions.unsubscribe_all()
+
     def set_shutdown_callback(self, callback: Callable[[], None] | None) -> None:
         """Set or update the shutdown callback invoked on window closure."""
         self._shutdown_callback = callback
@@ -434,4 +449,5 @@ class MainWindow(QMainWindow):
                 self._shutdown_callback()
             except Exception as e:
                 logger.warning("Exception during shutdown callback: %s", e)
+        self.dispose()
         super().closeEvent(event)

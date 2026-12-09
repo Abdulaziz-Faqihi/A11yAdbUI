@@ -39,6 +39,7 @@ from a11yadbui.presentation.accessibility import (
     apply_accessible_descriptions,
 )
 from a11yadbui.presentation.helpers.background import OP_STOP_SCREEN_RECORDING, run_in_background
+from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 
 
 class ScreenSignalBridge(QObject):
@@ -70,6 +71,7 @@ class ScreenTab(QWidget):
         self.operation_manager = operation_manager
         self.settings_manager = settings_manager
         self.event_bus = event_bus
+        self._subscriptions = EventSubscriptions(event_bus)
 
         if enable_detailed_descriptions is not None:
             self._enable_detailed_descriptions = enable_detailed_descriptions
@@ -103,11 +105,11 @@ class ScreenTab(QWidget):
         self._init_ui()
 
         if self.event_bus:
-            self.event_bus.subscribe(CurrentDeviceChangedEvent, self._on_device_changed_event)
-            self.event_bus.subscribe(OperationStartedEvent, self._on_op_started_event)
-            self.event_bus.subscribe(OperationProgressEvent, self._on_op_progress_event)
-            self.event_bus.subscribe(OperationCompletedEvent, self._on_op_completed_event)
-            self.event_bus.subscribe(OperationFailedEvent, self._on_op_failed_event)
+            self._subscriptions.subscribe(CurrentDeviceChangedEvent, self._on_device_changed_event)
+            self._subscriptions.subscribe(OperationStartedEvent, self._on_op_started_event)
+            self._subscriptions.subscribe(OperationProgressEvent, self._on_op_progress_event)
+            self._subscriptions.subscribe(OperationCompletedEvent, self._on_op_completed_event)
+            self._subscriptions.subscribe(OperationFailedEvent, self._on_op_failed_event)
 
         if self.device_manager:
             current = self.device_manager.get_current_device()
@@ -200,6 +202,10 @@ class ScreenTab(QWidget):
 
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
         self._update_control_states()
+
+    def dispose(self) -> None:
+        """Unsubscribe every EventBus handler registered by this view."""
+        self._subscriptions.unsubscribe_all()
 
     def apply_detailed_descriptions(self, enabled: bool) -> None:
         """Apply or clear detailed accessible descriptions for ScreenTab controls."""

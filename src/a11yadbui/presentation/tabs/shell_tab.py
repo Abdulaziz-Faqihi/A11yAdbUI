@@ -36,6 +36,7 @@ from a11yadbui.core.models.command_models import CommandExecutionResult
 from a11yadbui.core.models.device import Device
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
+from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.widgets import AccessibleTextEdit, AccessibleTextEditReadOnly
 
 
@@ -132,6 +133,7 @@ class ShellTab(QWidget):
         self.operation_manager = operation_manager
         self.settings_manager = settings_manager
         self.event_bus = event_bus
+        self._subscriptions = EventSubscriptions(event_bus)
 
         if enable_detailed_descriptions is not None:
             self._enable_detailed_descriptions = enable_detailed_descriptions
@@ -161,10 +163,10 @@ class ShellTab(QWidget):
         self._setup_shortcuts()
 
         if self.event_bus:
-            self.event_bus.subscribe(CurrentDeviceChangedEvent, self._on_device_changed_event)
-            self.event_bus.subscribe(OperationStartedEvent, self._on_op_started_event)
-            self.event_bus.subscribe(OperationCompletedEvent, self._on_op_completed_event)
-            self.event_bus.subscribe(OperationFailedEvent, self._on_op_failed_event)
+            self._subscriptions.subscribe(CurrentDeviceChangedEvent, self._on_device_changed_event)
+            self._subscriptions.subscribe(OperationStartedEvent, self._on_op_started_event)
+            self._subscriptions.subscribe(OperationCompletedEvent, self._on_op_completed_event)
+            self._subscriptions.subscribe(OperationFailedEvent, self._on_op_failed_event)
 
         if self.device_manager:
             current = self.device_manager.get_current_device()
@@ -266,6 +268,10 @@ class ShellTab(QWidget):
 
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
         self._update_ui_state()
+
+    def dispose(self) -> None:
+        """Unsubscribe every EventBus handler registered by this view."""
+        self._subscriptions.unsubscribe_all()
 
     def apply_detailed_descriptions(self, enabled: bool) -> None:
         """Apply or clear detailed accessible descriptions for ShellTab controls."""

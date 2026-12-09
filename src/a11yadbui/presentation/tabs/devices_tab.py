@@ -43,6 +43,7 @@ from a11yadbui.presentation.helpers.background import (
     run_in_background,
 )
 from a11yadbui.presentation.helpers.labels import device_state_label
+from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
 
 
@@ -70,6 +71,7 @@ class DevicesTab(QWidget):
         super().__init__(parent)
         self.device_manager = device_manager
         self.event_bus = event_bus
+        self._subscriptions = EventSubscriptions(event_bus)
         self.operation_manager = operation_manager
         self._enable_detailed_descriptions = (
             enable_detailed_descriptions if enable_detailed_descriptions is not None else True
@@ -284,6 +286,10 @@ class DevicesTab(QWidget):
 
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
 
+    def dispose(self) -> None:
+        """Unsubscribe every EventBus handler registered by this view."""
+        self._subscriptions.unsubscribe_all()
+
     def apply_detailed_descriptions(self, enabled: bool) -> None:
         """Apply or clear detailed accessible descriptions for DevicesTab controls."""
         self._enable_detailed_descriptions = enabled
@@ -358,11 +364,11 @@ class DevicesTab(QWidget):
             if self.device_manager is not None:
                 self._signal_bridge.devices_updated.emit(self.device_manager.get_devices())
 
-        self.event_bus.subscribe(DeviceListChangedEvent, handle_device_list)
-        self.event_bus.subscribe(CurrentDeviceChangedEvent, handle_current_device)
-        self.event_bus.subscribe(DeviceConnectedEvent, handle_device_connected)
-        self.event_bus.subscribe(DeviceDisconnectedEvent, handle_device_disconnected)
-        self.event_bus.subscribe(DeviceStateChangedEvent, handle_device_state)
+        self._subscriptions.subscribe(DeviceListChangedEvent, handle_device_list)
+        self._subscriptions.subscribe(CurrentDeviceChangedEvent, handle_current_device)
+        self._subscriptions.subscribe(DeviceConnectedEvent, handle_device_connected)
+        self._subscriptions.subscribe(DeviceDisconnectedEvent, handle_device_disconnected)
+        self._subscriptions.subscribe(DeviceStateChangedEvent, handle_device_state)
 
     def on_refresh_clicked(self) -> None:
         """Trigger device discovery via DeviceManager without blocking the UI thread."""

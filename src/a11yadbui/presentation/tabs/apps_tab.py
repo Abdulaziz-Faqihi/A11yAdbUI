@@ -45,6 +45,7 @@ from a11yadbui.presentation.accessibility import (
 from a11yadbui.presentation.dialogs.app_details_dialog import AppDetailsDialog
 from a11yadbui.presentation.dialogs.confirmation_dialog import ConfirmationDialog
 from a11yadbui.presentation.helpers.background import OP_PACKAGE_DETAILS, run_in_background
+from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
 
 
@@ -79,6 +80,7 @@ class AppsTab(QWidget):
         self.device_manager = device_manager
         self.operation_manager = operation_manager
         self.event_bus = event_bus
+        self._subscriptions = EventSubscriptions(event_bus)
         self._enable_detailed_descriptions = (
             enable_detailed_descriptions if enable_detailed_descriptions is not None else True
         )
@@ -227,6 +229,10 @@ class AppsTab(QWidget):
         layout.addLayout(actions_layout)
         self.apply_detailed_descriptions(self._enable_detailed_descriptions)
 
+    def dispose(self) -> None:
+        """Unsubscribe every EventBus handler registered by this view."""
+        self._subscriptions.unsubscribe_all()
+
     def apply_detailed_descriptions(self, enabled: bool) -> None:
         """Apply or clear detailed accessible descriptions for AppsTab controls."""
         self._enable_detailed_descriptions = enabled
@@ -315,11 +321,11 @@ class AppsTab(QWidget):
         def handle_op_cancelled(event: OperationCancelledEvent) -> None:
             self._signal_bridge.operation_cancelled.emit(event.operation_id)
 
-        self.event_bus.subscribe(CurrentDeviceChangedEvent, handle_current_device)
-        self.event_bus.subscribe(OperationStartedEvent, handle_op_started)
-        self.event_bus.subscribe(OperationCompletedEvent, handle_op_completed)
-        self.event_bus.subscribe(OperationFailedEvent, handle_op_failed)
-        self.event_bus.subscribe(OperationCancelledEvent, handle_op_cancelled)
+        self._subscriptions.subscribe(CurrentDeviceChangedEvent, handle_current_device)
+        self._subscriptions.subscribe(OperationStartedEvent, handle_op_started)
+        self._subscriptions.subscribe(OperationCompletedEvent, handle_op_completed)
+        self._subscriptions.subscribe(OperationFailedEvent, handle_op_failed)
+        self._subscriptions.subscribe(OperationCancelledEvent, handle_op_cancelled)
 
     def _get_active_serial(self) -> str | None:
         if self.device_manager is None:
