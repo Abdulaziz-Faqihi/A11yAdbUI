@@ -140,6 +140,7 @@ class MainWindow(QMainWindow):
         )
         self.apps_tab = AppsTab(
             package_manager=self.package_manager,
+            settings_manager=self.settings_manager,
             device_manager=self.device_manager,
             operation_manager=self.operation_manager,
             event_bus=self.event_bus,

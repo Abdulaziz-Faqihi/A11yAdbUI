@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 from a11yadbui.application.managers.device_manager import DeviceManager
 from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.package_manager import PackageManager
+from a11yadbui.application.managers.settings_manager import SettingsManager
 from a11yadbui.application.services.operation_worker import OperationTaskContext, OperationWorker
 from a11yadbui.core.enums.device_state import DeviceState
 from a11yadbui.core.errors.adb_error import OperationAlreadyRunningError
@@ -71,8 +72,10 @@ class AppsTab(QWidget):
         event_bus: EventBus | None = None,
         enable_detailed_descriptions: bool | None = None,
         parent: QWidget | None = None,
+        settings_manager: SettingsManager | None = None,
     ) -> None:
         super().__init__(parent)
+        self.settings_manager = settings_manager
         self.package_manager = package_manager
         self.device_manager = device_manager
         self.operation_manager = operation_manager
@@ -700,6 +703,19 @@ class AppsTab(QWidget):
         self.cancel_install_btn.setEnabled(True)
         self._run_async_operation(op, task)
 
+    def _confirm_destructive(self, *, title: str, message: str, confirm_text: str) -> bool:
+        """Ask for confirmation unless the user disabled confirmations in Settings."""
+        if self.settings_manager is not None:
+            if not self.settings_manager.get_settings().confirm_destructive_actions:
+                return True
+        return ConfirmationDialog.confirm_action(
+            parent=self,
+            title=title,
+            message=message,
+            confirm_text=confirm_text,
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
+        )
+
     def on_launch_clicked(self) -> None:
         """Launch the selected application."""
         pkg = self._get_selected_package()
@@ -794,12 +810,10 @@ class AppsTab(QWidget):
             "This will permanently delete all databases, cache, preferences, "
             "and account files for this app."
         ).format(name=pkg.display_name, package=pkg.package_name)
-        confirmed = ConfirmationDialog.confirm_action(
-            parent=self,
+        confirmed = self._confirm_destructive(
             title=_("Clear Data - {name}").format(name=pkg.display_name),
             message=msg,
             confirm_text=_("Clear Data"),
-            enable_detailed_descriptions=self._enable_detailed_descriptions,
         )
         if not confirmed:
             return
@@ -829,12 +843,10 @@ class AppsTab(QWidget):
                 "of the system or other applications that rely on it to behave unexpectedly.\n\n"
                 "Are you sure you want to disable this application?"
             ).format(name=pkg.display_name, package=pkg.package_name)
-            confirmed = ConfirmationDialog.confirm_action(
-                parent=self,
+            confirmed = self._confirm_destructive(
                 title=_("Disable - {name}").format(name=pkg.display_name),
                 message=msg,
                 confirm_text=_("Disable"),
-                enable_detailed_descriptions=self._enable_detailed_descriptions,
             )
             if not confirmed:
                 return
@@ -877,12 +889,10 @@ class AppsTab(QWidget):
             "Are you sure you want to uninstall {app_type} '{name}' ({package})?\n\n"
             "The application and its associated user data will be removed from this device."
         ).format(app_type=app_desc, name=pkg.display_name, package=pkg.package_name)
-        confirmed = ConfirmationDialog.confirm_action(
-            parent=self,
+        confirmed = self._confirm_destructive(
             title=_("Uninstall - {name}").format(name=pkg.display_name),
             message=msg,
             confirm_text=_("Uninstall"),
-            enable_detailed_descriptions=self._enable_detailed_descriptions,
         )
         if not confirmed:
             return
