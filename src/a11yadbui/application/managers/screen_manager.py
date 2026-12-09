@@ -1,6 +1,7 @@
 """ScreenManager application service coordinating screenshot and screen recording operations."""
 
 import logging
+import shlex
 import tempfile
 import uuid
 from pathlib import Path
@@ -19,6 +20,11 @@ from a11yadbui.core.state.application_state import ApplicationState
 from a11yadbui.localization import _
 
 logger = logging.getLogger(__name__)
+
+# Device-side scratch directory for temporary captures. Unlike /sdcard (shared
+# storage readable by other apps holding storage permissions), /data/local/tmp is
+# private to the adb shell user, so screen contents are not exposed to other apps.
+DEVICE_TEMP_DIR = "/data/local/tmp"
 
 PNG_HEADER = b"\x89PNG\r\n\x1a\n"
 
@@ -118,7 +124,7 @@ class ScreenManager:
 
         logger.debug("Direct exec-out screenshot failed; falling back to temporary file")
         # 2. Fallback: device-side temporary screencap and pull
-        device_temp = f"/sdcard/a11y_screen_{uuid.uuid4().hex[:8]}.png"
+        device_temp = f"{DEVICE_TEMP_DIR}/a11y_screen_{uuid.uuid4().hex[:8]}.png"
         cap_cmd = AdbCommand(
             command="shell",
             arguments=["screencap", "-p", device_temp],
@@ -154,14 +160,6 @@ class ScreenManager:
                 cancellation_token=cancellation_token,
             )
 
-            # Clean up device temp file
-            rm_cmd = AdbCommand(
-                command="shell",
-                arguments=["rm", "-f", device_temp],
-                target_device=serial,
-            )
-            self.adb_client.execute_command(rm_cmd, target_device=serial)
-
             if pull_res.success and local_temp_path.exists() and local_temp_path.stat().st_size > 0:
                 data = local_temp_path.read_bytes()
                 return OperationResult(
@@ -177,6 +175,16 @@ class ScreenManager:
                 ),
             )
         finally:
+            # Always remove the device-side temp file, even on failure or cancellation.
+            rm_cmd = AdbCommand(
+                command="shell",
+                arguments=["rm", "-f", device_temp],
+                target_device=serial,
+            )
+            try:
+                self.adb_client.execute_command(rm_cmd, target_device=serial)
+            except Exception:
+                logger.warning("Could not remove device temp file %s", device_temp, exc_info=True)
             if local_temp_path.exists():
                 try:
                     local_temp_path.unlink()
@@ -241,7 +249,7 @@ class ScreenManager:
                 ),
             )
 
-        device_temp = f"/sdcard/a11y_record_{uuid.uuid4().hex[:8]}.mp4"
+        device_temp = f"{DEVICE_TEMP_DIR}/a11y_record_{uuid.uuid4().hex[:8]}.mp4"
         self._active_recordings[serial] = device_temp
 
         if task_context:
@@ -354,11 +362,15 @@ class ScreenManager:
         )
 
     def stop_screen_recording(self, serial: str) -> None:
-        """Send SIGINT to screenrecord on the device to finish recording cleanly."""
-        # 1. pkill -2 -f screenrecord
+        """Send SIGINT to our screenrecord process on the device to finish it cleanly."""
+        # 1. Signal only the screenrecord started by this application, identified by
+        #    its unique output path, so recordings started by other tools survive.
+        device_temp = self._active_recordings.get(serial)
+        pattern = f"screenrecord.*{device_temp}" if device_temp else "screenrecord"
         cmd_pkill = AdbCommand(
             command="shell",
-            arguments=["pkill", "-2", "-f", "screenrecord"],
+            # Quoted: adb shell hands the joined arguments to the device's sh.
+            arguments=["pkill", "-2", "-f", shlex.quote(pattern)],
             target_device=serial,
         )
         res = self.adb_client.execute_command(cmd_pkill, target_device=serial)

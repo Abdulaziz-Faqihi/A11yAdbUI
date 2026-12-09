@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.screen_manager import PNG_HEADER, ScreenManager
 from a11yadbui.application.services.operation_worker import OperationTaskContext
@@ -242,4 +244,49 @@ def test_stop_screen_recording() -> None:
     manager.stop_screen_recording("device-123")
     assert any(
         cmd.command == "shell" and "pkill" in cmd.arguments for cmd in adb_client.executed_commands
+    )
+
+
+def test_stop_screen_recording_targets_only_our_recording() -> None:
+    manager, adb_client, _, _ = _setup_screen_manager()
+    manager._active_recordings["device-123"] = "/data/local/tmp/a11y_record_abcd1234.mp4"
+    manager.stop_screen_recording("device-123")
+    pkill = next(c for c in adb_client.executed_commands if "pkill" in c.arguments)
+    assert "a11y_record_abcd1234.mp4" in pkill.arguments[-1]
+
+
+def test_recording_uses_private_device_temp_dir(tmp_path: Path) -> None:
+    manager, adb_client, _, op_manager = _setup_screen_manager()
+    token = CancellationToken()
+    ctx = OperationTaskContext(operation_id="op1", cancellation_token=token, _manager=op_manager)
+    manager.start_screen_recording("device-123", tmp_path / "out.mp4", task_context=ctx)
+    record_cmd = next(c for c in adb_client.executed_commands if "screenrecord" in c.arguments)
+    assert record_cmd.arguments[-1].startswith("/data/local/tmp/")
+    assert not any("/sdcard" in " ".join(c.arguments) for c in adb_client.executed_commands)
+
+
+def test_screenshot_fallback_cleans_device_file_even_if_pull_fails() -> None:
+    manager, adb_client, _, _ = _setup_screen_manager()
+
+    def fake_execute(
+        command: object,
+        target_device: str | None = None,
+        timeout: float | None = None,
+        cancellation_token: CancellationToken | None = None,
+        binary: bool = False,
+    ) -> AdbResult:
+        adb_client.executed_commands.append(command)  # type: ignore[arg-type]
+        name = getattr(command, "command", "")
+        if name == "exec-out":
+            return AdbResult(exit_code=1, stdout="", stderr="unsupported", stdout_bytes=b"")
+        if name == "pull":
+            raise RuntimeError("transfer crashed")
+        return AdbResult(exit_code=0, stdout="", stderr="")
+
+    adb_client.execute_command = fake_execute  # type: ignore
+    with pytest.raises(RuntimeError):
+        manager.take_screenshot("device-123")
+    assert any(
+        c.command == "shell" and c.arguments[:2] == ["rm", "-f"]
+        for c in adb_client.executed_commands
     )
