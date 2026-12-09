@@ -2,7 +2,8 @@
 
 - **Document Version**: 1.0.0
 - **Protocol Version**: 1
-- **Status**: Proposed / Approved Specification
+- **Status**: Proposed specification — **not implemented yet**. No companion APK or
+  bridge client exists in the codebase; this document describes planned future work.
 - **Target Implementation**: A11yAdbUI Companion Bridge (Desktop Python Client + Android Service)
 
 ---
