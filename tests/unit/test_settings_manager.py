@@ -226,8 +226,16 @@ def test_bootstrap_language_reconciliation_preserves_all_settings(tmp_path: Path
             check_for_updates_on_startup=False,
         )
     )
-    context = create_app(args=[], adb_client=FakeAdbClient(), settings_repository=repo)
+    history_file = tmp_path / "command_history.json"
+    context = create_app(
+        args=[],
+        adb_client=FakeAdbClient(),
+        settings_repository=repo,
+        command_history_file=history_file,
+    )
     try:
+        # The Shell tab receives the persistent history created by the composition root.
+        assert context.main_window.shell_tab.history.persistence_file == history_file
         saved = repo.load()
         assert saved.language != "xx-unknown"
         assert saved.theme == ThemeMode.DARK
