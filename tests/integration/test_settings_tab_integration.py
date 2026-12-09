@@ -138,6 +138,7 @@ def test_settings_tab_save_and_reset(tmp_path: Path) -> None:
 
     # 3. Click Reset to Defaults
     with patch.object(tab, "_prompt_restart", return_value=False):
+        tab._confirm_reset = lambda: True  # type: ignore[method-assign]
         tab.reset_btn.click()
 
     reset_settings = manager.get_settings()

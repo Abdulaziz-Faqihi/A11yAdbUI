@@ -148,6 +148,7 @@ def test_reset_defaults_with_restart_prompt_accepted(tmp_path: Path, qapp: QAppl
     )
 
     with patch.object(tab, "_prompt_restart", return_value=True) as mock_prompt:
+        tab._confirm_reset = lambda: True  # type: ignore[method-assign]
         tab.reset_btn.click()
 
         mock_prompt.assert_called_once_with(is_reset=True)
@@ -169,6 +170,7 @@ def test_reset_defaults_with_restart_prompt_declined(tmp_path: Path, qapp: QAppl
     )
 
     with patch.object(tab, "_prompt_restart", return_value=False) as mock_prompt:
+        tab._confirm_reset = lambda: True  # type: ignore[method-assign]
         tab.reset_btn.click()
 
         mock_prompt.assert_called_once_with(is_reset=True)
@@ -190,6 +192,7 @@ def test_reset_defaults_when_already_default_does_not_prompt(
     )
 
     with patch.object(tab, "_prompt_restart") as mock_prompt:
+        tab._confirm_reset = lambda: True  # type: ignore[method-assign]
         tab.reset_btn.click()
 
         mock_prompt.assert_not_called()
