@@ -23,6 +23,7 @@ from a11yadbui.application.managers.operation_manager import OperationManager
 from a11yadbui.application.managers.package_manager import PackageManager
 from a11yadbui.application.services.operation_worker import OperationTaskContext, OperationWorker
 from a11yadbui.core.enums.device_state import DeviceState
+from a11yadbui.core.errors.adb_error import OperationAlreadyRunningError
 from a11yadbui.core.events.event import (
     CurrentDeviceChangedEvent,
     OperationCancelledEvent,
@@ -94,6 +95,8 @@ class AppsTab(QWidget):
         # A refresh requested while another exclusive operation was running.
         self._refresh_pending: bool = False
         self._pending_refresh_silent: bool = True
+        # Running install_apk operation, if any (the only cancellable Apps operation).
+        self._install_op_id: str | None = None
 
         self._signal_bridge = AppsSignalBridge()
         self._signal_bridge.device_changed.connect(self._update_device_state)
@@ -183,6 +186,13 @@ class AppsTab(QWidget):
         self.install_btn.clicked.connect(self.on_install_apk_clicked)
         actions_layout.addWidget(self.install_btn)
 
+        # adb install can be cancelled by terminating the process.
+        self.cancel_install_btn = QPushButton(_("Cancel Installati&on"), self)
+        self.cancel_install_btn.setAccessibleName(_("Cancel APK installation"))
+        self.cancel_install_btn.setEnabled(False)
+        self.cancel_install_btn.clicked.connect(self.on_cancel_install_clicked)
+        actions_layout.addWidget(self.cancel_install_btn)
+
         self.launch_btn = QPushButton(_("Launc&h"), self)
         self.launch_btn.setAccessibleName(_("Launch selected application"))
         self.launch_btn.clicked.connect(self.on_launch_clicked)
@@ -227,6 +237,10 @@ class AppsTab(QWidget):
             self.refresh_btn: _("Reload installed packages from active device."),
             self.table: _("List of installed applications. Navigate with Up and Down arrow keys."),
             self.install_btn: _("Select and install an APK file onto the device."),
+            self.cancel_install_btn: _(
+                "Stop the APK installation that is in progress. "
+                "Available only while an installation is running."
+            ),
             self.launch_btn: _("Launch selected application on the active device."),
             self.force_stop_btn: _("Force stop selected application processes."),
             self.details_btn: _("View application details dialog."),
@@ -248,13 +262,25 @@ class AppsTab(QWidget):
             for button in buttons:
                 button.setEnabled(False)
         else:
+            if self._install_op_id is None:
+                self._focus_keeper.park([self.cancel_install_btn])
+                self.cancel_install_btn.setEnabled(False)
             is_connected = bool(self._get_active_serial())
             self.refresh_btn.setEnabled(is_connected)
             self.install_btn.setEnabled(is_connected)
             self.search_input.setEnabled(is_connected)
             self.type_combo.setEnabled(is_connected)
             self._on_table_selection_changed()
-            self._focus_keeper.restore()
+            self._focus_keeper.restore(alternatives=[self.install_btn])
+
+    def on_cancel_install_clicked(self) -> None:
+        """Request cancellation of the running APK installation."""
+        if self._install_op_id is None or self.operation_manager is None:
+            return
+        if self.operation_manager.request_cancellation(self._install_op_id):
+            self._focus_keeper.park([self.cancel_install_btn])
+            self.cancel_install_btn.setEnabled(False)
+            self._set_status_message(_("Cancelling installation..."), is_alert=True)
 
     def _busy_controls(self) -> list[QWidget]:
         return [
@@ -400,6 +426,7 @@ class AppsTab(QWidget):
             return
         self._active_op_ids.discard(op_id)
         list_serial = self._list_op_serials.pop(op_id, None)
+        self._clear_install_op(op_id)
         self._set_controls_busy(False)
 
         op = self.operation_manager.get_operation(op_id) if self.operation_manager else None
@@ -448,14 +475,20 @@ class AppsTab(QWidget):
             return
         self._active_op_ids.discard(op_id)
         self._list_op_serials.pop(op_id, None)
+        self._clear_install_op(op_id)
         self._set_controls_busy(False)
         self._set_status_message(_("Operation failed: {error}").format(error=error), is_alert=True)
         self._run_pending_refresh()
+
+    def _clear_install_op(self, op_id: str) -> None:
+        if op_id == self._install_op_id:
+            self._install_op_id = None
 
     def _on_operation_cancelled_ui(self, op_id: str) -> None:
         if op_id in self._active_op_ids:
             self._active_op_ids.discard(op_id)
             self._list_op_serials.pop(op_id, None)
+            self._clear_install_op(op_id)
             self._set_controls_busy(False)
             self._set_status_message(_("Operation cancelled."), is_alert=True)
         self._run_pending_refresh()
@@ -661,6 +694,8 @@ class AppsTab(QWidget):
                 cancellation_token=ctx.cancellation_token,
             )
 
+        self._install_op_id = op.id
+        self.cancel_install_btn.setEnabled(True)
         self._run_async_operation(op, task)
 
     def on_launch_clicked(self) -> None:
@@ -881,7 +916,16 @@ class AppsTab(QWidget):
             operation_manager=self.operation_manager,
         )
         self._current_worker = worker
-        worker.run_async()
+        try:
+            worker.run_async()
+        except OperationAlreadyRunningError:
+            self.operation_manager.unregister_worker(operation.id)
+            self._active_op_ids.discard(operation.id)
+            self._clear_install_op(operation.id)
+            self._set_controls_busy(False)
+            self._set_status_message(
+                _("Another operation is currently running. Please wait."), is_alert=True
+            )
 
     def _show_error_dialog(self, title: str, message: str) -> None:
         self._set_status_message(f"{title}: {message}", is_alert=True)
