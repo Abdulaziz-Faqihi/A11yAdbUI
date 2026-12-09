@@ -8,22 +8,22 @@
     },
     "downloads": {
       "windows": {
-        "installed": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/v1.0.0/A11yAdbUI_Setup.exe",
-        "installed_hash": "sha256:a04d77eda5153a0f95652ae445c52631c3c02751c0c8b7285994dedd372f440c",
-        "portable": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/v1.0.0/A11yAdbUI_Windows_Portable_v1.0.0.zip",
-        "portable_hash": "sha256:492c6a7ac2a09203ae8654a825530be010498b7906f10550724d53a5fdfe597e"
+        "installed": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/1.0.0/A11yAdbUI_Setup.exe",
+        "installed_hash": "sha256:a8f4edeab64adb15e52f4d6c4d60db113fc52c88333c7bf22613f8057fead538",
+        "portable": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/1.0.0/A11yAdbUI_Windows_Portable_v1.0.0.zip",
+        "portable_hash": "sha256:014b4a5f5f7ee1e3c9bf0379b49dfc469f57593a2a9d5f2bcdafe20d80d254d3"
       },
       "darwin": {
-        "installed": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/v1.0.0/A11yAdbUI_macOS_Installer_v1.0.0.dmg",
-        "installed_hash": "sha256:74628782a6bf5b38b2d478301af764592d0f731bc36314c46d84a774487c6e5f",
-        "portable": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/v1.0.0/A11yAdbUI_macOS_Portable_v1.0.0.zip",
-        "portable_hash": "sha256:5d97658502efb8aca6c0cc90a3a4e7751e85c4d3073a2651e9153fd85427c8bd"
+        "installed": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/1.0.0/A11yAdbUI_macOS_Installer_v1.0.0.dmg",
+        "installed_hash": "sha256:d141d09ea82a5c4bb339065f15092665aa5d74efe3cc603bede7d049adc50559",
+        "portable": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/1.0.0/A11yAdbUI_macOS_Portable_v1.0.0.zip",
+        "portable_hash": "sha256:9934956778cc030c1b10228d8022d26cd9b0fd82458941561723977a35ac621f"
       },
       "linux": {
-        "installed": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/v1.0.0/A11yAdbUI_Linux_Installer_v1.0.0.deb",
-        "installed_hash": "sha256:2df2886b03f8b91082c2f35a6b236271af201f71d57d973ceb538b3074162267",
-        "portable": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/v1.0.0/A11yAdbUI_Linux_Portable_v1.0.0.tar.gz",
-        "portable_hash": "sha256:2259c4fb1366e714562e6a2bdb9d68972cda20ffcfd9f852d88150ef62710de7"
+        "installed": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/1.0.0/A11yAdbUI_Linux_Installer_v1.0.0.deb",
+        "installed_hash": "sha256:87dac2fd9e099e2ac0eec8870db9f9863101f80bcd8cd51cc29e5c365c3baf29",
+        "portable": "https://github.com/MesterPerfect/A11yAdbUI/releases/download/1.0.0/A11yAdbUI_Linux_Portable_v1.0.0.tar.gz",
+        "portable_hash": "sha256:b316e4bb30072d645e7e47c1dbe11426d70181408d506e94200d4ea08d52162d"
       }
     }
   }
