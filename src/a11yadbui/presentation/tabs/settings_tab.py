@@ -46,7 +46,6 @@ from a11yadbui.presentation.dialogs.confirmation_dialog import ConfirmationDialo
 from a11yadbui.presentation.dialogs.update_dialog import UpdateDialog
 from a11yadbui.presentation.helpers.background import OP_ADB_PATH_TEST, run_in_background
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -89,7 +88,6 @@ class SettingsTabSignalBridge(QObject):
     """Bridge for cross-thread signals in SettingsTab."""
 
     adb_test_completed = Signal(bool, str)
-    settings_saved = Signal(str)
 
 
 class SettingsTab(QWidget):
@@ -128,7 +126,6 @@ class SettingsTab(QWidget):
 
         self._signal_bridge = SettingsTabSignalBridge()
         self._signal_bridge.adb_test_completed.connect(self._on_adb_test_completed)
-        self._signal_bridge.settings_saved.connect(self._on_settings_saved)
 
         self._init_ui()
         self.load_settings()
@@ -734,9 +731,6 @@ class SettingsTab(QWidget):
             defaults = self.settings_manager.reset_to_defaults()
             self._populate_fields(defaults)
             self._show_status(_("Settings reset to defaults."), is_error=False)
-
-    def _on_settings_saved(self, message: str) -> None:
-        self._show_status(message, is_error=False)
 
     def _show_status(self, message: str, is_error: bool = False) -> None:
         """Update status label and announce to screen reader."""

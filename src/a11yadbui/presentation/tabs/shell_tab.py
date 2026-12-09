@@ -46,7 +46,6 @@ class ShellSignalBridge(QObject):
     operation_started = Signal(str, str)
     operation_completed = Signal(str, object)
     operation_failed = Signal(str, str)
-    command_finished = Signal(object)
 
 
 class CommandInputEdit(AccessibleTextEdit):
@@ -157,7 +156,6 @@ class ShellTab(QWidget):
         self._bridge.operation_started.connect(self._on_operation_started_slot)
         self._bridge.operation_completed.connect(self._on_operation_completed_slot)
         self._bridge.operation_failed.connect(self._on_operation_failed_slot)
-        self._bridge.command_finished.connect(self._on_command_finished_slot)
 
         self._init_ui()
         self._setup_shortcuts()
@@ -407,10 +405,6 @@ class ShellTab(QWidget):
             self._update_ui_state()
             self._append_output(_("[EXECUTION FAILED: {error}]\n").format(error=error))
             self._set_status(_("Command execution failed: {error}").format(error=error))
-
-    def _on_command_finished_slot(self, result: Any) -> None:
-        if isinstance(result, CommandExecutionResult):
-            self._display_result(result)
 
     def _append_output(self, text: str) -> None:
         """Append text to output console and move cursor to end."""

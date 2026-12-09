@@ -58,7 +58,6 @@ class AppsSignalBridge(QObject):
     operation_cancelled = Signal(str)
     details_ready = Signal(object)
     details_failed = Signal(str)
-    error_occurred = Signal(str, str)
 
 
 class AppsTab(QWidget):
@@ -109,7 +108,6 @@ class AppsTab(QWidget):
         self._signal_bridge.operation_cancelled.connect(self._on_operation_cancelled_ui)
         self._signal_bridge.details_ready.connect(self._show_details_dialog)
         self._signal_bridge.details_failed.connect(self._on_details_failed)
-        self._signal_bridge.error_occurred.connect(self._show_error_dialog)
 
         self._init_ui()
         self._subscribe_events()
@@ -938,6 +936,3 @@ class AppsTab(QWidget):
             self._set_status_message(
                 _("Another operation is currently running. Please wait."), is_alert=True
             )
-
-    def _show_error_dialog(self, title: str, message: str) -> None:
-        self._set_status_message(f"{title}: {message}", is_alert=True)
