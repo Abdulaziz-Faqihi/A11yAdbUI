@@ -16,6 +16,16 @@ from a11yadbui.infrastructure.settings.json_settings_repository import (
 )
 from tests.mocks.fake_adb import FakeAdbClient
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+# The batch scripts under test require the repository-local development
+# environment (scripts/setup_env.*). Skip instead of failing when it is absent,
+# e.g. on CI runners or fresh clones.
+requires_local_venv = pytest.mark.skipif(
+    not (REPO_ROOT / ".venv").is_dir(),
+    reason="requires the repository-local .venv created by scripts/setup_env",
+)
+
 
 def _get_qapp() -> QApplication:
     app = QApplication.instance()
@@ -147,6 +157,7 @@ def _cleanly_terminate(proc: subprocess.Popen[str] | subprocess.Popen[bytes]) ->
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows batch script test")
+@requires_local_venv
 def test_run_script_executes_successfully_in_offscreen_mode() -> None:
     """run.bat must find a11yadbui from src layout and launch without module import error."""
     repo_root = Path(__file__).resolve().parents[2]
@@ -176,6 +187,7 @@ def test_run_script_executes_successfully_in_offscreen_mode() -> None:
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows batch script test")
+@requires_local_venv
 def test_frozen_executable_launch() -> None:
     """Verify standalone frozen executable dist/A11yAdbUI/A11yAdbUI.exe builds and starts."""
     repo_root = Path(__file__).resolve().parents[2]
