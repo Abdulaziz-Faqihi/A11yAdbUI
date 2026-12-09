@@ -36,6 +36,7 @@ from a11yadbui.presentation.accessibility import announce, apply_accessible_desc
 from a11yadbui.presentation.dialogs.update_dialog import UpdateDialog
 from a11yadbui.presentation.helpers.background import QUIET_OPERATION_TYPES
 from a11yadbui.presentation.helpers.doc_viewer import open_documentation
+from a11yadbui.presentation.helpers.layout_direction import apply_layout_direction
 from a11yadbui.presentation.tabs.about_tab import AboutTab
 from a11yadbui.presentation.tabs.apps_tab import AppsTab
 from a11yadbui.presentation.tabs.devices_tab import DevicesTab
@@ -105,6 +106,10 @@ class MainWindow(QMainWindow):
 
         if self.settings_manager is not None:
             apply_theme(self.settings_manager.get_settings().theme)
+
+        # Right-to-left languages such as Arabic mirror the whole UI. Language changes
+        # take effect after restart, so applying it once at window creation is sufficient.
+        apply_layout_direction()
 
         self.setWindowTitle("A11yAdbUI")
         self.resize(900, 600)
